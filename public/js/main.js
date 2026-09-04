@@ -228,6 +228,25 @@ function initDrawer() {
   });
 }
 
+/* --- Product variant price ------------------------------------------------
+   Reflects the selected variant's price in the headline. The price rendered
+   server-side is already correct for the default selection and for the current
+   currency, so this only mirrors a choice the visitor makes — it never computes
+   or formats money on the client.
+   ------------------------------------------------------------------------- */
+
+function initVariantPrice() {
+  const out = document.querySelector("[data-pdp-price]");
+  const radios = document.querySelectorAll('.pdp__variants input[name="variant"]');
+  if (!out || !radios.length) return;
+
+  for (const radio of radios) {
+    radio.addEventListener("change", () => {
+      if (radio.checked && radio.dataset.price) out.textContent = radio.dataset.price;
+    });
+  }
+}
+
 /* --- Boot ----------------------------------------------------------------- */
 
 initReveal();
@@ -236,5 +255,6 @@ initDrawer();
 initCarousels();
 initFaq();
 initCountdown();
+initVariantPrice();
 
 export { nextCutoff };

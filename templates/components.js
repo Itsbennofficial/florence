@@ -52,6 +52,36 @@ const icons = {
   tiktok: raw(`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 5.8a4.8 4.8 0 0 1-1-2.8h-3v12.2a2.6 2.6 0 1 1-1.9-2.5V9.6a5.7 5.7 0 1 0 4.9 5.6V9.4a7.8 7.8 0 0 0 4.4 1.4V7.8a4.8 4.8 0 0 1-3.4-2Z"/></svg>`),
 };
 
+/* --- Currency switcher ---------------------------------------------------
+   A <details> holding one submit button per currency. No JS required: each
+   button posts its own value, and the server redirects back to `next`.
+   ------------------------------------------------------------------------- */
+
+function currencySwitcher({ current, available, next, id = "currency-menu" }) {
+  const { CURRENCIES } = require("../server/money");
+  const cur = CURRENCIES[current];
+  return html`<form class="currency" method="post" action="/currency">
+    <input type="hidden" name="next" value="${next}">
+    <details class="currency__details" id="${id}">
+      <summary class="currency__summary" title="Change currency">
+        <span aria-hidden="true">${cur.symbol}</span>
+        <span>${current}</span>
+        <span class="currency__chev" aria-hidden="true"></span>
+        <span class="visually-hidden">Change currency, currently ${current}</span>
+      </summary>
+      <ul class="currency__list">
+        ${available.map((code) => html`<li>
+          <button class="currency__option" type="submit" name="to" value="${code}"
+                  ${code === current ? raw('aria-current="true"') : ""}>
+            <span class="currency__code">${code}</span>
+            <span class="currency__symbol">${CURRENCIES[code].symbol}</span>
+          </button>
+        </li>`)}
+      </ul>
+    </details>
+  </form>`;
+}
+
 /* --- Section pieces ------------------------------------------------------- */
 
 function sectionHead({ label, href, controlsId }) {
@@ -68,13 +98,23 @@ function sectionHead({ label, href, controlsId }) {
   </div>`;
 }
 
+/**
+ * Stand-in for a product with no photograph yet. Shows the product's own name
+ * rather than an empty grey box, so the grid still reads as a considered page.
+ */
+function mediaPlaceholder(label) {
+  return html`<div class="media-placeholder"><span>${label}</span></div>`;
+}
+
 function productCard(p, currency) {
   const price = p.from_minor === p.to_minor
     ? format(p.from_minor, currency)
     : `From ${format(p.from_minor, currency)}`;
   return html`<a class="card" href="/products/${p.slug}">
     <div class="card__media">
-      ${image({ srcset: p.srcset, alt: p.alt, sizes: "(max-width: 48rem) 72vw, 21rem" })}
+      ${p.srcset
+        ? image({ srcset: p.srcset, alt: p.alt, sizes: "(max-width: 48rem) 72vw, 21rem" })
+        : mediaPlaceholder(p.title)}
       ${p.badge ? html`<span class="card__badge">${p.badge}</span>` : ""}
     </div>
     <div>
@@ -112,4 +152,7 @@ function faq({ title, items }) {
   </div>`;
 }
 
-module.exports = { image, picture, icons, sectionHead, productCard, carousel, faq };
+module.exports = {
+  image, picture, icons, sectionHead, productCard, carousel, faq, currencySwitcher,
+  mediaPlaceholder,
+};

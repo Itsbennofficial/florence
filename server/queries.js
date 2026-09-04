@@ -12,9 +12,9 @@ const LIST_SQL = `
          MIN(pr.amount_minor) AS from_minor,
          MAX(pr.amount_minor) AS to_minor,
          (SELECT srcset FROM product_images i WHERE i.product_id = p.id
-          ORDER BY i.sort_order LIMIT 1) AS srcset,
+            AND i.role = 'photo' ORDER BY i.sort_order LIMIT 1) AS srcset,
          (SELECT alt FROM product_images i WHERE i.product_id = p.id
-          ORDER BY i.sort_order LIMIT 1) AS alt
+            AND i.role = 'photo' ORDER BY i.sort_order LIMIT 1) AS alt
   FROM products p
   JOIN variants v ON v.product_id = p.id AND v.active = 1
   JOIN prices pr ON pr.variant_id = v.id AND pr.currency = ?
@@ -54,4 +54,71 @@ function videosByFile(limit = 20) {
   return out;
 }
 
-module.exports = { productsByCollection, allProducts, collections, media, videosByFile };
+/**
+ * A single product with its variants, prices and images. Returns null if the
+ * product is missing or inactive.
+ */
+function productBySlug(slug, currency) {
+  const product = db.prepare(`
+    SELECT p.id, p.slug, p.title, p.tag, p.description, p.kind, p.badge,
+           p.collection, c.title AS collection_title
+    FROM products p JOIN collections c ON c.slug = p.collection
+    WHERE p.slug = ? AND p.active = 1`).get(slug);
+  if (!product) return null;
+
+  product.variants = db.prepare(`
+    SELECT v.id, v.slug, v.label, pr.amount_minor
+    FROM variants v
+    LEFT JOIN prices pr ON pr.variant_id = v.id AND pr.currency = ?
+    WHERE v.product_id = ? AND v.active = 1
+    ORDER BY v.sort_order`).all(currency, product.id);
+
+  product.images = db.prepare(`
+    SELECT srcset, width, height, alt FROM product_images
+    WHERE product_id = ? ORDER BY sort_order`).all(product.id);
+
+  const priced = product.variants.filter((v) => v.amount_minor !== null);
+  product.from_minor = priced.length ? Math.min(...priced.map((v) => v.amount_minor)) : null;
+  product.to_minor = priced.length ? Math.max(...priced.map((v) => v.amount_minor)) : null;
+
+  return product;
+}
+
+/** Look a variant up by product slug and variant slug, for add-to-cart. */
+function variantId(productSlug, variantSlug) {
+  const row = db.prepare(`
+    SELECT v.id FROM variants v JOIN products p ON p.id = v.product_id
+    WHERE p.slug = ? AND v.slug = ? AND v.active = 1 AND p.active = 1`)
+    .get(productSlug, variantSlug);
+  return row ? row.id : null;
+}
+
+/** Collections with a cover image and a product count, for the index page. */
+function collectionsWithCovers(currency) {
+  return db.prepare(`
+    SELECT c.slug, c.title, c.subtitle,
+           COUNT(DISTINCT p.id) AS product_count,
+           (SELECT i.srcset FROM product_images i
+              JOIN products p2 ON p2.id = i.product_id
+             WHERE p2.collection = c.slug AND p2.active = 1 AND i.role = 'photo'
+             ORDER BY p2.sort_order, i.sort_order LIMIT 1) AS srcset,
+           MIN(pr.amount_minor) AS from_minor
+    FROM collections c
+    LEFT JOIN products p ON p.collection = c.slug AND p.active = 1
+    LEFT JOIN variants v ON v.product_id = p.id AND v.active = 1
+    LEFT JOIN prices pr ON pr.variant_id = v.id AND pr.currency = ?
+    WHERE c.active = 1
+    GROUP BY c.slug
+    HAVING product_count > 0
+    ORDER BY c.sort_order`).all(currency);
+}
+
+function collectionBySlug(slug) {
+  return db.prepare(`SELECT slug, title, subtitle FROM collections
+                     WHERE slug = ? AND active = 1`).get(slug) || null;
+}
+
+module.exports = {
+  productsByCollection, allProducts, collections, media, videosByFile,
+  productBySlug, variantId, collectionsWithCovers, collectionBySlug,
+};

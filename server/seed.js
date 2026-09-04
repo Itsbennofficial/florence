@@ -25,6 +25,9 @@ function seed() {
   const overrides = JSON.parse(
     fs.readFileSync(path.join(config.dataDir, "image_overrides.json"), "utf8")
   );
+  const descriptions = JSON.parse(
+    fs.readFileSync(path.join(config.dataDir, "descriptions.json"), "utf8")
+  );
 
   const upCollection = db.prepare(`
     INSERT INTO collections (slug, title, subtitle, sort_order)
@@ -33,10 +36,11 @@ function seed() {
                                     subtitle = excluded.subtitle,
                                     sort_order = excluded.sort_order`);
   const upProduct = db.prepare(`
-    INSERT INTO products (slug, title, tag, collection, kind, sort_order)
-    VALUES (?, ?, ?, ?, ?, ?)
+    INSERT INTO products (slug, title, tag, description, collection, kind, sort_order)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(slug) DO UPDATE SET title = excluded.title,
                                     tag = excluded.tag,
+                                    description = excluded.description,
                                     collection = excluded.collection,
                                     kind = excluded.kind,
                                     sort_order = excluded.sort_order`);
@@ -56,8 +60,8 @@ function seed() {
     WHERE prices.source != 'manual' OR prices.currency = ?`);
   const clearImages = db.prepare("DELETE FROM product_images WHERE product_id = ?");
   const insImage = db.prepare(`
-    INSERT INTO product_images (product_id, srcset, width, height, alt, sort_order)
-    VALUES (?, ?, ?, ?, ?, ?)`);
+    INSERT INTO product_images (product_id, srcset, width, height, alt, sort_order, role)
+    VALUES (?, ?, ?, ?, ?, ?, ?)`);
 
   tx(() => {
     for (const [slug, meta] of Object.entries(COLLECTION_META)) {
@@ -69,7 +73,8 @@ function seed() {
       const meta = COLLECTION_META[p.collection];
       if (!meta) throw new Error(`unknown collection "${p.collection}" for ${p.slug}`);
 
-      upProduct.run(p.slug, p.title, p.tag, p.collection, meta.kind, n * 10);
+      upProduct.run(p.slug, p.title, p.tag, descriptions[p.slug] || "",
+                    p.collection, meta.kind, n * 10);
       const productId = getProduct.get(p.slug).id;
 
       p.variants.forEach((v, i) => {
@@ -81,9 +86,15 @@ function seed() {
 
       clearImages.run(productId);
       // A named primary image wins over the gallery's own file order.
-      const override = overrides[p.slug];
-      const images = p.images.slice();
-      if (override && Number.isInteger(override.first) && images[override.first]) {
+      const override = overrides[p.slug] || {};
+      const infoIndexes = new Set(override.info || []);
+      // Tag roles against the *imported* index before any reordering, so an
+      // `info` index in the override always means the same file.
+      const images = p.images.map((img, i) => ({
+        ...img,
+        role: infoIndexes.has(i) ? "info" : "photo",
+      }));
+      if (Number.isInteger(override.first) && images[override.first]) {
         images.unshift(images.splice(override.first, 1)[0]);
       }
       images.forEach((img, i) => {
@@ -93,7 +104,8 @@ function seed() {
           img.natural.w,
           img.natural.h,
           `${p.title} — ${p.tag}`,
-          i * 10
+          i * 10,
+          img.role
         );
       });
       n++;

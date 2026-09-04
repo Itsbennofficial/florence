@@ -1,10 +1,10 @@
 "use strict";
 
 const { html, raw, cx, toString } = require("../server/render");
-const { icons } = require("./components");
+const { icons, currencySwitcher } = require("./components");
 const { config } = require("../server/config");
 
-function header({ nav, overHero, cartCount = 0 }) {
+function header({ nav, overHero, cartCount = 0, currency }) {
   return html`<header class="${cx("header", overHero && "header--over-hero")}" data-header>
     <div class="wrap header__inner">
       <nav class="header__nav" aria-label="Primary">
@@ -30,6 +30,7 @@ function header({ nav, overHero, cartCount = 0 }) {
       <a class="header__logo" href="/">${config.brand.name}</a>
 
       <div class="header__actions">
+        ${currency ? html`<div class="header__currency">${currencySwitcher(currency)}</div>` : ""}
         <a class="header__icon" href="/search" aria-label="Search">${icons.search}</a>
         <a class="header__icon" href="/account" aria-label="Account">${icons.account}</a>
         <a class="header__icon" href="/cart" aria-label="Cart">
@@ -61,6 +62,11 @@ function header({ nav, overHero, cartCount = 0 }) {
         </li>`)}
       </ul>
       <div class="drawer__foot">
+        ${currency
+          ? html`<div class="drawer__currency">
+              ${currencySwitcher({ ...currency, id: "currency-menu-drawer" })}
+            </div>`
+          : ""}
         <a class="btn btn--block" href="/cards">Design a card</a>
       </div>
     </nav>
@@ -129,11 +135,12 @@ ${canonical ? html`<link rel="canonical" href="${canonical}">` : ""}
 <link rel="stylesheet" href="/styles/tokens.css">
 <link rel="stylesheet" href="/styles/base.css">
 <link rel="stylesheet" href="/styles/sections.css">
+<link rel="stylesheet" href="/styles/shop.css">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 <p class="announcement">${state.announcement || ""}</p>
-${header({ nav, overHero, cartCount: state.cartCount || 0 })}
+${header({ nav, overHero, cartCount: state.cartCount || 0, currency: state.currency })}
 <main id="main">${body}</main>
 ${footer({ content: footerContent })}
 <script type="module" src="/js/main.js"></script>

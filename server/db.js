@@ -90,6 +90,60 @@ const MIGRATIONS = [
       CREATE INDEX idx_media_kind ON media(kind, sort_order);
     `,
   },
+  {
+    name: "002-fx-and-carts",
+    up: `
+      -- Latest known rate from the base currency to each other currency.
+      -- Refreshed on a timer; a request never blocks on a rate fetch, and a
+      -- stale row is always preferred over no row at all.
+      CREATE TABLE fx_rates (
+        currency    TEXT PRIMARY KEY,
+        rate        REAL NOT NULL,
+        fetched_at  TEXT NOT NULL,
+        source      TEXT NOT NULL DEFAULT ''
+      );
+
+      -- Server-side cart, addressed by an opaque cookie token. Lines store the
+      -- variant and quantity only, never a price: switching currency must
+      -- re-price the cart, and the amount charged is snapshotted at order time.
+      CREATE TABLE carts (
+        id          INTEGER PRIMARY KEY,
+        token       TEXT NOT NULL UNIQUE,
+        created_at  TEXT NOT NULL DEFAULT (datetime('now')),
+        updated_at  TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+
+      CREATE TABLE cart_items (
+        id          INTEGER PRIMARY KEY,
+        cart_id     INTEGER NOT NULL REFERENCES carts(id) ON DELETE CASCADE,
+        variant_id  INTEGER NOT NULL REFERENCES variants(id) ON DELETE CASCADE,
+        qty         INTEGER NOT NULL CHECK (qty > 0),
+        added_at    TEXT NOT NULL DEFAULT (datetime('now')),
+        UNIQUE (cart_id, variant_id)
+      );
+      CREATE INDEX idx_cart_items_cart ON cart_items(cart_id);
+
+      -- Country -> ISO country code, cached so a page render never waits on a
+      -- third-party geo lookup. Keyed by /24 to keep the table small and to
+      -- avoid storing a full visitor IP.
+      CREATE TABLE geo_cache (
+        prefix      TEXT PRIMARY KEY,
+        country     TEXT NOT NULL,
+        looked_up_at TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+    `,
+  },
+  {
+    name: "003-image-role",
+    up: `
+      -- 'photo' is a photograph of the product. 'info' is an information
+      -- graphic — a price list or a menu card. An 'info' image must never be
+      -- used as a shop card or collection cover: those are shown alongside a
+      -- converted price, and a graphic with KSH figures printed on it
+      -- contradicts the price next to it for every non-KES visitor.
+      ALTER TABLE product_images ADD COLUMN role TEXT NOT NULL DEFAULT 'photo';
+    `,
+  },
 ];
 
 function migrate() {

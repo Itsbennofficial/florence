@@ -1,0 +1,282 @@
+"use strict";
+
+const { html, raw } = require("../server/render");
+const { image, productCard, icons, mediaPlaceholder } = require("./components");
+const { format, CURRENCIES, settlementFor } = require("../server/money");
+
+/* --- Shared pieces -------------------------------------------------------- */
+
+function breadcrumbs(trail) {
+  return html`<nav class="crumbs" aria-label="Breadcrumb">
+    <ol>
+      ${trail.map((c, i) => html`<li>
+        ${c.href && i < trail.length - 1
+          ? html`<a href="${c.href}">${c.label}</a>`
+          : html`<span aria-current="page">${c.label}</span>`}
+      </li>`)}
+    </ol>
+  </nav>`;
+}
+
+function pageHead({ title, subtitle, trail }) {
+  return html`<div class="wrap page-head">
+    ${trail ? breadcrumbs(trail) : ""}
+    <h1>${title}</h1>
+    ${subtitle ? html`<p class="lede">${subtitle}</p>` : ""}
+  </div>`;
+}
+
+/* --- Collection index ----------------------------------------------------- */
+
+function collectionsIndex({ collections, currency }) {
+  return html`
+  <section class="section section--tight">
+    ${pageHead({ title: "SHOP ALL", subtitle: "Flowers, cakes and styled stays — delivered across Nairobi.",
+                 trail: [{ label: "Home", href: "/" }, { label: "Shop all" }] })}
+    <div class="wrap">
+      <ul class="collection-grid" data-reveal>
+        ${collections.map((c) => html`<li>
+          <a class="collection-card" href="/collections/${c.slug}">
+            <div class="collection-card__media">
+              ${c.srcset
+                ? image({ srcset: c.srcset, alt: "",
+                          sizes: "(max-width: 48rem) 92vw, (max-width: 72rem) 45vw, 30rem" })
+                : mediaPlaceholder(c.title)}
+              <div class="collection-card__body">
+                <h2 class="collection-card__title">${c.title}</h2>
+                <p class="collection-card__meta">
+                  ${c.product_count} ${c.product_count === 1 ? "item" : "items"}
+                  ${c.from_minor !== null ? raw(` &middot; from ${format(c.from_minor, currency)}`) : ""}
+                </p>
+              </div>
+            </div>
+          </a>
+        </li>`)}
+      </ul>
+    </div>
+  </section>`;
+}
+
+/* --- Collection ----------------------------------------------------------- */
+
+function collection({ collection: c, products, currency }) {
+  return html`
+  <section class="section section--tight">
+    ${pageHead({
+      title: c.title.toUpperCase(),
+      subtitle: c.subtitle,
+      trail: [{ label: "Home", href: "/" }, { label: "Shop all", href: "/collections" },
+              { label: c.title }],
+    })}
+    <div class="wrap">
+      ${products.length
+        ? html`<div class="product-grid" data-reveal>
+            ${products.map((p) => productCard(p, currency))}
+          </div>`
+        : html`<p class="measure">Nothing in this collection just yet.</p>`}
+    </div>
+  </section>`;
+}
+
+/* --- Product -------------------------------------------------------------- */
+
+function product({ product: p, related, currency }) {
+  const priced = p.variants.filter((v) => v.amount_minor !== null);
+  const settle = settlementFor(currency);
+  const isStay = p.kind === "stay";
+
+  return html`
+  <section class="section section--tight">
+    <div class="wrap">
+      ${breadcrumbs([
+        { label: "Home", href: "/" },
+        { label: "Shop all", href: "/collections" },
+        { label: p.collection_title, href: `/collections/${p.collection}` },
+        { label: p.title },
+      ])}
+
+      <div class="pdp">
+        <div class="pdp__media">
+          ${p.images.map((img, i) => html`<div class="pdp__shot">
+            ${image({
+              srcset: img.srcset,
+              alt: img.alt,
+              width: img.width,
+              height: img.height,
+              sizes: "(max-width: 60rem) 100vw, 45rem",
+              loading: i === 0 ? "eager" : "lazy",
+              fetchpriority: i === 0 ? "high" : undefined,
+            })}
+          </div>`)}
+        </div>
+
+        <div class="pdp__info">
+          <p class="pdp__tag label">${p.tag}</p>
+          <h1 class="pdp__title">${p.title}</h1>
+          <p class="pdp__price" data-pdp-price>
+            ${priced.length ? format(priced[0].amount_minor, currency) : "Price on request"}
+          </p>
+          ${p.description ? html`<p class="pdp__desc">${p.description}</p>` : ""}
+
+          ${priced.length
+            ? html`<form class="pdp__form" method="post" action="/cart/add">
+                <input type="hidden" name="product" value="${p.slug}">
+                <input type="hidden" name="next" value="/products/${p.slug}">
+
+                <fieldset class="pdp__variants">
+                  <legend class="label">${isStay ? "Choose a package" : "Choose a size"}</legend>
+                  ${priced.map((v, i) => html`<label class="variant">
+                    <input type="radio" name="variant" value="${v.slug}"
+                           data-price="${format(v.amount_minor, currency)}"
+                           ${i === 0 ? raw("checked") : ""} required>
+                    <span class="variant__label">${v.label}</span>
+                    <span class="variant__price">${format(v.amount_minor, currency)}</span>
+                  </label>`)}
+                </fieldset>
+
+                <div class="pdp__actions">
+                  <label class="visually-hidden" for="pdp-qty">Quantity</label>
+                  <input class="field pdp__qty" id="pdp-qty" name="qty" type="number"
+                         value="1" min="1" max="25" step="1" inputmode="numeric">
+                  <button class="btn pdp__submit" type="submit">
+                    ${isStay ? "Add booking" : "Add to cart"}
+                  </button>
+                </div>
+              </form>
+
+              <ul class="pdp__notes">
+                ${isStay
+                  ? html`<li>Styled and set up before you arrive.</li>
+                         <li>Dates confirmed by our team after booking.</li>`
+                  : html`<li>Same-day delivery in Nairobi on orders before 4pm.</li>
+                         <li>Arranged to order — never pre-made.</li>`}
+                <li>Add a personalised card at checkout.</li>
+              </ul>
+
+              ${settle !== currency
+                ? html`<p class="pdp__settle">
+                    Shown in ${currency}. Card payments are charged in
+                    ${settle} at checkout.
+                  </p>`
+                : ""}`
+            : html`<p class="pdp__desc">This item isn't priced in ${currency} yet.
+                <a class="btn-text" href="/collections">Browse the collections</a></p>`}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  ${related.length
+    ? html`<section class="section section--tight">
+        <div class="wrap">
+          <div class="carousel" data-reveal>
+            <div class="carousel__head">
+              <a class="label carousel__label" href="/collections/${p.collection}">
+                More from ${p.collection_title}
+              </a>
+              <div class="carousel__controls">
+                <button class="carousel__btn" type="button" data-carousel-prev="rail-related"
+                        aria-controls="rail-related" aria-label="Previous">${icons.arrowLeft}</button>
+                <button class="carousel__btn" type="button" data-carousel-next="rail-related"
+                        aria-controls="rail-related" aria-label="Next">${icons.arrowRight}</button>
+              </div>
+            </div>
+            <div class="carousel__rail" id="rail-related" data-carousel>
+              ${related.map((r) => productCard(r, currency))}
+            </div>
+          </div>
+        </div>
+      </section>`
+    : ""}`;
+}
+
+/* --- Cart ----------------------------------------------------------------- */
+
+function cart({ summary, currency, notice }) {
+  const settle = settlementFor(currency);
+  const empty = !summary.lines.length;
+
+  return html`
+  <section class="section section--tight">
+    ${pageHead({ title: "YOUR CART", trail: [{ label: "Home", href: "/" }, { label: "Cart" }] })}
+    <div class="wrap">
+      ${notice ? html`<p class="notice" role="status">${notice}</p>` : ""}
+
+      ${empty
+        ? html`<div class="cart-empty">
+            <p>Your cart is empty.</p>
+            <a class="btn" href="/collections">Shop all</a>
+          </div>`
+        : html`<div class="cart">
+            <ul class="cart__lines">
+              ${summary.lines.map((l) => html`<li class="cart-line">
+                <a class="cart-line__media" href="/products/${l.slug}">
+                  ${l.srcset
+                    ? image({ srcset: l.srcset, alt: l.alt, sizes: "8rem" })
+                    : mediaPlaceholder(l.title)}
+                </a>
+                <div class="cart-line__body">
+                  <a class="cart-line__title" href="/products/${l.slug}">${l.title}</a>
+                  <p class="cart-line__variant">${l.variant_label}</p>
+                  ${l.unpriceable
+                    ? html`<p class="cart-line__warn">
+                        Not priced in ${currency}. Switch currency or remove it to check out.
+                      </p>`
+                    : html`<p class="cart-line__unit">${format(l.unit_minor, currency)} each</p>`}
+                </div>
+
+                <form class="cart-line__qty" method="post" action="/cart/update">
+                  <input type="hidden" name="variant" value="${l.variant_id}">
+                  <label class="visually-hidden" for="qty-${l.variant_id}">
+                    Quantity for ${l.title}
+                  </label>
+                  <input class="field" id="qty-${l.variant_id}" name="qty" type="number"
+                         value="${l.qty}" min="0" max="25" step="1" inputmode="numeric">
+                  <button class="btn-text" type="submit">Update</button>
+                </form>
+
+                <p class="cart-line__total">
+                  ${l.line_minor !== null ? format(l.line_minor, currency) : "—"}
+                </p>
+
+                <form class="cart-line__remove" method="post" action="/cart/update">
+                  <input type="hidden" name="variant" value="${l.variant_id}">
+                  <input type="hidden" name="qty" value="0">
+                  <button type="submit" aria-label="Remove ${l.title}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+                  </button>
+                </form>
+              </li>`)}
+            </ul>
+
+            <aside class="cart__summary">
+              <h2 class="cart__summary-title">Summary</h2>
+              <dl class="cart__totals">
+                <dt>Subtotal</dt>
+                <dd>${format(summary.subtotal_minor, currency)}</dd>
+                <dt>Delivery</dt>
+                <dd>Calculated at checkout</dd>
+              </dl>
+              ${summary.unpriceable
+                ? html`<p class="cart-line__warn">
+                    ${summary.unpriceable === 1
+                      ? raw(`1 item isn&rsquo;t priced in ${currency}, so it&rsquo;s`)
+                      : raw(`${summary.unpriceable} items aren&rsquo;t priced in ${currency}, so they&rsquo;re`)}
+                    excluded from this subtotal.
+                  </p>`
+                : ""}
+              ${settle !== currency
+                ? html`<p class="pdp__settle">
+                    Card payments are charged in ${settle}. You'll see the exact
+                    ${settle} amount before paying.
+                  </p>`
+                : ""}
+              <a class="btn btn--block" href="/checkout">Checkout</a>
+              <a class="btn-text cart__continue" href="/collections">Continue shopping</a>
+            </aside>
+          </div>`}
+    </div>
+  </section>`;
+}
+
+module.exports = { collectionsIndex, collection, product, cart, breadcrumbs, pageHead };
