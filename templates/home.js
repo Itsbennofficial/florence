@@ -66,7 +66,7 @@ function home({ content, featured, gallery, clips, hero, currency }) {
   </section>
 
   <!-- 5. Countdown strip. -->
-  <section class="section--invert on-invert" data-countdown-deadline="${h.countdown.deadline_hour}">
+  <section class="section--invert on-invert" data-countdown-deadline="${content.delivery.cutoff_hour}">
     <div class="wrap countdown">
       <p class="countdown__title">${h.countdown.title}</p>
       <div class="countdown__clock" data-countdown aria-live="off">

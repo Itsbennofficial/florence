@@ -80,7 +80,7 @@ function collection({ collection: c, products, currency }) {
 
 /* --- Product -------------------------------------------------------------- */
 
-function product({ product: p, related, currency }) {
+function product({ product: p, related, currency, content }) {
   const priced = p.variants.filter((v) => v.amount_minor !== null);
   const settle = settlementFor(currency);
   const isStay = p.kind === "stay";
@@ -148,7 +148,8 @@ function product({ product: p, related, currency }) {
                 ${isStay
                   ? html`<li>Styled and set up before you arrive.</li>
                          <li>Dates confirmed by our team after booking.</li>`
-                  : html`<li>Same-day delivery in Nairobi on orders before 4pm.</li>
+                  : html`<li>Same-day delivery in Nairobi on orders before
+                           ${content.delivery.cutoff_label}.</li>
                          <li>Arranged to order — never pre-made.</li>`}
                 <li>Add a personalised card at checkout.</li>
               </ul>

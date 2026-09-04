@@ -131,7 +131,7 @@
 
 .hero {
   position: relative;
-  min-height: min(90vh, 52rem);
+  min-height: calc(100svh - var(--announcement-h));
   display: grid;
   align-items: end;
   color: var(--c-fg-invert);
@@ -165,7 +165,7 @@
 .hero__sub { font-size: clamp(1.125rem, 0.9rem + 0.8vw, 1.5rem); }
 
 @media (max-width: 48rem) {
-  .hero { align-items: center; min-height: 100svh; }
+  .hero { align-items: center; }
   .hero__content { justify-items: center; text-align: center; }
   .hero::after {
     background: linear-gradient(to top, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.25) 50%, rgba(0, 0, 0, 0.35));

@@ -167,7 +167,7 @@ function routeProduct(req, res, url, ctx, slug) {
     ...shell(ctx, url),
     title: p.title,
     description: p.description || `${p.title} — ${p.tag}.`,
-    body: shop.product({ product: p, related, currency: ctx.currency }),
+    body: shop.product({ product: p, related, currency: ctx.currency, content: site }),
   }));
 }
 

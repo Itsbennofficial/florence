@@ -1,5 +1,5 @@
 {
-  "announcement": "Same-day delivery across Nairobi — order before 4pm",
+  "announcement": "Same-day delivery across Nairobi — order before 5pm",
   "nav": [
     {
       "label": "Home",
@@ -84,12 +84,11 @@
     },
     "countdown": {
       "title": "SAME-DAY NAIROBI DELIVERY",
-      "note": "Cut-off 4pm",
+      "note": "Cut-off 5pm",
       "cta": {
         "label": "Shop now",
         "href": "/collections"
-      },
-      "deadline_hour": 16
+      }
     },
     "why": {
       "title": "Why Nairobi orders from Florence",
@@ -132,7 +131,7 @@
         },
         {
           "q": "Do you deliver the same day?",
-          "a": "Yes, anywhere in Nairobi if you order before 4pm. Outside those hours we deliver first thing the next morning."
+          "a": "Yes, anywhere in Nairobi if you order before 5pm. Outside those hours we deliver first thing the next morning."
         },
         {
           "q": "Can I choose a delivery date?",
@@ -213,5 +212,10 @@
       }
     ],
     "subscribe_heading": "Join the Florence list for early access and offers"
+  },
+  "delivery": {
+    "cutoff_hour": 17,
+    "cutoff_label": "5pm",
+    "_comment": "cutoff_hour is East Africa Time (UTC+3) and drives the countdown; cutoff_label is the same time in prose. Change both together."
   }
 }
