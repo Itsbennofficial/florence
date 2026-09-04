@@ -1,0 +1,6 @@
+{
+  "_comment": "Primary-image overrides. `first` names the 0-based index of the imported image to show first on cards and listings; the rest keep their order. Applied by server/seed.js, so it survives a re-import of the client's gallery.",
+  "florence-luxe-box": { "first": 2, "why": "#0/#1 are a tight crop of the closed lid; #2 shows the box open with the arrangement inside" },
+  "ivory-whisper":     { "first": 2, "why": "#0 is an Instagram collage contact sheet, not a product shot" },
+  "2-bedroom":         { "first": 2, "why": "#0/#1 are hamper close-ups; #2 is the actual room" }
+}

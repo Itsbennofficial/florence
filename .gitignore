@@ -1,0 +1,16 @@
+# Runtime state
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/uploads/
+
+# Derived media. Regenerate from the client's gallery with:
+#   python3 tools/import_gallery.py && python3 tools/make_hero.py
+# Kept out of git so the repo stays light; rsync public/img/ on deploy.
+public/img/products/
+public/img/gallery/
+public/img/video/
+public/img/hero/
+
+node_modules/
+*.log

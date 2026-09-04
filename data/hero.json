@@ -1,0 +1,30 @@
+{
+  "wide": [
+    {
+      "w": 1200,
+      "src": "/img/hero/hero-wide-1200.webp"
+    },
+    {
+      "w": 1800,
+      "src": "/img/hero/hero-wide-1800.webp"
+    },
+    {
+      "w": 2268,
+      "src": "/img/hero/hero-wide-2268.webp"
+    }
+  ],
+  "tall": [
+    {
+      "w": 600,
+      "src": "/img/hero/hero-tall-600.webp"
+    },
+    {
+      "w": 900,
+      "src": "/img/hero/hero-tall-900.webp"
+    },
+    {
+      "w": 1400,
+      "src": "/img/hero/hero-tall-1400.webp"
+    }
+  ]
+}

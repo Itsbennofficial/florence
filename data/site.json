@@ -1,0 +1,217 @@
+{
+  "announcement": "Same-day delivery across Nairobi — order before 4pm",
+  "nav": [
+    {
+      "label": "Home",
+      "href": "/"
+    },
+    {
+      "label": "Flowers",
+      "href": "/collections/seasonal",
+      "children": [
+        {
+          "label": "Shop All",
+          "href": "/collections"
+        },
+        {
+          "label": "Seasonal",
+          "href": "/collections/seasonal"
+        },
+        {
+          "label": "Gallery Edit",
+          "href": "/collections/gallery-edit"
+        },
+        {
+          "label": "Girlfriends Day",
+          "href": "/collections/girlfriends-day"
+        }
+      ]
+    },
+    {
+      "label": "Cakes",
+      "href": "/collections/cakes"
+    },
+    {
+      "label": "Date Night",
+      "href": "/collections/date-night-stays"
+    },
+    {
+      "label": "Cards",
+      "href": "/cards"
+    }
+  ],
+  "home": {
+    "hero": {
+      "title": "THE FLORENCE EDIT",
+      "subtitle": "Made to be remembered.",
+      "cta": {
+        "label": "Shop now",
+        "href": "/collections"
+      },
+      "image": {
+        "wide_min_width": "48rem",
+        "alt": "A Florence bouquet of deep red and coral roses with baby's breath"
+      }
+    },
+    "press": {
+      "title": "TRUSTED BY",
+      "items": [
+        "Sephora",
+        "Netflix",
+        "L'Oréal",
+        "Puma"
+      ]
+    },
+    "intro": {
+      "body": "Tired flowers wrapped in cellophane? Not here. Florence builds arrangements worth photographing — fresh, styled and delivered the same day across Nairobi. Send them to someone, or keep them for yourself.",
+      "ctas": [
+        {
+          "label": "Send flowers",
+          "href": "/collections/seasonal",
+          "style": "solid"
+        },
+        {
+          "label": "Design a card",
+          "href": "/cards",
+          "style": "solid"
+        }
+      ]
+    },
+    "featured": {
+      "label": "Shop all",
+      "href": "/collections",
+      "collection": "gallery-edit"
+    },
+    "countdown": {
+      "title": "SAME-DAY NAIROBI DELIVERY",
+      "note": "Cut-off 4pm",
+      "cta": {
+        "label": "Shop now",
+        "href": "/collections"
+      },
+      "deadline_hour": 16
+    },
+    "why": {
+      "title": "Why Nairobi orders from Florence",
+      "points": [
+        "Same-day delivery across the city",
+        "Arranged to order, never pre-made",
+        "Wraps you won't find anywhere else"
+      ],
+      "cta": {
+        "label": "Send flowers",
+        "href": "/collections/seasonal"
+      },
+      "video": "clip-05.mp4"
+    },
+    "cards": {
+      "title": "DESIGN YOUR OWN CARD",
+      "body": "Say it in your own words. Choose a design, write the message, add your photos and stickers, then see exactly how it prints before you send it. Pair it with flowers or send the card on its own."
+    },
+    "gallery": {
+      "label": "From our Instagram",
+      "href": "https://www.instagram.com/"
+    },
+    "events": {
+      "title": "BRING FLORENCE TO YOUR EVENT",
+      "kicker": "Flowers people photograph.",
+      "body": "From brand launches and influencer gifting to pop-ups and press days, Florence builds floral moments that get shared. We work with teams across Nairobi to style spaces and surprise guests.",
+      "close": "Planning something? We'd love to hear about it.",
+      "cta": {
+        "label": "Enquire about your event",
+        "href": "/contact?topic=events"
+      },
+      "video": "clip-03.mp4"
+    },
+    "faq": {
+      "title": "Got questions?",
+      "items": [
+        {
+          "q": "How many stems will I receive?",
+          "a": "Every bouquet carries at least 15–24 stems, depending on the blooms in season. Premium and deluxe sizes carry more."
+        },
+        {
+          "q": "Do you deliver the same day?",
+          "a": "Yes, anywhere in Nairobi if you order before 4pm. Outside those hours we deliver first thing the next morning."
+        },
+        {
+          "q": "Can I choose a delivery date?",
+          "a": "You can. Pick any date at checkout — we recommend ordering ahead for holidays, which sell out early."
+        },
+        {
+          "q": "Can I add a personalised card?",
+          "a": "Yes. Design it yourself in the card studio, preview exactly how it prints, and we'll include it with the delivery."
+        },
+        {
+          "q": "Do you deliver outside Nairobi?",
+          "a": "Flowers and cakes are Nairobi only for freshness. Personalised cards and e-cards can be sent anywhere."
+        }
+      ]
+    },
+    "newsletter": {
+      "title": "JOIN THE FLORENCE LIST",
+      "kicker": "+ 10% off your first order",
+      "body": "Be first to hear about new drops, seasonal editions and offers."
+    }
+  },
+  "footer": {
+    "mission": "We think buying flowers should be a joy, not an errand. Send them to someone you love — or to yourself, because you deserve them too.",
+    "columns": [
+      {
+        "heading": "Shop",
+        "links": [
+          {
+            "label": "All collections",
+            "href": "/collections"
+          },
+          {
+            "label": "Seasonal",
+            "href": "/collections/seasonal"
+          },
+          {
+            "label": "Cakes",
+            "href": "/collections/cakes"
+          },
+          {
+            "label": "Date Night Stays",
+            "href": "/collections/date-night-stays"
+          },
+          {
+            "label": "Personalised cards",
+            "href": "/cards"
+          }
+        ]
+      },
+      {
+        "heading": "Help",
+        "links": [
+          {
+            "label": "Track your order",
+            "href": "/orders/track"
+          },
+          {
+            "label": "Contact us",
+            "href": "/contact"
+          },
+          {
+            "label": "Delivery",
+            "href": "/pages/delivery"
+          },
+          {
+            "label": "Refunds",
+            "href": "/pages/refunds"
+          },
+          {
+            "label": "Terms",
+            "href": "/pages/terms"
+          },
+          {
+            "label": "Privacy",
+            "href": "/pages/privacy"
+          }
+        ]
+      }
+    ],
+    "subscribe_heading": "Join the Florence list for early access and offers"
+  }
+}

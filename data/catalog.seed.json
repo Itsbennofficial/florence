@@ -1,0 +1,2294 @@
+{
+  "products": [
+    {
+      "slug": "red-velvet-bloom",
+      "title": "Red Velvet Bloom",
+      "tag": "Statement roses",
+      "collection": "seasonal",
+      "collection_title": "Seasonal",
+      "variants": [
+        {
+          "id": "signature-bouquet",
+          "label": "Signature bouquet",
+          "kes": 4500
+        },
+        {
+          "id": "deluxe-bouquet",
+          "label": "Deluxe bouquet",
+          "kes": 6500
+        }
+      ],
+      "images": [
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/red-velvet-bloom/01-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/red-velvet-bloom/01-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/red-velvet-bloom/01-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 854,
+            "h": 1280
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/red-velvet-bloom/02-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/red-velvet-bloom/02-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/red-velvet-bloom/02-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 854,
+            "h": 1280
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/red-velvet-bloom/03-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/red-velvet-bloom/03-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/red-velvet-bloom/03-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 854,
+            "h": 1280
+          }
+        }
+      ]
+    },
+    {
+      "slug": "sunlit-garden",
+      "title": "Sunlit Garden",
+      "tag": "Warm bloom mix",
+      "collection": "seasonal",
+      "collection_title": "Seasonal",
+      "variants": [
+        {
+          "id": "standard-bouquet",
+          "label": "Standard bouquet",
+          "kes": 4200
+        },
+        {
+          "id": "deluxe-bouquet",
+          "label": "Deluxe bouquet",
+          "kes": 5800
+        }
+      ],
+      "images": [
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/sunlit-garden/01-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/sunlit-garden/01-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/sunlit-garden/01-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 854,
+            "h": 1280
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/sunlit-garden/02-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/sunlit-garden/02-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/sunlit-garden/02-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 854,
+            "h": 1280
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/sunlit-garden/03-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/sunlit-garden/03-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/sunlit-garden/03-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 854,
+            "h": 1280
+          }
+        }
+      ]
+    },
+    {
+      "slug": "blush-couture",
+      "title": "Blush Couture",
+      "tag": "Soft romance",
+      "collection": "seasonal",
+      "collection_title": "Seasonal",
+      "variants": [
+        {
+          "id": "soft-bouquet",
+          "label": "Soft bouquet",
+          "kes": 3800
+        },
+        {
+          "id": "premium-bouquet",
+          "label": "Premium bouquet",
+          "kes": 5200
+        }
+      ],
+      "images": [
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/blush-couture/01-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/blush-couture/01-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/blush-couture/01-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 854,
+            "h": 1280
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/blush-couture/02-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/blush-couture/02-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/blush-couture/02-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 854,
+            "h": 1280
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/blush-couture/03-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/blush-couture/03-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/blush-couture/03-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 854,
+            "h": 1280
+          }
+        }
+      ]
+    },
+    {
+      "slug": "florence-luxe-box",
+      "title": "Florence Luxe Box",
+      "tag": "Gift box edition",
+      "collection": "seasonal",
+      "collection_title": "Seasonal",
+      "variants": [
+        {
+          "id": "gift-box-bouquet",
+          "label": "Gift box bouquet",
+          "kes": 5500
+        },
+        {
+          "id": "signature-gift-box",
+          "label": "Signature gift box",
+          "kes": 8500
+        }
+      ],
+      "images": [
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/florence-luxe-box/01-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/florence-luxe-box/01-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/florence-luxe-box/01-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 1280,
+            "h": 854
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/florence-luxe-box/02-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/florence-luxe-box/02-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/florence-luxe-box/02-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 1280,
+            "h": 854
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/florence-luxe-box/03-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/florence-luxe-box/03-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/florence-luxe-box/03-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 960,
+            "h": 1280
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/florence-luxe-box/04-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/florence-luxe-box/04-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/florence-luxe-box/04-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 960,
+            "h": 1280
+          }
+        }
+      ]
+    },
+    {
+      "slug": "rose-cask-arrangement",
+      "title": "Rose Cask Arrangement",
+      "tag": "Private luxury",
+      "collection": "seasonal",
+      "collection_title": "Seasonal",
+      "variants": [
+        {
+          "id": "classic-arrangement",
+          "label": "Classic arrangement",
+          "kes": 5000
+        },
+        {
+          "id": "large-arrangement",
+          "label": "Large arrangement",
+          "kes": 7000
+        }
+      ],
+      "images": [
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/rose-cask-arrangement/01-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/rose-cask-arrangement/01-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/rose-cask-arrangement/01-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 854,
+            "h": 1280
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/rose-cask-arrangement/02-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/rose-cask-arrangement/02-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/rose-cask-arrangement/02-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 854,
+            "h": 1280
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/rose-cask-arrangement/03-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/rose-cask-arrangement/03-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/rose-cask-arrangement/03-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 854,
+            "h": 1280
+          }
+        }
+      ]
+    },
+    {
+      "slug": "ivory-whisper",
+      "title": "Ivory Whisper",
+      "tag": "Quiet luxury",
+      "collection": "gallery-edit",
+      "collection_title": "Gallery Edit",
+      "variants": [
+        {
+          "id": "signature-bouquet",
+          "label": "Signature bouquet",
+          "kes": 3500
+        }
+      ],
+      "images": [
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/ivory-whisper/01-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/ivory-whisper/01-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/ivory-whisper/01-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 1560,
+            "h": 1560
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/ivory-whisper/02-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/ivory-whisper/02-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/ivory-whisper/02-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 1080,
+            "h": 1080
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/ivory-whisper/03-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/ivory-whisper/03-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/ivory-whisper/03-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 1080,
+            "h": 1080
+          }
+        }
+      ]
+    },
+    {
+      "slug": "emerald-grace",
+      "title": "Emerald Grace",
+      "tag": "Layered luxury",
+      "collection": "gallery-edit",
+      "collection_title": "Gallery Edit",
+      "variants": [
+        {
+          "id": "signature-bouquet",
+          "label": "Signature bouquet",
+          "kes": 4200
+        }
+      ],
+      "images": [
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/emerald-grace/01-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/emerald-grace/01-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/emerald-grace/01-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 1080,
+            "h": 1080
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/emerald-grace/02-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/emerald-grace/02-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/emerald-grace/02-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 1080,
+            "h": 1080
+          }
+        }
+      ]
+    },
+    {
+      "slug": "golden-hour",
+      "title": "Golden Hour",
+      "tag": "Warm romance",
+      "collection": "gallery-edit",
+      "collection_title": "Gallery Edit",
+      "variants": [
+        {
+          "id": "signature-bouquet",
+          "label": "Signature bouquet",
+          "kes": 3800
+        }
+      ],
+      "images": [
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/golden-hour/01-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/golden-hour/01-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/golden-hour/01-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 1080,
+            "h": 1080
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/golden-hour/02-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/golden-hour/02-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/golden-hour/02-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 1080,
+            "h": 1440
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/golden-hour/03-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/golden-hour/03-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/golden-hour/03-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 640,
+            "h": 1138
+          }
+        }
+      ]
+    },
+    {
+      "slug": "rose-couture",
+      "title": "Rose Couture",
+      "tag": "Celebration favorite",
+      "collection": "gallery-edit",
+      "collection_title": "Gallery Edit",
+      "variants": [
+        {
+          "id": "signature-bouquet",
+          "label": "Signature bouquet",
+          "kes": 4500
+        }
+      ],
+      "images": [
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/rose-couture/01-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/rose-couture/01-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/rose-couture/01-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 1080,
+            "h": 1080
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/rose-couture/02-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/rose-couture/02-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/rose-couture/02-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 1080,
+            "h": 1440
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/rose-couture/03-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/rose-couture/03-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/rose-couture/03-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 1080,
+            "h": 1080
+          }
+        }
+      ]
+    },
+    {
+      "slug": "sunset-ember",
+      "title": "Sunset Ember",
+      "tag": "Warm contrast",
+      "collection": "gallery-edit",
+      "collection_title": "Gallery Edit",
+      "variants": [
+        {
+          "id": "signature-bouquet",
+          "label": "Signature bouquet",
+          "kes": 4200
+        }
+      ],
+      "images": [
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/sunset-ember/01-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/sunset-ember/01-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/sunset-ember/01-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 1080,
+            "h": 1080
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/sunset-ember/02-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/sunset-ember/02-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/sunset-ember/02-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 1080,
+            "h": 1080
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/sunset-ember/03-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/sunset-ember/03-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/sunset-ember/03-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 2268,
+            "h": 4032
+          }
+        }
+      ]
+    },
+    {
+      "slug": "lilac-muse",
+      "title": "Lilac Muse",
+      "tag": "Purple bloom story",
+      "collection": "gallery-edit",
+      "collection_title": "Gallery Edit",
+      "variants": [
+        {
+          "id": "signature-bouquet",
+          "label": "Signature bouquet",
+          "kes": 4300
+        }
+      ],
+      "images": [
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/lilac-muse/01-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/lilac-muse/01-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/lilac-muse/01-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 1013,
+            "h": 1350
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/lilac-muse/02-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/lilac-muse/02-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/lilac-muse/02-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 1080,
+            "h": 1080
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/lilac-muse/03-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/lilac-muse/03-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/lilac-muse/03-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 1080,
+            "h": 1080
+          }
+        }
+      ]
+    },
+    {
+      "slug": "blush-reverie",
+      "title": "Blush Reverie",
+      "tag": "Soft pastel mood",
+      "collection": "gallery-edit",
+      "collection_title": "Gallery Edit",
+      "variants": [
+        {
+          "id": "signature-bouquet",
+          "label": "Signature bouquet",
+          "kes": 4100
+        }
+      ],
+      "images": [
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/blush-reverie/01-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/blush-reverie/01-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/blush-reverie/01-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 1080,
+            "h": 1080
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/blush-reverie/02-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/blush-reverie/02-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/blush-reverie/02-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 480,
+            "h": 480
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/blush-reverie/03-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/blush-reverie/03-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/blush-reverie/03-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 1080,
+            "h": 1080
+          }
+        }
+      ]
+    },
+    {
+      "slug": "crimson-crown",
+      "title": "Crimson Crown",
+      "tag": "Bold red statement",
+      "collection": "gallery-edit",
+      "collection_title": "Gallery Edit",
+      "variants": [
+        {
+          "id": "signature-bouquet",
+          "label": "Signature bouquet",
+          "kes": 4800
+        }
+      ],
+      "images": [
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/crimson-crown/01-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/crimson-crown/01-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/crimson-crown/01-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 640,
+            "h": 1136
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/crimson-crown/02-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/crimson-crown/02-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/crimson-crown/02-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 1080,
+            "h": 1080
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/crimson-crown/03-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/crimson-crown/03-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/crimson-crown/03-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 1080,
+            "h": 1080
+          }
+        }
+      ]
+    },
+    {
+      "slug": "love-note",
+      "title": "Love Note",
+      "tag": "Classic package",
+      "collection": "girlfriends-day",
+      "collection_title": "Girlfriends Day",
+      "variants": [
+        {
+          "id": "red-roses",
+          "label": "Red roses",
+          "kes": 1500
+        },
+        {
+          "id": "mixed-blooms",
+          "label": "Mixed blooms",
+          "kes": 1500
+        }
+      ],
+      "images": [
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/love-note/01-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/love-note/01-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/love-note/01-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 960,
+            "h": 1280
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/love-note/02-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/love-note/02-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/love-note/02-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 960,
+            "h": 1280
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/love-note/03-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/love-note/03-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/love-note/03-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 960,
+            "h": 1280
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/love-note/04-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/love-note/04-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/love-note/04-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 960,
+            "h": 1280
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/love-note/05-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/love-note/05-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/love-note/05-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 960,
+            "h": 1280
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/love-note/06-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/love-note/06-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/love-note/06-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 960,
+            "h": 1280
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/love-note/07-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/love-note/07-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/love-note/07-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 960,
+            "h": 1280
+          }
+        }
+      ]
+    },
+    {
+      "slug": "sweet-indulgence",
+      "title": "Sweet Indulgence",
+      "tag": "Deluxe package",
+      "collection": "girlfriends-day",
+      "collection_title": "Girlfriends Day",
+      "variants": [
+        {
+          "id": "with-wine",
+          "label": "With wine",
+          "kes": 3500
+        },
+        {
+          "id": "with-chocolates",
+          "label": "With chocolates",
+          "kes": 3500
+        }
+      ],
+      "images": [
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/sweet-indulgence/01-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/sweet-indulgence/01-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/sweet-indulgence/01-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 960,
+            "h": 1280
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/sweet-indulgence/02-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/sweet-indulgence/02-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/sweet-indulgence/02-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 960,
+            "h": 1280
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/sweet-indulgence/03-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/sweet-indulgence/03-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/sweet-indulgence/03-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 960,
+            "h": 1280
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/sweet-indulgence/04-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/sweet-indulgence/04-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/sweet-indulgence/04-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 960,
+            "h": 1280
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/sweet-indulgence/05-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/sweet-indulgence/05-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/sweet-indulgence/05-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 960,
+            "h": 1280
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/sweet-indulgence/06-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/sweet-indulgence/06-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/sweet-indulgence/06-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 960,
+            "h": 1280
+          }
+        }
+      ]
+    },
+    {
+      "slug": "the-grand-gesture",
+      "title": "The Grand Gesture",
+      "tag": "Premium package",
+      "collection": "girlfriends-day",
+      "collection_title": "Girlfriends Day",
+      "variants": [
+        {
+          "id": "premium-box",
+          "label": "Premium box",
+          "kes": 5000
+        }
+      ],
+      "images": [
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/the-grand-gesture/01-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/the-grand-gesture/01-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/the-grand-gesture/01-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 960,
+            "h": 1280
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/the-grand-gesture/02-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/the-grand-gesture/02-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/the-grand-gesture/02-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 960,
+            "h": 1280
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/the-grand-gesture/03-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/the-grand-gesture/03-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/the-grand-gesture/03-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 960,
+            "h": 1280
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/the-grand-gesture/04-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/the-grand-gesture/04-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/the-grand-gesture/04-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 960,
+            "h": 1280
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/the-grand-gesture/05-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/the-grand-gesture/05-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/the-grand-gesture/05-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 960,
+            "h": 1280
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/the-grand-gesture/06-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/the-grand-gesture/06-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/the-grand-gesture/06-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 960,
+            "h": 1280
+          }
+        }
+      ]
+    },
+    {
+      "slug": "bento-box",
+      "title": "Bento Box",
+      "tag": "Cakes",
+      "collection": "cakes",
+      "collection_title": "Cakes",
+      "variants": [
+        {
+          "id": "bento-cake",
+          "label": "Bento cake",
+          "kes": 1700
+        },
+        {
+          "id": "bento-cake-2-cupcakes",
+          "label": "Bento cake + 2 cupcakes",
+          "kes": 2300
+        },
+        {
+          "id": "bento-cake-5-cupcakes",
+          "label": "Bento cake + 5 cupcakes",
+          "kes": 3000
+        },
+        {
+          "id": "bento-cake-8-cupcakes",
+          "label": "Bento cake + 8 cupcakes",
+          "kes": 3500
+        }
+      ],
+      "images": [
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/bento-box/01-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/bento-box/01-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/bento-box/01-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 1000,
+            "h": 1250
+          }
+        }
+      ]
+    },
+    {
+      "slug": "celebration-cake",
+      "title": "Celebration Cake",
+      "tag": "Cakes",
+      "collection": "cakes",
+      "collection_title": "Cakes",
+      "variants": [
+        {
+          "id": "mini-cake",
+          "label": "Mini cake",
+          "kes": 2000
+        },
+        {
+          "id": "1kg-cake",
+          "label": "1kg cake",
+          "kes": 4800
+        },
+        {
+          "id": "2kg-cake",
+          "label": "2kg cake",
+          "kes": 5600
+        },
+        {
+          "id": "3kg-cake",
+          "label": "3kg cake",
+          "kes": 6400
+        }
+      ],
+      "images": [
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/celebration-cake/01-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/celebration-cake/01-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/celebration-cake/01-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 1000,
+            "h": 1250
+          }
+        }
+      ]
+    },
+    {
+      "slug": "bedsitter",
+      "title": "Bedsitter",
+      "tag": "Date night",
+      "collection": "date-night-stays",
+      "collection_title": "Date Night Stays",
+      "variants": [
+        {
+          "id": "bedsitter-package",
+          "label": "Bedsitter package",
+          "kes": 13600
+        }
+      ],
+      "images": [
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/bedsitter/01-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/bedsitter/01-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/bedsitter/01-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 960,
+            "h": 1280
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/bedsitter/02-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/bedsitter/02-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/bedsitter/02-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 960,
+            "h": 1280
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/bedsitter/03-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/bedsitter/03-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/bedsitter/03-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 720,
+            "h": 1280
+          }
+        }
+      ]
+    },
+    {
+      "slug": "1-bedroom",
+      "title": "1 Bedroom",
+      "tag": "Date night",
+      "collection": "date-night-stays",
+      "collection_title": "Date Night Stays",
+      "variants": [
+        {
+          "id": "1-bedroom-package",
+          "label": "1 Bedroom package",
+          "kes": 15800
+        }
+      ],
+      "images": [
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/1-bedroom/01-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/1-bedroom/01-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/1-bedroom/01-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 960,
+            "h": 1280
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/1-bedroom/02-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/1-bedroom/02-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/1-bedroom/02-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 960,
+            "h": 1280
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/1-bedroom/03-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/1-bedroom/03-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/1-bedroom/03-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 720,
+            "h": 1280
+          }
+        }
+      ]
+    },
+    {
+      "slug": "2-bedroom",
+      "title": "2 Bedroom",
+      "tag": "Date night",
+      "collection": "date-night-stays",
+      "collection_title": "Date Night Stays",
+      "variants": [
+        {
+          "id": "2-bedroom-package",
+          "label": "2 Bedroom package",
+          "kes": 17700
+        }
+      ],
+      "images": [
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/2-bedroom/01-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/2-bedroom/01-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/2-bedroom/01-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 960,
+            "h": 1280
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/2-bedroom/02-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/2-bedroom/02-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/2-bedroom/02-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 960,
+            "h": 1280
+          }
+        },
+        {
+          "widths": [
+            {
+              "w": 600,
+              "src": "/img/products/2-bedroom/03-600.webp"
+            },
+            {
+              "w": 1000,
+              "src": "/img/products/2-bedroom/03-1000.webp"
+            },
+            {
+              "w": 1600,
+              "src": "/img/products/2-bedroom/03-1600.webp"
+            }
+          ],
+          "natural": {
+            "w": 960,
+            "h": 1280
+          }
+        }
+      ]
+    }
+  ],
+  "gallery": [
+    {
+      "widths": [
+        {
+          "w": 600,
+          "src": "/img/gallery/ig-01-600.webp"
+        },
+        {
+          "w": 1000,
+          "src": "/img/gallery/ig-01-1000.webp"
+        }
+      ],
+      "natural": {
+        "w": 150,
+        "h": 150
+      }
+    },
+    {
+      "widths": [
+        {
+          "w": 600,
+          "src": "/img/gallery/ig-02-600.webp"
+        },
+        {
+          "w": 1000,
+          "src": "/img/gallery/ig-02-1000.webp"
+        }
+      ],
+      "natural": {
+        "w": 640,
+        "h": 1136
+      }
+    },
+    {
+      "widths": [
+        {
+          "w": 600,
+          "src": "/img/gallery/ig-03-600.webp"
+        },
+        {
+          "w": 1000,
+          "src": "/img/gallery/ig-03-1000.webp"
+        }
+      ],
+      "natural": {
+        "w": 1080,
+        "h": 1080
+      }
+    },
+    {
+      "widths": [
+        {
+          "w": 600,
+          "src": "/img/gallery/ig-04-600.webp"
+        },
+        {
+          "w": 1000,
+          "src": "/img/gallery/ig-04-1000.webp"
+        }
+      ],
+      "natural": {
+        "w": 1080,
+        "h": 1080
+      }
+    },
+    {
+      "widths": [
+        {
+          "w": 600,
+          "src": "/img/gallery/ig-05-600.webp"
+        },
+        {
+          "w": 1000,
+          "src": "/img/gallery/ig-05-1000.webp"
+        }
+      ],
+      "natural": {
+        "w": 1080,
+        "h": 1080
+      }
+    },
+    {
+      "widths": [
+        {
+          "w": 600,
+          "src": "/img/gallery/ig-06-600.webp"
+        },
+        {
+          "w": 1000,
+          "src": "/img/gallery/ig-06-1000.webp"
+        }
+      ],
+      "natural": {
+        "w": 1080,
+        "h": 709
+      }
+    },
+    {
+      "widths": [
+        {
+          "w": 600,
+          "src": "/img/gallery/ig-07-600.webp"
+        },
+        {
+          "w": 1000,
+          "src": "/img/gallery/ig-07-1000.webp"
+        }
+      ],
+      "natural": {
+        "w": 480,
+        "h": 480
+      }
+    },
+    {
+      "widths": [
+        {
+          "w": 600,
+          "src": "/img/gallery/ig-08-600.webp"
+        },
+        {
+          "w": 1000,
+          "src": "/img/gallery/ig-08-1000.webp"
+        }
+      ],
+      "natural": {
+        "w": 1013,
+        "h": 1350
+      }
+    },
+    {
+      "widths": [
+        {
+          "w": 600,
+          "src": "/img/gallery/ig-09-600.webp"
+        },
+        {
+          "w": 1000,
+          "src": "/img/gallery/ig-09-1000.webp"
+        }
+      ],
+      "natural": {
+        "w": 1080,
+        "h": 1080
+      }
+    },
+    {
+      "widths": [
+        {
+          "w": 600,
+          "src": "/img/gallery/ig-10-600.webp"
+        },
+        {
+          "w": 1000,
+          "src": "/img/gallery/ig-10-1000.webp"
+        }
+      ],
+      "natural": {
+        "w": 1080,
+        "h": 1080
+      }
+    },
+    {
+      "widths": [
+        {
+          "w": 600,
+          "src": "/img/gallery/ig-11-600.webp"
+        },
+        {
+          "w": 1000,
+          "src": "/img/gallery/ig-11-1000.webp"
+        }
+      ],
+      "natural": {
+        "w": 640,
+        "h": 1138
+      }
+    },
+    {
+      "widths": [
+        {
+          "w": 600,
+          "src": "/img/gallery/ig-12-600.webp"
+        },
+        {
+          "w": 1000,
+          "src": "/img/gallery/ig-12-1000.webp"
+        }
+      ],
+      "natural": {
+        "w": 1440,
+        "h": 1920
+      }
+    },
+    {
+      "widths": [
+        {
+          "w": 600,
+          "src": "/img/gallery/ig-13-600.webp"
+        },
+        {
+          "w": 1000,
+          "src": "/img/gallery/ig-13-1000.webp"
+        }
+      ],
+      "natural": {
+        "w": 1080,
+        "h": 1080
+      }
+    },
+    {
+      "widths": [
+        {
+          "w": 600,
+          "src": "/img/gallery/ig-14-600.webp"
+        },
+        {
+          "w": 1000,
+          "src": "/img/gallery/ig-14-1000.webp"
+        }
+      ],
+      "natural": {
+        "w": 1080,
+        "h": 1080
+      }
+    },
+    {
+      "widths": [
+        {
+          "w": 600,
+          "src": "/img/gallery/ig-15-600.webp"
+        },
+        {
+          "w": 1000,
+          "src": "/img/gallery/ig-15-1000.webp"
+        }
+      ],
+      "natural": {
+        "w": 1080,
+        "h": 1080
+      }
+    },
+    {
+      "widths": [
+        {
+          "w": 600,
+          "src": "/img/gallery/ig-16-600.webp"
+        },
+        {
+          "w": 1000,
+          "src": "/img/gallery/ig-16-1000.webp"
+        }
+      ],
+      "natural": {
+        "w": 1080,
+        "h": 1440
+      }
+    },
+    {
+      "widths": [
+        {
+          "w": 600,
+          "src": "/img/gallery/ig-17-600.webp"
+        },
+        {
+          "w": 1000,
+          "src": "/img/gallery/ig-17-1000.webp"
+        }
+      ],
+      "natural": {
+        "w": 1080,
+        "h": 1080
+      }
+    },
+    {
+      "widths": [
+        {
+          "w": 600,
+          "src": "/img/gallery/ig-18-600.webp"
+        },
+        {
+          "w": 1000,
+          "src": "/img/gallery/ig-18-1000.webp"
+        }
+      ],
+      "natural": {
+        "w": 1080,
+        "h": 1080
+      }
+    },
+    {
+      "widths": [
+        {
+          "w": 600,
+          "src": "/img/gallery/ig-19-600.webp"
+        },
+        {
+          "w": 1000,
+          "src": "/img/gallery/ig-19-1000.webp"
+        }
+      ],
+      "natural": {
+        "w": 1080,
+        "h": 1440
+      }
+    },
+    {
+      "widths": [
+        {
+          "w": 600,
+          "src": "/img/gallery/ig-20-600.webp"
+        },
+        {
+          "w": 1000,
+          "src": "/img/gallery/ig-20-1000.webp"
+        }
+      ],
+      "natural": {
+        "w": 1080,
+        "h": 1080
+      }
+    },
+    {
+      "widths": [
+        {
+          "w": 600,
+          "src": "/img/gallery/ig-21-600.webp"
+        },
+        {
+          "w": 1000,
+          "src": "/img/gallery/ig-21-1000.webp"
+        }
+      ],
+      "natural": {
+        "w": 640,
+        "h": 1138
+      }
+    },
+    {
+      "widths": [
+        {
+          "w": 600,
+          "src": "/img/gallery/ig-22-600.webp"
+        },
+        {
+          "w": 1000,
+          "src": "/img/gallery/ig-22-1000.webp"
+        }
+      ],
+      "natural": {
+        "w": 1080,
+        "h": 1080
+      }
+    },
+    {
+      "widths": [
+        {
+          "w": 600,
+          "src": "/img/gallery/ig-23-600.webp"
+        },
+        {
+          "w": 1000,
+          "src": "/img/gallery/ig-23-1000.webp"
+        }
+      ],
+      "natural": {
+        "w": 2268,
+        "h": 4032
+      }
+    },
+    {
+      "widths": [
+        {
+          "w": 600,
+          "src": "/img/gallery/ig-24-600.webp"
+        },
+        {
+          "w": 1000,
+          "src": "/img/gallery/ig-24-1000.webp"
+        }
+      ],
+      "natural": {
+        "w": 1080,
+        "h": 1080
+      }
+    },
+    {
+      "widths": [
+        {
+          "w": 600,
+          "src": "/img/gallery/ig-25-600.webp"
+        },
+        {
+          "w": 1000,
+          "src": "/img/gallery/ig-25-1000.webp"
+        }
+      ],
+      "natural": {
+        "w": 1080,
+        "h": 1080
+      }
+    },
+    {
+      "widths": [
+        {
+          "w": 600,
+          "src": "/img/gallery/ig-26-600.webp"
+        },
+        {
+          "w": 1000,
+          "src": "/img/gallery/ig-26-1000.webp"
+        }
+      ],
+      "natural": {
+        "w": 1560,
+        "h": 1560
+      }
+    },
+    {
+      "widths": [
+        {
+          "w": 600,
+          "src": "/img/gallery/ig-27-600.webp"
+        },
+        {
+          "w": 1000,
+          "src": "/img/gallery/ig-27-1000.webp"
+        }
+      ],
+      "natural": {
+        "w": 1080,
+        "h": 1080
+      }
+    },
+    {
+      "widths": [
+        {
+          "w": 600,
+          "src": "/img/gallery/ig-28-600.webp"
+        },
+        {
+          "w": 1000,
+          "src": "/img/gallery/ig-28-1000.webp"
+        }
+      ],
+      "natural": {
+        "w": 1080,
+        "h": 1080
+      }
+    },
+    {
+      "widths": [
+        {
+          "w": 600,
+          "src": "/img/gallery/ig-29-600.webp"
+        },
+        {
+          "w": 1000,
+          "src": "/img/gallery/ig-29-1000.webp"
+        }
+      ],
+      "natural": {
+        "w": 1080,
+        "h": 1080
+      }
+    },
+    {
+      "widths": [
+        {
+          "w": 600,
+          "src": "/img/gallery/ig-30-600.webp"
+        },
+        {
+          "w": 1000,
+          "src": "/img/gallery/ig-30-1000.webp"
+        }
+      ],
+      "natural": {
+        "w": 1080,
+        "h": 1080
+      }
+    }
+  ],
+  "videos": [
+    {
+      "src": "/img/video/clip-01.mp4",
+      "poster": "/img/video/clip-01.jpg",
+      "title": "A huge thank you to @creatorsoncreators for hosting such an insightful event and for trusting us"
+    },
+    {
+      "src": "/img/video/clip-02.mp4",
+      "poster": "/img/video/clip-02.jpg",
+      "title": "February is truly the month of love, and we couldn\u2019t have asked for a better way to kick it off!"
+    },
+    {
+      "src": "/img/video/clip-03.mp4",
+      "poster": "/img/video/clip-03.jpg",
+      "title": "Honoured to be apart of greatness \ud83d\ude4f\ud83c\udffd\ud83d\ude80 The show was so amazing!!\ud83d\ude80\ud83d\ude80\ud83d\ude80\ud83d\ude80 Can\u2019t wait to see hig"
+    },
+    {
+      "src": "/img/video/clip-04.mp4",
+      "poster": "/img/video/clip-04.jpg",
+      "title": "Ladies\u2026 why does it still matter for him to ask you to be his Valentine when you\u2019re already his "
+    },
+    {
+      "src": "/img/video/clip-05.mp4",
+      "poster": "/img/video/clip-05.jpg",
+      "title": "Same 24\ud83e\udd2b\ud83d\ude80"
+    }
+  ]
+}
