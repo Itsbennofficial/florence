@@ -118,7 +118,69 @@ function collectionBySlug(slug) {
                      WHERE slug = ? AND active = 1`).get(slug) || null;
 }
 
+/* --- Cards ---------------------------------------------------------------- */
+
+/**
+ * A card template with its pages and each page's zones — the layout the editor
+ * renders and the validator checks a design against.
+ */
+function cardTemplate(slug) {
+  const t = db.prepare(`
+    SELECT ct.id, ct.slug, ct.title, ct.occasion, ct.width_mm, ct.height_mm,
+           ct.bleed_mm, ct.safe_mm, ct.product_id, p.slug AS product_slug
+    FROM card_templates ct
+    LEFT JOIN products p ON p.id = ct.product_id
+    WHERE ct.slug = ? AND ct.active = 1`).get(slug);
+  if (!t) return null;
+
+  t.pages = db.prepare(`
+    SELECT id, slug, label, background, background_color, editable
+    FROM card_pages WHERE template_id = ? ORDER BY sort_order`).all(t.id);
+
+  const zonesFor = db.prepare(`
+    SELECT id, kind, x_mm, y_mm, w_mm, h_mm, rotation, constraints, placeholder, required
+    FROM card_zones WHERE page_id = ? ORDER BY sort_order`);
+
+  for (const page of t.pages) {
+    page.editable = !!page.editable;
+    page.zones = zonesFor.all(page.id).map((z) => ({
+      ...z,
+      required: !!z.required,
+      constraints: JSON.parse(z.constraints || "{}"),
+    }));
+  }
+  return t;
+}
+
+/** Every card template, with its cheapest price, for the /cards index. */
+function cardTemplates(currency) {
+  return db.prepare(`
+    SELECT ct.slug, ct.title, ct.occasion, ct.width_mm, ct.height_mm,
+           p.slug AS product_slug,
+           MIN(pr.amount_minor) AS from_minor,
+           (SELECT COUNT(*) FROM card_zones z
+              JOIN card_pages cp ON cp.id = z.page_id
+             WHERE cp.template_id = ct.id AND z.kind = 'photo') AS photo_zones
+    FROM card_templates ct
+    LEFT JOIN products p ON p.id = ct.product_id
+    LEFT JOIN variants v ON v.product_id = p.id AND v.active = 1
+    LEFT JOIN prices pr ON pr.variant_id = v.id AND pr.currency = ?
+    WHERE ct.active = 1
+    GROUP BY ct.id
+    ORDER BY ct.sort_order`).all(currency);
+}
+
+/** The template a card product sells, if any. */
+function cardTemplateForProduct(productSlug) {
+  const row = db.prepare(`
+    SELECT ct.slug FROM card_templates ct
+    JOIN products p ON p.id = ct.product_id
+    WHERE p.slug = ? AND ct.active = 1`).get(productSlug);
+  return row ? cardTemplate(row.slug) : null;
+}
+
 module.exports = {
   productsByCollection, allProducts, collections, media, videosByFile,
   productBySlug, variantId, collectionsWithCovers, collectionBySlug,
+  cardTemplate, cardTemplates, cardTemplateForProduct,
 };

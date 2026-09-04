@@ -1,0 +1,212 @@
+"use strict";
+
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const crypto = require("node:crypto");
+const { execFile } = require("node:child_process");
+const { config } = require("../config");
+const render = require("./render");
+
+/**
+ * Rasterise a card: the preview image the customer approves and the print PDF
+ * the printer receives, both from the same HTML that render.js produces.
+ *
+ * Chrome does the rasterising because it is already on the box and because it
+ * is the engine whose layout the customer saw. Handing the print job to a
+ * different layout engine would reintroduce exactly the drift this design
+ * exists to avoid.
+ */
+
+const CHROME = process.env.CHROME_BIN || "/usr/bin/google-chrome";
+const RENDER_TIMEOUT_MS = 60_000;
+
+/* --- Fonts ---------------------------------------------------------------- */
+
+// Faces are inlined as data: URIs. A print render runs from a file:// page with
+// no server in front of it, so a /fonts/... URL would silently fall back to a
+// default face and change every line's metrics.
+const FONT_FILES = [
+  { family: "Oswald", weight: "200 700", file: "oswald-latin.woff2" },
+  { family: "Cabin",  weight: "400 700", file: "cabin-latin.woff2" },
+  { family: "Caveat", weight: "400 700", file: "caveat-latin.woff2" },
+];
+
+let fontCssCache = null;
+
+function fontCss() {
+  if (fontCssCache) return fontCssCache;
+  const parts = [];
+  for (const f of FONT_FILES) {
+    const full = path.join(config.publicDir, "fonts", f.file);
+    const b64 = fs.readFileSync(full).toString("base64");
+    parts.push(
+      `@font-face{font-family:"${f.family}";font-style:normal;` +
+      `font-weight:${f.weight};font-display:block;` +
+      `src:url(data:font/woff2;base64,${b64}) format("woff2")}`
+    );
+  }
+  fontCssCache = parts.join("\n");
+  return fontCssCache;
+}
+
+/* --- Upload resolution ---------------------------------------------------- */
+
+/**
+ * Uploads live outside the docroot. For a local render, point Chrome straight
+ * at the file so nothing depends on the HTTP server being up mid-render.
+ */
+function fileUploadResolver(uploads) {
+  const byToken = new Map(uploads.map((u) => [u.token, u]));
+  return (token) => {
+    const u = byToken.get(token);
+    if (!u) return null;
+    const full = path.join(config.uploadsDir, u.filename);
+    if (!fs.existsSync(full)) return null;
+    return "file://" + full;
+  };
+}
+
+/**
+ * Stickers inlined as data URIs, so a print render from file:// is entirely
+ * self-contained. Cached: the set is small, fixed, and read on every render.
+ */
+const stickerCache = new Map();
+
+function inlineStickerResolver(id) {
+  if (stickerCache.has(id)) return stickerCache.get(id);
+  // Ids are validated against the kit before they ever reach here, but resolve
+  // and confine the path anyway rather than trusting that on the print path.
+  const dir = path.join(config.publicDir, "img", "stickers");
+  const full = path.resolve(dir, `${id}.svg`);
+  if (!full.startsWith(dir + path.sep) || !fs.existsSync(full)) {
+    stickerCache.set(id, null);
+    return null;
+  }
+  const url = "data:image/svg+xml;base64," + fs.readFileSync(full).toString("base64");
+  stickerCache.set(id, url);
+  return url;
+}
+
+/** For a browser preview, go through the token route instead. */
+function httpUploadResolver(uploads) {
+  const byToken = new Map(uploads.map((u) => [u.token, u]));
+  return (token) => (byToken.has(token) ? `/cards/upload/${token}` : null);
+}
+
+/* --- Chrome --------------------------------------------------------------- */
+
+function runChrome(args) {
+  return new Promise((resolve, reject) => {
+    execFile(CHROME, args, { timeout: RENDER_TIMEOUT_MS, maxBuffer: 8 << 20 },
+      (err, stdout, stderr) => {
+        if (err) {
+          err.message = `chrome failed: ${err.message}\n${String(stderr).slice(0, 400)}`;
+          reject(err);
+          return;
+        }
+        resolve({ stdout, stderr });
+      });
+  });
+}
+
+const BASE_ARGS = [
+  "--headless=new",
+  "--no-sandbox",
+  "--disable-gpu",
+  "--hide-scrollbars",
+  "--no-first-run",
+  "--no-default-browser-check",
+  "--disable-extensions",
+  // The page is a local file we just wrote; it must not reach the network.
+  "--disable-background-networking",
+];
+
+function tempDir() {
+  const dir = path.join(os.tmpdir(), `florence-card-${crypto.randomBytes(6).toString("hex")}`);
+  fs.mkdirSync(dir, { recursive: true });
+  return dir;
+}
+
+/* --- Public API ----------------------------------------------------------- */
+
+/**
+ * Print-ready PDF at true size, with bleed on every side.
+ * `target` is the ordered trim, so a Large card prints larger rather than a
+ * Standard card scaled up by the printer.
+ */
+async function toPdf(template, doc, { uploads = [], target = null, pages = null } = {}) {
+  const dir = tempDir();
+  try {
+    const htmlPath = path.join(dir, "card.html");
+    const pdfPath = path.join(dir, "card.pdf");
+    fs.writeFileSync(htmlPath, render.renderDocument(template, doc, {
+      resolveUpload: fileUploadResolver(uploads),
+      resolveSticker: inlineStickerResolver,
+      target, pages, mode: "print", fontCss: fontCss(),
+    }));
+
+    await runChrome([
+      ...BASE_ARGS,
+      "--print-to-pdf-no-header",
+      `--print-to-pdf=${pdfPath}`,
+      // Chrome needs a moment to apply @font-face from a data: URI before it
+      // lays out; without this the first render can measure fallback metrics.
+      "--virtual-time-budget=4000",
+      "file://" + htmlPath,
+    ]);
+
+    if (!fs.existsSync(pdfPath)) throw new Error("chrome produced no pdf");
+    return fs.readFileSync(pdfPath);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/**
+ * Flat preview PNG of one page (or all of them side by side).
+ * This is what the customer approves, so it comes from the same renderer as
+ * the print file rather than from the editor's own canvas.
+ */
+async function toPng(template, doc, {
+  uploads = [], target = null, pages = null, dpr = 2, gap_mm = 6,
+} = {}) {
+  const dir = tempDir();
+  try {
+    const htmlPath = path.join(dir, "card.html");
+    const pngPath = path.join(dir, "card.png");
+    fs.writeFileSync(htmlPath, render.renderDocument(template, doc, {
+      resolveUpload: fileUploadResolver(uploads),
+      resolveSticker: inlineStickerResolver,
+      target, pages, mode: "preview", fontCss: fontCss(), gap_mm,
+    }));
+
+    // CSS px per mm is fixed at 96dpi, so the window can be sized from the
+    // millimetre geometry exactly; dpr then multiplies the device pixels.
+    const k = render.scaleFor(template, target);
+    const count = pages ? pages.length : template.pages.length;
+    const pxPerMm = 96 / render.MM_PER_IN;
+    const wMm = template.width_mm * k;
+    const hMm = template.height_mm * k;
+    const width = Math.ceil((wMm * count + gap_mm * (count + 1)) * pxPerMm);
+    const height = Math.ceil((hMm + gap_mm * 2) * pxPerMm);
+
+    await runChrome([
+      ...BASE_ARGS,
+      `--screenshot=${pngPath}`,
+      `--window-size=${width},${height}`,
+      `--force-device-scale-factor=${dpr}`,
+      "--virtual-time-budget=4000",
+      "file://" + htmlPath,
+    ]);
+
+    if (!fs.existsSync(pngPath)) throw new Error("chrome produced no png");
+    return fs.readFileSync(pngPath);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+module.exports = {
+  toPdf, toPng, fontCss, fileUploadResolver, httpUploadResolver, inlineStickerResolver,
+};
