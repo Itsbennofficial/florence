@@ -80,10 +80,11 @@ function collection({ collection: c, products, currency }) {
 
 /* --- Product -------------------------------------------------------------- */
 
-function product({ product: p, related, currency, content }) {
+function product({ product: p, related, currency, content, cardTemplate = null }) {
   const priced = p.variants.filter((v) => v.amount_minor !== null);
   const settle = settlementFor(currency);
   const isStay = p.kind === "stay";
+  const isCard = p.kind === "card" && !!cardTemplate;
 
   return html`
   <section class="section section--tight">
@@ -97,6 +98,17 @@ function product({ product: p, related, currency, content }) {
 
       <div class="pdp">
         <div class="pdp__media">
+          ${isCard && !p.images.length
+            ? html`<div class="pdp__shot pdp__shot--card">
+                <div class="card-tile__paper"
+                     style="${raw(`aspect-ratio:${cardTemplate.width_mm} / ${cardTemplate.height_mm}`)}">
+                  <span class="card-tile__occasion">${cardTemplate.occasion}</span>
+                  <span class="card-tile__title">${cardTemplate.title}</span>
+                  <span class="card-tile__rule"></span>
+                  <span class="card-tile__hint">Your design goes here</span>
+                </div>
+              </div>`
+            : ""}
           ${p.images.map((img, i) => html`<div class="pdp__shot">
             ${image({
               srcset: img.srcset,
@@ -134,24 +146,37 @@ function product({ product: p, related, currency, content }) {
                   </label>`)}
                 </fieldset>
 
-                <div class="pdp__actions">
-                  <label class="visually-hidden" for="pdp-qty">Quantity</label>
-                  <input class="field pdp__qty" id="pdp-qty" name="qty" type="number"
-                         value="1" min="1" max="25" step="1" inputmode="numeric">
-                  <button class="btn pdp__submit" type="submit">
-                    ${isStay ? "Add booking" : "Add to cart"}
-                  </button>
-                </div>
+                ${isCard
+                  ? html`<div class="pdp__actions pdp__actions--card">
+                      <button class="btn pdp__submit" type="submit"
+                              formaction="/cards/${cardTemplate.slug}/start"
+                              formmethod="post">Personalise</button>
+                      <button class="btn-text pdp__blank" type="submit"
+                              name="blank" value="1">Leave it blank</button>
+                    </div>`
+                  : html`<div class="pdp__actions">
+                      <label class="visually-hidden" for="pdp-qty">Quantity</label>
+                      <input class="field pdp__qty" id="pdp-qty" name="qty" type="number"
+                             value="1" min="1" max="25" step="1" inputmode="numeric">
+                      <button class="btn pdp__submit" type="submit">
+                        ${isStay ? "Add booking" : "Add to cart"}
+                      </button>
+                    </div>`}
               </form>
 
               <ul class="pdp__notes">
-                ${isStay
-                  ? html`<li>Styled and set up before you arrive.</li>
-                         <li>Dates confirmed by our team after booking.</li>`
-                  : html`<li>Same-day delivery in Nairobi on orders before
-                           ${content.delivery.cutoff_label}.</li>
-                         <li>Arranged to order — never pre-made.</li>`}
-                <li>Add a personalised card at checkout.</li>
+                ${isCard
+                  ? html`<li>${cardTemplate.pages.filter((pg) => pg.editable).length} pages
+                           you can change: your words, your photos, stickers.</li>
+                         <li>See exactly how it prints before you order it.</li>
+                         <li>Send it on its own, or tuck it in with flowers.</li>`
+                  : isStay
+                    ? html`<li>Styled and set up before you arrive.</li>
+                           <li>Dates confirmed by our team after booking.</li>`
+                    : html`<li>Same-day delivery in Nairobi on orders before
+                             ${content.delivery.cutoff_label}.</li>
+                           <li>Arranged to order — never pre-made.</li>
+                           <li>Add a personalised card at checkout.</li>`}
               </ul>
 
               ${settle !== currency
@@ -219,6 +244,12 @@ function cart({ summary, currency, notice }) {
                 <div class="cart-line__body">
                   <a class="cart-line__title" href="/products/${l.slug}">${l.title}</a>
                   <p class="cart-line__variant">${l.variant_label}</p>
+                  ${l.design_token
+                    ? html`<p class="cart-line__design">
+                        Your design
+                        <a class="btn-text" href="/cards/${l.card_template}/design">Edit</a>
+                      </p>`
+                    : ""}
                   ${l.unpriceable
                     ? html`<p class="cart-line__warn">
                         Not priced in ${currency}. Switch currency or remove it to check out.
@@ -227,11 +258,11 @@ function cart({ summary, currency, notice }) {
                 </div>
 
                 <form class="cart-line__qty" method="post" action="/cart/update">
-                  <input type="hidden" name="variant" value="${l.variant_id}">
-                  <label class="visually-hidden" for="qty-${l.variant_id}">
+                  <input type="hidden" name="line" value="${l.line_id}">
+                  <label class="visually-hidden" for="qty-${l.line_id}">
                     Quantity for ${l.title}
                   </label>
-                  <input class="field" id="qty-${l.variant_id}" name="qty" type="number"
+                  <input class="field" id="qty-${l.line_id}" name="qty" type="number"
                          value="${l.qty}" min="0" max="25" step="1" inputmode="numeric">
                   <button class="btn-text" type="submit">Update</button>
                 </form>
@@ -241,7 +272,7 @@ function cart({ summary, currency, notice }) {
                 </p>
 
                 <form class="cart-line__remove" method="post" action="/cart/update">
-                  <input type="hidden" name="variant" value="${l.variant_id}">
+                  <input type="hidden" name="line" value="${l.line_id}">
                   <input type="hidden" name="qty" value="0">
                   <button type="submit" aria-label="Remove ${l.title}">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>

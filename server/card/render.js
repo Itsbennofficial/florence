@@ -1,5 +1,8 @@
 "use strict";
 
+const fs = require("node:fs");
+const path = require("node:path");
+const { config } = require("../config");
 const { html, raw, toString } = require("../render");
 const model = require("./model");
 
@@ -63,7 +66,7 @@ function renderText(item, zone, k) {
     `text-align:${item.align}`,
   ].join(";");
   // Preserve the customer's line breaks; the escaping in `html` handles the rest.
-  return html`<div class="cz-text" style="${raw(style)}">${raw(
+  return html`<div class="cz-item--text" style="${raw(style)}">${raw(
     model.cleanText(item.text).split("\n").map((line) =>
       line ? escapeHtml(line) : "&nbsp;"
     ).join("<br>")
@@ -84,13 +87,13 @@ function renderPhoto(item, zone, resolveUpload) {
   const style = [
     `transform:translate(${(item.offset_x * 50).toFixed(3)}%,${(item.offset_y * 50).toFixed(3)}%) scale(${item.scale})`,
   ].join(";");
-  return html`<img class="cz-photo" src="${url}" alt="" style="${raw(style)}">`;
+  return html`<img class="cz-item--photo" src="${url}" alt="" style="${raw(style)}">`;
 }
 
 function renderSticker(item, resolveSticker) {
   const url = resolveSticker(item.sticker);
   if (!url) return html``;
-  return html`<img class="cz-sticker" src="${url}" alt=""
+  return html`<img class="cz-item--sticker" src="${url}" alt=""
     style="${raw(`transform:rotate(${item.rotation}deg) scale(${item.scale})`)}">`;
 }
 
@@ -135,21 +138,19 @@ function renderPage(template, page, doc, {
   </div>`;
 }
 
-/** The stylesheet the rendered pages depend on, inlined for standalone output. */
+/**
+ * The stylesheet the rendered pages depend on, read from the same file the
+ * editor links. One copy, so the preview and the print cannot drift from what
+ * the customer was shown while designing.
+ */
+const CARD_CSS_PATH = path.join(config.publicDir, "styles", "card.css");
+let cardCssCache = null;
+
 function pageCss() {
-  return `
-*,*::before,*::after{box-sizing:border-box}
-html,body{margin:0;padding:0;background:#fff}
-.card-page{position:relative;overflow:hidden;break-inside:avoid}
-.card-zone{position:absolute;display:flex;align-items:center;justify-content:center;overflow:hidden}
-/* A sticker is decorative and usually rotated; clipping its zone would shave
-   the corners off. Text and photos stay clipped so they cannot escape their
-   slot and run over the rest of the card. */
-.card-zone.cz-sticker{overflow:visible}
-.cz-text{width:100%;max-height:100%;overflow:hidden;word-break:break-word;overflow-wrap:break-word}
-.cz-photo{width:100%;height:100%;object-fit:cover;display:block}
-.cz-sticker{width:100%;height:100%;object-fit:contain;display:block}
-`.trim();
+  if (cardCssCache === null || config.env !== "production") {
+    cardCssCache = fs.readFileSync(CARD_CSS_PATH, "utf8");
+  }
+  return cardCssCache;
 }
 
 /**

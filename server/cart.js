@@ -43,44 +43,54 @@ const variantExists = db.prepare(
    WHERE v.id = ? AND v.active = 1 AND p.active = 1`
 );
 
-/** Add to the cart, or raise the quantity if the variant is already in it. */
-function addItem(cartId, variantId, qty = 1) {
+/**
+ * Add to the cart, or raise the quantity if the same line is already in it.
+ *
+ * A line is identified by variant *and* design. Adding the same bouquet twice
+ * raises its quantity; adding two differently designed cards of the same size
+ * makes two lines, because they are two different cards.
+ */
+function addItem(cartId, variantId, qty = 1, designId = null) {
   if (!variantExists.get(variantId)) return { ok: false, error: "unknown_variant" };
   const n = clampQty(qty);
   if (!n) return { ok: false, error: "bad_quantity" };
 
   tx(() => {
     db.prepare(`
-      INSERT INTO cart_items (cart_id, variant_id, qty)
-      VALUES (?, ?, ?)
-      ON CONFLICT(cart_id, variant_id)
+      INSERT INTO cart_items (cart_id, variant_id, qty, design_id)
+      VALUES (?, ?, ?, ?)
+      ON CONFLICT(cart_id, variant_id, COALESCE(design_id, 0))
       DO UPDATE SET qty = MIN(?, cart_items.qty + excluded.qty)`
-    ).run(cartId, variantId, n, MAX_QTY);
+    ).run(cartId, variantId, n, designId, MAX_QTY);
     touchCart.run(cartId);
   });
   return { ok: true };
 }
 
-/** Set an exact quantity. Zero removes the line. */
-function setQty(cartId, variantId, qty) {
+/**
+ * Set an exact quantity for one line. Zero removes it.
+ * Addressed by line id, not variant: a variant can now appear on several lines
+ * with different designs.
+ */
+function setQty(cartId, lineId, qty) {
   const n = Number(qty);
   if (!Number.isInteger(n) || n < 0 || n > MAX_QTY) return { ok: false, error: "bad_quantity" };
+  if (!Number.isInteger(Number(lineId))) return { ok: false, error: "bad_line" };
 
   tx(() => {
     if (n === 0) {
-      db.prepare("DELETE FROM cart_items WHERE cart_id = ? AND variant_id = ?")
-        .run(cartId, variantId);
+      db.prepare("DELETE FROM cart_items WHERE cart_id = ? AND id = ?").run(cartId, lineId);
     } else {
-      db.prepare("UPDATE cart_items SET qty = ? WHERE cart_id = ? AND variant_id = ?")
-        .run(n, cartId, variantId);
+      db.prepare("UPDATE cart_items SET qty = ? WHERE cart_id = ? AND id = ?")
+        .run(n, cartId, lineId);
     }
     touchCart.run(cartId);
   });
   return { ok: true };
 }
 
-function removeItem(cartId, variantId) {
-  return setQty(cartId, variantId, 0);
+function removeItem(cartId, lineId) {
+  return setQty(cartId, lineId, 0);
 }
 
 function clampQty(qty) {
@@ -90,7 +100,8 @@ function clampQty(qty) {
 }
 
 const LINES_SQL = `
-  SELECT ci.variant_id, ci.qty,
+  SELECT ci.id AS line_id, ci.variant_id, ci.qty, ci.design_id,
+         cd.token AS design_token, ct.slug AS card_template,
          v.label AS variant_label,
          p.slug, p.title, p.kind,
          pr.amount_minor AS unit_minor,
@@ -102,6 +113,8 @@ const LINES_SQL = `
   JOIN variants v ON v.id = ci.variant_id
   JOIN products p ON p.id = v.product_id
   LEFT JOIN prices pr ON pr.variant_id = v.id AND pr.currency = ?
+  LEFT JOIN card_designs cd ON cd.id = ci.design_id
+  LEFT JOIN card_templates ct ON ct.id = cd.template_id
   WHERE ci.cart_id = ?
   ORDER BY ci.added_at`;
 

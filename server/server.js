@@ -15,6 +15,10 @@ const context = require("./context");
 const { layout } = require("../templates/layout");
 const { home } = require("../templates/home");
 const shop = require("../templates/shop");
+const cardsTpl = require("../templates/cards");
+const cardModel = require("./card/model");
+const designs = require("./card/designs");
+const raster = require("./card/raster");
 
 const site = JSON.parse(fs.readFileSync(path.join(config.dataDir, "site.json"), "utf8"));
 const hero = JSON.parse(fs.readFileSync(path.join(config.dataDir, "hero.json"), "utf8"));
@@ -85,6 +89,36 @@ function readForm(req) {
     });
     req.on("error", reject);
   });
+}
+
+/** Read a raw request body, capped. Used for image uploads. */
+function readBody(req, maxBytes) {
+  return new Promise((resolve, reject) => {
+    let size = 0;
+    const chunks = [];
+    req.on("data", (chunk) => {
+      size += chunk.length;
+      if (size > maxBytes) {
+        reject(Object.assign(new Error("body too large"), { statusCode: 413 }));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on("end", () => resolve(Buffer.concat(chunks)));
+    req.on("error", reject);
+  });
+}
+
+/** Read a JSON body, capped. */
+async function readJson(req, maxBytes = 256 * 1024) {
+  const buf = await readBody(req, maxBytes);
+  if (!buf.length) return null;
+  try {
+    return JSON.parse(buf.toString("utf8"));
+  } catch {
+    throw Object.assign(new Error("invalid JSON"), { statusCode: 400 });
+  }
 }
 
 /* --- Page shell ----------------------------------------------------------- */
@@ -167,7 +201,10 @@ function routeProduct(req, res, url, ctx, slug) {
     ...shell(ctx, url),
     title: p.title,
     description: p.description || `${p.title} — ${p.tag}.`,
-    body: shop.product({ product: p, related, currency: ctx.currency, content: site }),
+    body: shop.product({
+      product: p, related, currency: ctx.currency, content: site,
+      cardTemplate: p.kind === "card" ? q.cardTemplateForProduct(p.slug) : null,
+    }),
   }));
 }
 
@@ -199,8 +236,22 @@ async function routeCartAdd(req, res, url, ctx) {
   const variantId = q.variantId(productSlug, variantSlug);
   if (!variantId) return redirect(res, `${next}?notice=unavailable`, "/collections");
 
+  // A card may arrive with a design. Accept it only if the token names a draft
+  // design for the template this very product sells, so a design cannot be
+  // attached to an unrelated line.
+  let designId = null;
+  const designToken = form.get("design");
+  if (designToken) {
+    const design = designs.load(designToken);
+    const template = q.cardTemplateForProduct(productSlug);
+    if (!design || !template || design.template_slug !== template.slug) {
+      return redirect(res, `${next}?notice=bad_design`, "/cards");
+    }
+    designId = design.id;
+  }
+
   const cart = ctx.ensureCart();
-  const result = cartStore.addItem(cart.id, variantId, Number(form.get("qty") || 1));
+  const result = cartStore.addItem(cart.id, variantId, Number(form.get("qty") || 1), designId);
   if (!result.ok) return redirect(res, `${next}?notice=${result.error}`, "/collections");
 
   return redirect(res, "/cart?notice=added");
@@ -210,11 +261,11 @@ async function routeCartUpdate(req, res, url, ctx) {
   const form = await readForm(req);
   if (!form || !ctx.cart) return redirect(res, "/cart");
 
-  const variantId = Number(form.get("variant"));
+  const lineId = Number(form.get("line"));
   const qty = Number(form.get("qty"));
-  if (!Number.isInteger(variantId)) return redirect(res, "/cart");
+  if (!Number.isInteger(lineId)) return redirect(res, "/cart");
 
-  const result = cartStore.setQty(ctx.cart.id, variantId, qty);
+  const result = cartStore.setQty(ctx.cart.id, lineId, qty);
   if (!result.ok) return redirect(res, `/cart?notice=${result.error}`);
 
   return redirect(res, `/cart?notice=${qty === 0 ? "removed" : "updated"}`);
@@ -225,6 +276,185 @@ async function routeSetCurrency(req, res, url, ctx) {
   const to = form?.get("to");
   if (to && money.isSupported(to)) ctx.setCurrency(to);
   return redirect(res, form?.get("next") || "/");
+}
+
+/* --- Cards ---------------------------------------------------------------- */
+
+function routeCardsIndex(req, res, url, ctx) {
+  sendHtml(res, layout({
+    ...shell(ctx, url),
+    title: "Personalised cards",
+    description: "Design your own card: your words, your photos, previewed exactly as it prints.",
+    body: cardsTpl.cardsIndex({
+      templates: q.cardTemplates(ctx.currency),
+      currency: ctx.currency,
+    }),
+  }));
+}
+
+const DESIGN_COOKIE = "design";
+
+/**
+ * "Personalise": remember the size that was chosen on the product page and
+ * hand off to the editor. The size travels in the URL rather than in the
+ * design document, because the document is validated strictly against the
+ * template layout and a variant choice is not part of that layout.
+ */
+async function routeCardStart(req, res, url, ctx, slug) {
+  const template = q.cardTemplate(slug);
+  if (!template || !template.product_slug) return redirect(res, "/cards");
+
+  const form = await readForm(req);
+  const variant = form && form.get("variant");
+  // Validate against the product's own variants; anything else falls through
+  // to the editor without a size and the editor asks for one.
+  const known = variant && q.variantId(template.product_slug, variant);
+  const query = known ? `?size=${encodeURIComponent(variant)}` : "";
+  return redirect(res, `/cards/${slug}/design${query}`);
+}
+
+/**
+ * Open the editor. A design is created on first arrival and its token kept in a
+ * cookie, so a customer who closes the tab and comes back still has their work.
+ * The token is opaque, so a draft is reachable only by whoever started it.
+ */
+function routeCardEditor(req, res, url, ctx, slug) {
+  const template = q.cardTemplate(slug);
+  if (!template || !template.product_slug) return routeNotFound(req, res, url, ctx);
+
+  const product = q.productBySlug(template.product_slug, ctx.currency);
+  if (!product) return routeNotFound(req, res, url, ctx);
+
+  // Reuse the cookie's design only if it belongs to this template and is still
+  // a draft; otherwise start a fresh one.
+  const cookieToken = ctx.cookies[`${DESIGN_COOKIE}_${slug}`];
+  let design = designs.load(cookieToken);
+  if (!design || design.template_slug !== slug || design.status !== "draft") {
+    design = designs.create(template);
+    context.setCookie(res, `${DESIGN_COOKIE}_${slug}`, design.token, { httpOnly: true });
+  }
+
+  const uploads = designs.uploadsForDesign(design.id).map((u) => ({
+    token: u.token, width: u.width, height: u.height,
+  }));
+
+  const priced = product.variants.filter((v) => v.amount_minor !== null);
+  const requested = url.searchParams.get("size");
+  const selected = priced.find((v) => v.slug === requested) || priced[0] || null;
+
+  sendHtml(res, cardsTpl.editor({
+    template,
+    design: { token: design.token, doc: design.doc, uploads },
+    kit: cardModel.kit,
+    variants: priced.map((v) => ({
+      slug: v.slug,
+      label: v.label,
+      price: money.format(v.amount_minor, ctx.currency),
+      selected: !!selected && v.slug === selected.slug,
+    })),
+    currency: ctx.currency,
+    productSlug: template.product_slug,
+  }));
+}
+
+/** Load the design named by the cookie for this template, or null. */
+function designFor(ctx, slug) {
+  const design = designs.load(ctx.cookies[`${DESIGN_COOKIE}_${slug}`]);
+  return design && design.template_slug === slug ? design : null;
+}
+
+async function routeCardSave(req, res, url, ctx, slug) {
+  const template = q.cardTemplate(slug);
+  const design = designFor(ctx, slug);
+  if (!template || !design) return sendJson(res, { error: "no_design" }, 404);
+
+  const body = await readJson(req);
+  try {
+    const { doc, warnings } = designs.save(design, template, body && body.doc);
+    return sendJson(res, { ok: true, doc, warnings });
+  } catch (err) {
+    if (err.name === "DesignError") {
+      return sendJson(res, { error: "invalid_design", message: err.message, field: err.field }, 422);
+    }
+    throw err;
+  }
+}
+
+async function routeCardUpload(req, res, url, ctx, slug) {
+  const design = designFor(ctx, slug);
+  if (!design) return sendJson(res, { error: "no_design" }, 404);
+
+  const limit = cardModel.kit.upload.max_bytes;
+  try {
+    const buf = await readBody(req, limit + 1024);
+    const result = await designs.addUpload(buf, {
+      designId: design.id,
+      filename: String(req.headers["x-filename"] || "photo"),
+    });
+    return sendJson(res, { ok: true, upload: result });
+  } catch (err) {
+    if (err.name === "UploadError") return sendJson(res, { error: "bad_upload", message: err.message }, 422);
+    if (err.statusCode === 413) {
+      return sendJson(res, {
+        error: "too_large",
+        message: `Images must be under ${Math.round(limit / 1024 / 1024)}MB.`,
+      }, 413);
+    }
+    throw err;
+  }
+}
+
+/** Serve a customer photo by token. Uploads live outside the docroot. */
+function routeCardUploadFile(req, res, url, ctx, token) {
+  const upload = designs.getUpload(token);
+  const full = upload && designs.uploadPath(upload);
+  if (!full) return routeNotFound(req, res, url, ctx);
+
+  const stat = fs.statSync(full);
+  res.writeHead(200, {
+    "Content-Type": upload.mime,
+    "Content-Length": stat.size,
+    // Content at a token URL never changes, but it is not public either.
+    "Cache-Control": "private, max-age=86400",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Disposition": "inline",
+  });
+  fs.createReadStream(full).pipe(res);
+}
+
+/**
+ * Render the preview the customer approves. Deliberately the same renderer the
+ * print file uses, rather than a picture of the editor's own canvas.
+ */
+async function routeCardPreview(req, res, url, ctx, slug) {
+  const template = q.cardTemplate(slug);
+  const design = designFor(ctx, slug);
+  if (!template || !design) return sendJson(res, { error: "no_design" }, 404);
+
+  const body = await readJson(req);
+  let doc = design.doc;
+  if (body && body.doc) {
+    try {
+      doc = cardModel.normalizeDoc(body.doc, template).doc;
+    } catch (err) {
+      if (err.name === "DesignError") {
+        return sendJson(res, { error: "invalid_design", message: err.message }, 422);
+      }
+      throw err;
+    }
+  }
+
+  const png = await raster.toPng(template, doc, {
+    uploads: designs.uploadsForDoc(doc),
+    target: { width_mm: template.width_mm, height_mm: template.height_mm },
+    dpr: 2,
+  });
+  res.writeHead(200, {
+    "Content-Type": "image/png",
+    "Content-Length": png.length,
+    "Cache-Control": "no-store",
+  });
+  res.end(png);
 }
 
 function routeNotFound(req, res, url, ctx) {
@@ -255,6 +485,13 @@ const ROUTES = [
   { method: "POST", pattern: /^\/cart\/add$/,            handler: routeCartAdd },
   { method: "POST", pattern: /^\/cart\/update$/,         handler: routeCartUpdate },
   { method: "POST", pattern: /^\/currency$/,             handler: routeSetCurrency },
+  { method: "GET",  pattern: /^\/cards$/,                     handler: routeCardsIndex },
+  { method: "GET",  pattern: /^\/cards\/([a-z0-9-]+)\/design$/, handler: routeCardEditor },
+  { method: "POST", pattern: /^\/cards\/([a-z0-9-]+)\/start$/,  handler: routeCardStart },
+  { method: "PUT",  pattern: /^\/api\/cards\/([a-z0-9-]+)\/design$/,  handler: routeCardSave },
+  { method: "POST", pattern: /^\/api\/cards\/([a-z0-9-]+)\/upload$/,  handler: routeCardUpload },
+  { method: "POST", pattern: /^\/api\/cards\/([a-z0-9-]+)\/preview$/, handler: routeCardPreview },
+  { method: "GET",  pattern: /^\/cards\/upload\/([A-Za-z0-9_-]{16,64})$/, handler: routeCardUploadFile },
   {
     method: "GET",
     pattern: /^\/api\/health$/,

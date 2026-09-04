@@ -234,6 +234,39 @@ const MIGRATIONS = [
       ALTER TABLE cart_items ADD COLUMN design_id INTEGER REFERENCES card_designs(id);
     `,
   },
+  {
+    name: "005-cart-design-lines",
+    up: `
+      -- cart_items carried UNIQUE(cart_id, variant_id), which is right for an
+      -- ordinary product (adding it again should raise the quantity) but wrong
+      -- for a personalised card: two cards of the same design and size are two
+      -- different cards, and must be two lines.
+      --
+      -- SQLite cannot drop a table constraint, so the table is rebuilt. The
+      -- replacement is a unique index over COALESCE(design_id, 0): lines
+      -- without a design still collapse by variant, while each design gets its
+      -- own line. A plain UNIQUE over a nullable column would not do this,
+      -- because SQLite treats every NULL as distinct.
+      CREATE TABLE cart_items_new (
+        id          INTEGER PRIMARY KEY,
+        cart_id     INTEGER NOT NULL REFERENCES carts(id) ON DELETE CASCADE,
+        variant_id  INTEGER NOT NULL REFERENCES variants(id) ON DELETE CASCADE,
+        qty         INTEGER NOT NULL CHECK (qty > 0),
+        added_at    TEXT NOT NULL DEFAULT (datetime('now')),
+        design_id   INTEGER REFERENCES card_designs(id)
+      );
+
+      INSERT INTO cart_items_new (id, cart_id, variant_id, qty, added_at, design_id)
+        SELECT id, cart_id, variant_id, qty, added_at, design_id FROM cart_items;
+
+      DROP TABLE cart_items;
+      ALTER TABLE cart_items_new RENAME TO cart_items;
+
+      CREATE UNIQUE INDEX idx_cart_items_line
+        ON cart_items(cart_id, variant_id, COALESCE(design_id, 0));
+      CREATE INDEX idx_cart_items_cart ON cart_items(cart_id);
+    `,
+  },
 ];
 
 function migrate() {

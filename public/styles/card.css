@@ -1,0 +1,57 @@
+/* ---------------------------------------------------------------------------
+   Card page geometry.
+
+   This file is the single source of truth for how a card page lays out. The
+   editor links it, and server/card/render.js reads it off disk and inlines it
+   into the preview and print documents — so "the preview matches the print" is
+   structural rather than a promise. Editing this file changes both at once.
+
+   Positions come from the template in millimetres, which CSS supports
+   natively, so the same declarations hold on screen and at 300dpi.
+   --------------------------------------------------------------------------- */
+
+.card-page {
+  position: relative;
+  overflow: hidden;
+  break-inside: avoid;
+}
+
+.card-zone {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* A sticker is decorative and usually rotated; clipping its zone would shave
+   the corners off. Text and photos stay clipped so they cannot escape their
+   slot and run over the rest of the card. */
+.card-zone.cz-sticker {
+  overflow: visible;
+}
+
+/* Zone contents. Named apart from the zone's own cz-<kind> class so a
+   selector cannot match both the slot and the thing sitting in it. */
+
+.cz-item--text {
+  width: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  word-break: break-word;
+  overflow-wrap: break-word;
+}
+
+.cz-item--photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cz-item--sticker {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
