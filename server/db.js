@@ -144,6 +144,96 @@ const MIGRATIONS = [
       ALTER TABLE product_images ADD COLUMN role TEXT NOT NULL DEFAULT 'photo';
     `,
   },
+  {
+    name: "004-cards",
+    up: `
+      -- A card product: a physical size (or an eCard) that a template is laid
+      -- out for. Priced through the same variants/prices tables as everything
+      -- else, so multi-currency and the cart need no special cases.
+      CREATE TABLE card_templates (
+        id           INTEGER PRIMARY KEY,
+        slug         TEXT NOT NULL UNIQUE,
+        title        TEXT NOT NULL,
+        occasion     TEXT NOT NULL DEFAULT '',
+        -- Trim size in millimetres. Everything downstream, including the print
+        -- render, is expressed in mm; pixels only ever appear at the moment
+        -- something is rasterised at a chosen DPI.
+        width_mm     REAL NOT NULL,
+        height_mm    REAL NOT NULL,
+        bleed_mm     REAL NOT NULL DEFAULT 3,
+        safe_mm      REAL NOT NULL DEFAULT 5,
+        product_id   INTEGER REFERENCES products(id) ON DELETE SET NULL,
+        sort_order   INTEGER NOT NULL DEFAULT 0,
+        active       INTEGER NOT NULL DEFAULT 1
+      );
+
+      -- The pages of a card, in the order the editor's filmstrip shows them.
+      CREATE TABLE card_pages (
+        id           INTEGER PRIMARY KEY,
+        template_id  INTEGER NOT NULL REFERENCES card_templates(id) ON DELETE CASCADE,
+        slug         TEXT NOT NULL,          -- front | inside-left | inside-right | back
+        label        TEXT NOT NULL,
+        background   TEXT NOT NULL DEFAULT '',  -- JSON srcset, or '' for plain
+        background_color TEXT NOT NULL DEFAULT '#ffffff',
+        editable     INTEGER NOT NULL DEFAULT 1,
+        sort_order   INTEGER NOT NULL DEFAULT 0,
+        UNIQUE (template_id, slug)
+      );
+
+      -- A placeholder the customer fills: text, a photo, or a sticker. Position
+      -- is in mm from the page's top-left, so a zone means the same thing on
+      -- screen and on paper.
+      CREATE TABLE card_zones (
+        id           INTEGER PRIMARY KEY,
+        page_id      INTEGER NOT NULL REFERENCES card_pages(id) ON DELETE CASCADE,
+        kind         TEXT NOT NULL,          -- text | photo | sticker
+        x_mm         REAL NOT NULL,
+        y_mm         REAL NOT NULL,
+        w_mm         REAL NOT NULL,
+        h_mm         REAL NOT NULL,
+        rotation     REAL NOT NULL DEFAULT 0,
+        -- Per-kind constraints as JSON: max_chars, fonts, align, size_pt for
+        -- text; min_px and fit for photo.
+        constraints  TEXT NOT NULL DEFAULT '{}',
+        placeholder  TEXT NOT NULL DEFAULT '',
+        required     INTEGER NOT NULL DEFAULT 0,
+        sort_order   INTEGER NOT NULL DEFAULT 0
+      );
+      CREATE INDEX idx_card_zones_page ON card_zones(page_id, sort_order);
+
+      -- A customer's design. doc is the whole design as JSON — never canvas
+      -- pixels — so undo/redo is a stack of these, re-rendering is
+      -- deterministic, and the print file can be regenerated at any resolution
+      -- long after the order.
+      CREATE TABLE card_designs (
+        id           INTEGER PRIMARY KEY,
+        token        TEXT NOT NULL UNIQUE,
+        template_id  INTEGER NOT NULL REFERENCES card_templates(id),
+        doc          TEXT NOT NULL,
+        status       TEXT NOT NULL DEFAULT 'draft',  -- draft | submitted
+        created_at   TEXT NOT NULL DEFAULT (datetime('now')),
+        updated_at   TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+      CREATE INDEX idx_card_designs_status ON card_designs(status, updated_at);
+
+      -- Customer photo uploads. Stored outside the docroot and served through
+      -- a token route, never by guessable path.
+      CREATE TABLE card_uploads (
+        id           INTEGER PRIMARY KEY,
+        token        TEXT NOT NULL UNIQUE,
+        design_id    INTEGER REFERENCES card_designs(id) ON DELETE CASCADE,
+        filename     TEXT NOT NULL,
+        mime         TEXT NOT NULL,
+        bytes        INTEGER NOT NULL,
+        width        INTEGER NOT NULL,
+        height       INTEGER NOT NULL,
+        created_at   TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+
+      -- Cart lines can carry a design. Nullable: most lines are not cards.
+      ALTER TABLE cart_items ADD COLUMN design_id INTEGER REFERENCES card_designs(id);
+    `,
+  },
 ];
 
 function migrate() {

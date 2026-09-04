@@ -495,14 +495,14 @@
 
 .header__nav-list > li { position: relative; }
 
-.header__chev {
+/* Shared caret for the nav dropdown and the currency switcher. */
+.caret {
   display: inline-block;
-  width: 0.4em;
-  height: 0.4em;
-  margin-left: 0.45em;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: translateY(-0.15em) rotate(45deg);
+  width: 0.62em;
+  height: auto;
+  margin-left: 0.4em;
+  vertical-align: baseline;
+  transition: transform var(--dur-fast) var(--ease);
 }
 
 .header__submenu {

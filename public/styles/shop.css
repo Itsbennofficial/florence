@@ -20,14 +20,8 @@
 }
 .currency__summary::-webkit-details-marker { display: none; }
 
-.currency__chev {
-  width: 0.35em;
-  height: 0.35em;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: translateY(-0.15em) rotate(45deg);
-}
-.currency__details[open] .currency__chev { transform: translateY(0.1em) rotate(225deg); }
+/* Flip the caret when the menu is open. */
+.currency__details[open] .caret { transform: rotate(180deg); }
 
 .currency__list {
   position: absolute;

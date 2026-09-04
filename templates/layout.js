@@ -11,7 +11,7 @@ function header({ nav, overHero, cartCount = 0, currency }) {
         <ul class="header__nav-list">
           ${nav.map((item) => html`<li class="${item.children ? "has-menu" : ""}">
             <a class="header__nav-link" href="${item.href}">${item.label}${
-              item.children ? html`<span class="header__chev" aria-hidden="true"></span>` : ""
+              item.children ? icons.caret : ""
             }</a>
             ${item.children
               ? html`<ul class="header__submenu">
