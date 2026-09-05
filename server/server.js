@@ -6,7 +6,7 @@ const path = require("node:path");
 
 const { config } = require("./config");
 const { serveStatic } = require("./static");
-const { html } = require("./render");
+const { html, toString } = require("./render");
 const q = require("./queries");
 const money = require("./money");
 const fx = require("./fx");
@@ -25,6 +25,8 @@ const contentTpl = require("../templates/content");
 const accountTpl = require("../templates/account");
 const mailTpl = require("../templates/mail");
 const accounts = require("./accounts");
+const admin = require("./admin");
+const adminTpl = require("../templates/admin");
 const paystack = require("./providers/paystack");
 const sandbox = require("./providers/sandbox");
 const email = require("./providers/email");
@@ -78,8 +80,15 @@ function redirect(res, target, fallback = "/") {
 
 const MAX_BODY_BYTES = 16 * 1024;
 
-/** Read a urlencoded form body, capped so a large POST cannot exhaust memory. */
-function readForm(req) {
+/**
+ * Read a urlencoded form body, capped so a large POST cannot exhaust memory.
+ *
+ * The cap is a parameter because the admin's price grid is a legitimately
+ * large form — one field per variant per currency — and a catalogue of any
+ * size would exceed a limit set for a checkout form. Shop forms keep the
+ * default.
+ */
+function readForm(req, maxBytes = MAX_BODY_BYTES) {
   return new Promise((resolve, reject) => {
     const type = String(req.headers["content-type"] || "");
     if (!type.startsWith("application/x-www-form-urlencoded")) {
@@ -90,7 +99,7 @@ function readForm(req) {
     const chunks = [];
     req.on("data", (chunk) => {
       size += chunk.length;
-      if (size > MAX_BODY_BYTES) {
+      if (size > maxBytes) {
         reject(Object.assign(new Error("body too large"), { statusCode: 413 }));
         req.destroy();
         return;
@@ -1156,6 +1165,350 @@ async function routeDeleteAddress(req, res, url, ctx) {
   return redirect(res, "/account?notice=address_removed");
 }
 
+/* --- Admin ---------------------------------------------------------------- */
+
+const ADMIN_COOKIE = "admin";
+
+/**
+ * Wrap an admin handler so it cannot be reached without a session.
+ *
+ * Everything under /admin goes through this except the sign-in pages, so
+ * adding a screen cannot accidentally add an unauthenticated one.
+ */
+function guarded(handler) {
+  return async (req, res, url, ctx, ...rest) => {
+    if (!admin.isSignedIn(ctx.cookies[ADMIN_COOKIE])) {
+      return sendHtml(res, toString(adminTpl.signIn({
+        error: null, ...admin.readConfig(),
+      })), 401);
+    }
+    return handler(req, res, url, ctx, ...rest);
+  };
+}
+
+/** The two banners every admin screen carries: sandbox payments, unsent mail. */
+function adminEnv() {
+  const pay = paymentProvider();
+  return {
+    provider: { mode: pay.mode, reason: pay.reason },
+    mail: email.readConfig(),
+  };
+}
+
+function adminPage(res, { title, active, body, notice = null, problem = null }) {
+  sendHtml(res, toString(adminTpl.shell({
+    title, active, body, notice, problem, ...adminEnv(),
+  })));
+}
+
+const ADMIN_NOTICES = {
+  fx_refreshed: "Exchange rates refreshed and derived prices updated.",
+  prices_saved: "Prices saved.",
+  shipping_saved: "Shipping rates saved.",
+  status_changed: "Order status updated.",
+  notes_saved: "Notes saved.",
+  job_retried: "Job put back in the queue.",
+  print_queued: "Print job queued.",
+};
+
+/* --- Sign in -------------------------------------------------------------- */
+
+function routeAdminSignInPage(req, res, url, ctx) {
+  if (admin.isSignedIn(ctx.cookies[ADMIN_COOKIE])) return redirect(res, "/admin");
+  sendHtml(res, toString(adminTpl.signIn({ error: null, ...admin.readConfig() })));
+}
+
+async function routeAdminSignIn(req, res, url, ctx) {
+  const form = await readForm(req);
+  const result = admin.signIn(form?.get("password"), req);
+
+  if (!result.ok) {
+    const messages = {
+      wrong: "That password is not right.",
+      locked: `Too many attempts. Try again in ${result.minutes} minutes.`,
+      unconfigured: result.reason,
+    };
+    return sendHtml(res, toString(adminTpl.signIn({
+      error: messages[result.error] || "Could not sign in.",
+      ...admin.readConfig(),
+    })), 401);
+  }
+
+  context.setCookie(res, ADMIN_COOKIE, result.token, {
+    httpOnly: true,
+    maxAge: result.hours * 60 * 60,
+  });
+  return redirect(res, "/admin");
+}
+
+async function routeAdminSignOut(req, res, url, ctx) {
+  admin.signOut(ctx.cookies[ADMIN_COOKIE]);
+  context.setCookie(res, ADMIN_COOKIE, "", { httpOnly: true, maxAge: 0 });
+  return redirect(res, "/admin/signin");
+}
+
+/* --- Screens -------------------------------------------------------------- */
+
+const routeAdminHome = guarded((req, res, url) => {
+  adminPage(res, {
+    title: "Overview",
+    active: "/admin",
+    notice: ADMIN_NOTICES[url.searchParams.get("notice")] || null,
+    body: adminTpl.overview({ data: admin.dashboard(), actions: admin.recentActions(20) }),
+  });
+});
+
+const routeAdminOrders = guarded((req, res, url) => {
+  const status = url.searchParams.get("status") || null;
+  const search = url.searchParams.get("q") || null;
+  adminPage(res, {
+    title: "Orders",
+    active: "/admin/orders",
+    body: adminTpl.orders({
+      rows: admin.orderList({ status, q: search }),
+      status, search, statuses: admin.ORDER_STATUSES,
+    }),
+  });
+});
+
+const routeAdminOrder = guarded((req, res, url, ctx, publicId) => {
+  const order = admin.orderDetail(publicId);
+  if (!order) return routeNotFound(req, res, url, ctx);
+  adminPage(res, {
+    title: `Order ${order.public_id}`,
+    active: "/admin/orders",
+    notice: ADMIN_NOTICES[url.searchParams.get("notice")] || null,
+    body: adminTpl.orderDetail({ order, statuses: admin.ORDER_STATUSES }),
+  });
+});
+
+const routeAdminOrderStatus = guarded(async (req, res, url, ctx, publicId) => {
+  const form = await readForm(req);
+  const result = admin.setOrderStatus(publicId, form?.get("status"));
+  if (!result.ok) {
+    const order = admin.orderDetail(publicId);
+    if (!order) return routeNotFound(req, res, url, ctx);
+    const messages = {
+      payment_only: "Only a settled payment can mark an order paid.",
+      unknown_status: "That is not a status.",
+    };
+    return adminPage(res, {
+      title: `Order ${order.public_id}`,
+      active: "/admin/orders",
+      problem: messages[result.error] || "Could not change the status.",
+      body: adminTpl.orderDetail({ order, statuses: admin.ORDER_STATUSES }),
+    });
+  }
+  return redirect(res, `/admin/orders/${publicId}?notice=status_changed`);
+});
+
+const routeAdminOrderNotes = guarded(async (req, res, url, ctx, publicId) => {
+  const form = await readForm(req);
+  admin.setOrderNotes(publicId, form?.get("notes"));
+  return redirect(res, `/admin/orders/${publicId}?notice=notes_saved`);
+});
+
+const routeAdminPrint = guarded((req, res, url) => {
+  const includeDone = url.searchParams.get("all") === "1";
+  adminPage(res, {
+    title: "Print queue",
+    active: "/admin/print",
+    notice: ADMIN_NOTICES[url.searchParams.get("notice")] || null,
+    body: adminTpl.printQueue({ rows: admin.printQueue({ includeDone }), includeDone }),
+  });
+});
+
+/**
+ * Hand the printer a PDF.
+ *
+ * Streamed from outside the docroot by token, and served as an attachment so
+ * a click saves the file rather than opening a viewer over the queue.
+ */
+const routeAdminPrintFile = guarded((req, res, url, ctx, token) => {
+  const record = admin.printFileByToken(token);
+  if (!record) return routeNotFound(req, res, url, ctx);
+
+  let body;
+  try {
+    body = fs.readFileSync(jobs.printPath(record.token));
+  } catch {
+    return routeNotFound(req, res, url, ctx);
+  }
+
+  res.writeHead(200, {
+    "Content-Type": "application/pdf",
+    "Content-Length": body.length,
+    "Content-Disposition": `attachment; filename="${record.filename.replace(/[^\w.-]/g, "_")}"`,
+    "Cache-Control": "no-store",
+  });
+  res.end(body);
+});
+
+const routeAdminPrintQueueOne = guarded(async (req, res, url) => {
+  const form = await readForm(req);
+  const itemId = Number(form?.get("item"));
+  if (Number.isInteger(itemId)) {
+    queue.enqueue("print", { orderItemId: itemId }, { key: `print:${itemId}` });
+  }
+  return redirect(res, "/admin/print?notice=print_queued");
+});
+
+/**
+ * Throw a rendered file away and make it again.
+ *
+ * Both the print_files row and the job have to go: the handler returns early
+ * when a row already exists, and the queue's dedupe key would refuse a second
+ * enqueue of the same key.
+ */
+const routeAdminPrintRerender = guarded(async (req, res, url) => {
+  const form = await readForm(req);
+  const itemId = Number(form?.get("item"));
+  if (Number.isInteger(itemId)) {
+    admin.resetPrint(itemId);
+    queue.enqueue("print", { orderItemId: itemId }, { key: `print:${itemId}` });
+  }
+  return redirect(res, "/admin/print?notice=print_queued");
+});
+
+const routeAdminPrices = guarded((req, res, url) => {
+  const collection = url.searchParams.get("collection") || null;
+  adminPage(res, {
+    title: "Prices",
+    active: "/admin/prices",
+    notice: ADMIN_NOTICES[url.searchParams.get("notice")] || null,
+    body: adminTpl.prices({
+      rows: admin.priceRows(collection),
+      collections: q.collections(),
+      collection,
+    }),
+  });
+});
+
+/**
+ * Save the price grid.
+ *
+ * Only fields whose value actually differs are written, so submitting the
+ * page untouched does not stamp every FX-derived price as manual and freeze
+ * the whole catalogue against future refreshes.
+ */
+const routeAdminPricesSave = guarded(async (req, res, url) => {
+  const form = await readForm(req, 256 * 1024);
+  if (!form) return redirect(res, "/admin/prices");
+
+  const current = new Map();
+  for (const row of admin.priceRows()) {
+    for (const [code, pr] of Object.entries(row.prices)) {
+      current.set(`${row.variant_id}_${code}`, pr);
+    }
+  }
+
+  let changed = 0;
+  for (const [field, value] of form.entries()) {
+    const m = /^p_(\d+)_([A-Z]{3})$/.exec(field);
+    if (!m) continue;
+    const [, variantId, code] = m;
+    const existing = current.get(`${variantId}_${code}`);
+    const dp = money.CURRENCIES[code]?.decimals ?? 2;
+    const was = existing ? (existing.amount_minor / 10 ** dp).toFixed(dp) : "";
+    if (String(value).trim() === was) continue;
+    if (admin.setPrice(Number(variantId), code, value).ok) changed++;
+  }
+
+  return redirect(res, `/admin/prices?notice=prices_saved&changed=${changed}`);
+});
+
+const routeAdminShipping = guarded((req, res, url) => {
+  adminPage(res, {
+    title: "Shipping",
+    active: "/admin/shipping",
+    notice: ADMIN_NOTICES[url.searchParams.get("notice")] || null,
+    body: adminTpl.shippingRates({ rows: admin.shippingRows() }),
+  });
+});
+
+const routeAdminShippingSave = guarded(async (req, res, url) => {
+  const form = await readForm(req, 256 * 1024);
+  if (!form) return redirect(res, "/admin/shipping");
+
+  const current = new Map();
+  for (const row of admin.shippingRows()) {
+    for (const [code, rate] of Object.entries(row.rates)) {
+      current.set(`${row.kind}_${row.code}_${code}`, rate);
+    }
+  }
+
+  for (const [field, value] of form.entries()) {
+    const m = /^s_(zone|band)_([A-Z_0-9]+)_([A-Z]{3})$/.exec(field);
+    if (!m) continue;
+    const [, kind, code, cur] = m;
+    const existing = current.get(`${kind}_${code}_${cur}`);
+    const dp = money.CURRENCIES[cur]?.decimals ?? 2;
+    const was = existing ? (existing.amount_minor / 10 ** dp).toFixed(dp) : "";
+    if (String(value).trim() === was) continue;
+    admin.setShippingRate(kind, code, cur, value);
+  }
+
+  return redirect(res, "/admin/shipping?notice=shipping_saved");
+});
+
+const routeAdminCards = guarded((req, res, url) => {
+  adminPage(res, {
+    title: "Cards",
+    active: "/admin/cards",
+    body: adminTpl.cards({ rows: admin.cardTemplateRows() }),
+  });
+});
+
+const routeAdminJobs = guarded((req, res, url) => {
+  const kind = url.searchParams.get("kind") || null;
+  adminPage(res, {
+    title: "Jobs",
+    active: "/admin/jobs",
+    notice: ADMIN_NOTICES[url.searchParams.get("notice")] || null,
+    body: adminTpl.jobs({
+      rows: queue.recent(kind, 120),
+      kind,
+      kinds: ["email", "print", "ecard", "daily"],
+    }),
+  });
+});
+
+const routeAdminJobRetry = guarded(async (req, res, url) => {
+  const form = await readForm(req);
+  const id = Number(form?.get("id"));
+  if (Number.isInteger(id) && queue.retry(id)) {
+    admin.logAction("job_retry", `job ${id}`, "");
+  }
+  const back = form?.get("back") === "/admin/print" ? "/admin/print" : "/admin/jobs";
+  return redirect(res, `${back}?notice=job_retried`);
+});
+
+/**
+ * Refresh FX by hand.
+ *
+ * The one admin action that reaches the network, so it is a POST and it
+ * reports what happened rather than silently succeeding. A failure leaves
+ * every previous rate in place.
+ */
+const routeAdminFxRefresh = guarded(async (req, res, url) => {
+  try {
+    const result = await fx.refresh();
+    const written = fx.derivePrices();
+    const shippingWritten = shipping.deriveRates();
+    admin.logAction("fx_refresh", "rates",
+      `${result.updated.length} rates, ${written} prices, ${shippingWritten} shipping`);
+    return redirect(res, "/admin?notice=fx_refreshed");
+  } catch (err) {
+    admin.logAction("fx_refresh_failed", "rates", err.message);
+    return adminPage(res, {
+      title: "Overview",
+      active: "/admin",
+      problem: `Could not refresh rates: ${err.message}. The previous rates are unchanged.`,
+      body: adminTpl.overview({ data: admin.dashboard(), actions: admin.recentActions(20) }),
+    });
+  }
+});
+
 function routeNotFound(req, res, url, ctx) {
   sendHtml(res, layout({
     ...shell(ctx, url),
@@ -1191,6 +1544,26 @@ const ROUTES = [
   { method: "GET",  pattern: /^\/checkout\/return$/,     handler: routeCheckoutReturn },
   { method: "POST", pattern: /^\/webhooks\/paystack$/,   handler: routePaystackWebhook },
   { method: "GET",  pattern: /^\/order$/,                handler: routeOrderLookup },
+  { method: "GET",  pattern: /^\/admin$/,                     handler: routeAdminHome },
+  { method: "GET",  pattern: /^\/admin\/signin$/,             handler: routeAdminSignInPage },
+  { method: "POST", pattern: /^\/admin\/signin$/,             handler: routeAdminSignIn },
+  { method: "POST", pattern: /^\/admin\/signout$/,            handler: routeAdminSignOut },
+  { method: "GET",  pattern: /^\/admin\/orders$/,             handler: routeAdminOrders },
+  { method: "GET",  pattern: /^\/admin\/orders\/(FLR-[A-Za-z0-9]{6})$/, handler: routeAdminOrder },
+  { method: "POST", pattern: /^\/admin\/orders\/(FLR-[A-Za-z0-9]{6})\/status$/, handler: routeAdminOrderStatus },
+  { method: "POST", pattern: /^\/admin\/orders\/(FLR-[A-Za-z0-9]{6})\/notes$/,  handler: routeAdminOrderNotes },
+  { method: "GET",  pattern: /^\/admin\/print$/,              handler: routeAdminPrint },
+  { method: "POST", pattern: /^\/admin\/print\/queue$/,       handler: routeAdminPrintQueueOne },
+  { method: "POST", pattern: /^\/admin\/print\/rerender$/,    handler: routeAdminPrintRerender },
+  { method: "GET",  pattern: /^\/admin\/print\/([a-f0-9]{32})$/, handler: routeAdminPrintFile },
+  { method: "GET",  pattern: /^\/admin\/prices$/,             handler: routeAdminPrices },
+  { method: "POST", pattern: /^\/admin\/prices$/,             handler: routeAdminPricesSave },
+  { method: "GET",  pattern: /^\/admin\/shipping$/,           handler: routeAdminShipping },
+  { method: "POST", pattern: /^\/admin\/shipping$/,           handler: routeAdminShippingSave },
+  { method: "GET",  pattern: /^\/admin\/cards$/,              handler: routeAdminCards },
+  { method: "GET",  pattern: /^\/admin\/jobs$/,               handler: routeAdminJobs },
+  { method: "POST", pattern: /^\/admin\/jobs\/retry$/,        handler: routeAdminJobRetry },
+  { method: "POST", pattern: /^\/admin\/fx\/refresh$/,        handler: routeAdminFxRefresh },
   { method: "GET",  pattern: /^\/account$/,              handler: routeAccount },
   { method: "POST", pattern: /^\/account\/signin$/,       handler: routeSignInStart },
   { method: "GET",  pattern: /^\/account\/signin\/([A-Za-z0-9_-]{20,120})$/, handler: routeSignInComplete },

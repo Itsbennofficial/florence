@@ -1,0 +1,278 @@
+/* --- Florence admin ------------------------------------------------------
+   Its own chrome. A working screen needs density more than it needs the
+   storefront's type scale, so this is a system stack at a small size with
+   tight tables. The restraint carries over: square corners, hairlines, and
+   colour only where a state has to be seen at a glance.
+   ------------------------------------------------------------------------- */
+
+:root {
+  --a-bg: #ffffff;
+  --a-panel: #f6f6f6;
+  --a-line: #dcdcdc;
+  --a-line-hard: #111111;
+  --a-fg: #141414;
+  --a-muted: #6a6a6a;
+  --a-good: #0b6b3a;
+  --a-bad: #a3121f;
+  --a-warn: #7a5200;
+  --a-accent: #111111;
+}
+
+* { box-sizing: border-box; }
+
+.adm {
+  margin: 0;
+  background: var(--a-bg);
+  color: var(--a-fg);
+  font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.adm a { color: var(--a-fg); }
+.adm h1, .adm h2, .adm h3 { font-weight: 600; letter-spacing: 0.01em; }
+
+/* --- Bar ------------------------------------------------------------------ */
+
+.adm__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 10px 20px;
+  background: var(--a-line-hard);
+  color: #fff;
+}
+.adm__bar a, .adm__bar button { color: #fff; }
+
+.adm__brand {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.adm__brand span { opacity: 0.55; font-weight: 400; }
+
+.adm__nav { display: flex; flex-wrap: wrap; gap: 4px; margin-left: 12px; }
+.adm__nav a {
+  padding: 5px 10px;
+  font-size: 13px;
+  text-decoration: none;
+  border: 1px solid transparent;
+}
+.adm__nav a:hover { border-color: rgba(255, 255, 255, 0.35); }
+.adm__nav a.is-on { background: #fff; color: var(--a-line-hard); }
+
+.adm__bar-right { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+.adm__bar-right form { margin: 0; }
+
+.adm__link {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* --- Layout --------------------------------------------------------------- */
+
+.adm__main { max-width: 1400px; margin: 0 auto; padding: 24px 20px 80px; }
+.adm__title { margin: 0 0 18px; font-size: 22px; }
+.adm__main h2 { margin: 32px 0 10px; font-size: 15px; text-transform: uppercase; letter-spacing: 0.06em; }
+.adm__main h3 { margin: 20px 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+.adm__note, .adm__muted { color: var(--a-muted); font-size: 13px; }
+.adm__note { margin: 0 0 14px; max-width: 60ch; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+.adm__warn {
+  padding: 10px 20px;
+  background: #fff8e1;
+  border-bottom: 1px solid var(--a-line);
+  font-size: 13px;
+}
+.adm__warn strong { margin-right: 4px; }
+.adm__warn + .adm__warn { border-top: 0; }
+
+.adm__notice {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  background: var(--a-panel);
+  border-left: 3px solid var(--a-line-hard);
+  font-size: 13px;
+}
+.adm__notice--bad { border-left-color: var(--a-bad); background: #fdf2f3; }
+
+.adm__split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22rem;
+  gap: 28px;
+  align-items: start;
+}
+@media (max-width: 68rem) {
+  .adm__split { grid-template-columns: 1fr; }
+}
+.adm__aside { padding: 16px; background: var(--a-panel); }
+.adm__aside h2 { margin-top: 0; }
+
+/* --- Cards ---------------------------------------------------------------- */
+
+.adm__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 14px;
+  margin-bottom: 8px;
+}
+.adm__card { padding: 14px 16px; background: var(--a-panel); }
+.adm__card h2 { margin: 0 0 10px; font-size: 12px; }
+.adm__card dl {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  margin: 0;
+}
+.adm__card dt { color: var(--a-muted); }
+.adm__card dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+
+.adm__dl {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  gap: 3px 12px;
+  margin: 0 0 16px;
+  font-size: 13px;
+}
+.adm__dl dt { color: var(--a-muted); }
+.adm__dl dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+
+/* --- Tables --------------------------------------------------------------- */
+
+.adm__table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 18px;
+  font-size: 13px;
+}
+.adm__table th, .adm__table td {
+  padding: 8px 10px 8px 0;
+  border-bottom: 1px solid var(--a-line);
+  text-align: left;
+  vertical-align: top;
+}
+.adm__table th {
+  border-bottom: 1px solid var(--a-line-hard);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.adm__table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.adm__table--dense th, .adm__table--dense td { padding: 5px 8px 5px 0; }
+.adm__table tbody tr:hover { background: #fafafa; }
+
+/* An error message is useful at a glance and ruinous at full length: clamp it
+   here and let the row's own page show the whole thing. */
+.adm__clip {
+  display: block;
+  max-width: 26rem;
+  max-height: 2.9em;
+  overflow: hidden;
+}
+
+/* --- Pills ---------------------------------------------------------------- */
+
+.adm__pill {
+  display: inline-block;
+  padding: 2px 7px;
+  border: 1px solid currentColor;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+.adm__pill--good { color: var(--a-good); }
+.adm__pill--bad { color: var(--a-bad); }
+.adm__pill--warn { color: var(--a-warn); }
+.adm__pill--muted { color: var(--a-muted); }
+
+/* --- Forms ---------------------------------------------------------------- */
+
+.adm input, .adm select, .adm textarea, .adm button {
+  font: inherit;
+  color: var(--a-fg);
+  background: #fff;
+  border: 1px solid var(--a-line);
+  border-radius: 0;
+  padding: 6px 8px;
+}
+.adm textarea { width: 100%; resize: vertical; }
+.adm button {
+  background: var(--a-accent);
+  color: #fff;
+  border-color: var(--a-accent);
+  cursor: pointer;
+  padding: 7px 14px;
+}
+.adm button:hover { background: #333; border-color: #333; }
+.adm__bar button, .adm__link { background: none; border: 0; padding: 0; }
+
+.adm__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.adm__filters input[type="search"] { min-width: 16rem; }
+
+.adm__inline { display: inline-flex; gap: 8px; margin-bottom: 16px; }
+.adm__stack { display: grid; gap: 8px; margin-bottom: 4px; }
+.adm__stack button { justify-self: start; }
+.adm__check { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; }
+.adm__table form { margin: 4px 0 0; }
+.adm__table button { padding: 3px 8px; font-size: 12px; }
+
+.adm__price { width: 100%; max-width: 6.5rem; text-align: right; }
+/* A value someone typed is the one that survives an FX refresh, so it is worth
+   being able to see which those are without reading a source column. */
+.adm__price.is-manual { font-weight: 700; border-color: var(--a-line-hard); }
+
+.adm__sticky-actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+  background: linear-gradient(to top, var(--a-bg) 70%, transparent);
+}
+
+/* --- Sign in -------------------------------------------------------------- */
+
+.adm--signin { display: grid; place-items: center; min-height: 100vh; }
+.adm__signin { width: min(24rem, calc(100vw - 32px)); }
+.adm__signin h1 {
+  margin: 0 0 20px;
+  font-size: 18px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.adm__signin h1 span { opacity: 0.5; font-weight: 400; }
+.adm__signin form { display: grid; gap: 8px; }
+.adm__signin label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+.adm__signin code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  background: #fff;
+  padding: 1px 4px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

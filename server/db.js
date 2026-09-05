@@ -531,6 +531,49 @@ const MIGRATIONS = [
       CREATE INDEX idx_orders_account ON orders(account_id, created_at DESC);
     `,
   },
+  {
+    name: "009-admin",
+    up: `
+      -- Admin sessions are their own table, not a flag on a customer session.
+      -- A customer account and staff access are different things, and one
+      -- should never be reachable by escalating the other.
+      CREATE TABLE admin_sessions (
+        id           INTEGER PRIMARY KEY,
+        token_hash   TEXT NOT NULL UNIQUE,
+        label        TEXT NOT NULL DEFAULT '',
+        created_at   TEXT NOT NULL DEFAULT (datetime('now')),
+        last_used_at TEXT NOT NULL DEFAULT (datetime('now')),
+        expires_at   TEXT NOT NULL
+      );
+
+      -- Failed sign-in attempts, so the admin form can be rate limited. Keyed
+      -- by network prefix rather than full IP, the same choice geo_cache makes.
+      CREATE TABLE admin_attempts (
+        id         INTEGER PRIMARY KEY,
+        prefix     TEXT NOT NULL,
+        at         TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+      CREATE INDEX idx_admin_attempts ON admin_attempts(prefix, at);
+
+      -- Every state change made by hand, with what it was before. Orders hold
+      -- money and promises; "who marked this fulfilled, and when" needs an
+      -- answer that does not depend on anyone remembering.
+      CREATE TABLE admin_actions (
+        id         INTEGER PRIMARY KEY,
+        action     TEXT NOT NULL,
+        subject    TEXT NOT NULL DEFAULT '',
+        detail     TEXT NOT NULL DEFAULT '',
+        at         TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+      CREATE INDEX idx_admin_actions ON admin_actions(at DESC);
+
+      ALTER TABLE orders ADD COLUMN admin_notes TEXT NOT NULL DEFAULT '';
+      -- Set when the whole order has gone out. Per-order rather than per-item:
+      -- a basket is dispatched in one round of work even when it splits into
+      -- several parcels.
+      ALTER TABLE orders ADD COLUMN fulfilled_at TEXT;
+    `,
+  },
 ];
 
 function migrate() {
