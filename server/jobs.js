@@ -109,6 +109,8 @@ queue.register("print", async ({ orderItemId }) => {
   const template = q.cardTemplate(doc.template, cardModel.layoutChoices(doc));
   if (!template) throw new Error(`card template ${doc.template} is gone`);
 
+  assertRenderable(doc, template, orderItemId);
+
   const pdf = await raster.toPdf(template, doc, {
     uploads: designs.uploadsForDoc(doc),
   });
@@ -168,6 +170,8 @@ queue.register("ecard", async ({ orderItemId }) => {
   // checked against a different set of zone ids than they were saved with.
   const template = q.cardTemplate(doc.template, cardModel.layoutChoices(doc));
   if (!template) throw new Error(`card template ${doc.template} is gone`);
+
+  assertRenderable(doc, template, orderItemId);
 
   // Only the front is sent: an eCard is one image in an inbox, and the inside
   // pages of a folded card have no meaning without the fold.
@@ -261,6 +265,24 @@ function ensureDailyScheduled() {
   const today = new Date().toISOString().slice(0, 10);
   queue.enqueue("daily", {}, { key: `daily:${today}`, runAfter: `${today} 03:00:00` });
   scheduleDaily();
+}
+
+/**
+ * Refuse to render a design whose zones no longer exist.
+ *
+ * The renderer draws a zone only when an item matches one, so an orphaned item
+ * vanishes silently — and the customer receives a blank card. Failing here
+ * puts the job in the admin's queue with its reason, where a person can see
+ * it, which is the whole point of the queue holding failures as rows.
+ */
+function assertRenderable(doc, template, orderItemId) {
+  const missing = cardModel.unresolvedZones(doc, template);
+  if (!missing.length) return;
+  throw new Error(
+    `order item ${orderItemId}: the design refers to ${missing.length} ` +
+    `zone(s) this template no longer has (${missing.map((m) => `${m.page}#${m.zone}`).join(", ")}). ` +
+    `Rendering it would produce a blank card.`
+  );
 }
 
 /* --- Scheduling off the back of an order ---------------------------------- */

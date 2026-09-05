@@ -16,9 +16,22 @@ const { config } = require("../config");
  * to skip a check.
  *
  * Shape:
- *   { v: 1, template: "classic-portrait",
- *     layouts: { front: "photo-top", ... },
- *     pages:   { front: [item, ...], ... } }
+ *   { v: 2, template: "classic-portrait",
+ *     layouts:     { front: "photo-top", ... },
+ *     backgrounds: { front: "cream", ... },
+ *     pages:       { front: [entry, ...], ... } }
+ *
+ * A page entry is one of two things:
+ *
+ *   - a *slot item*, which names a template zone and inherits its geometry:
+ *       { zone: 24, kind: "text", ... }
+ *   - a *free element*, which carries its own geometry and stacking order:
+ *       { id: "a7f3", kind: "text", x_mm, y_mm, w_mm, h_mm, rotation, z, ... }
+ *
+ * Free elements are what make the blank canvas work. They are allowed to run
+ * off the page edge — that is how a full-bleed photo is made — but not to
+ * leave it entirely, and their geometry is clamped rather than rejected, so a
+ * dragged element can never produce an unsaveable document.
  *
  * `layouts` records which arrangement of each page the customer chose. Items
  * reference zones by id, and two layouts are two different sets of ids — so
@@ -31,12 +44,19 @@ const { config } = require("../config");
  *   { zone, kind: "sticker", sticker, rotation, scale }
  */
 
-const VERSION = 1;
+// v2 added free elements: entries that carry their own geometry instead of
+// naming a template zone. A v1 document has none, so upgrading one is just
+// stamping the new version on it — but the bump is worth having, because old
+// code reading a v2 document would drop those elements silently from a print
+// file someone paid for, which is precisely what a version is for.
+const VERSION = 2;
+const READABLE_VERSIONS = new Set([1, 2]);
 
 const kit = JSON.parse(fs.readFileSync(path.join(config.dataDir, "card_kit.json"), "utf8"));
 
 const FONT_IDS = new Set(kit.fonts.map((f) => f.id));
 const COLOR_IDS = new Set(kit.colors.map((c) => c.id));
+const PAPER_IDS = new Set(kit.papers.map((p) => p.id));
 const STICKER_IDS = new Set(kit.stickers.map((s) => s.id));
 const SIZES = new Set(kit.sizes_pt);
 const ALIGNS = new Set(kit.aligns);
@@ -156,6 +176,162 @@ function normalizeItem(item, zone) {
   throw new DesignError(`unknown item kind ${JSON.stringify(item.kind)}`, "kind");
 }
 
+/* --- Free elements --------------------------------------------------------
+   An element that carries its own geometry rather than filling a template
+   zone. Everything below treats the numbers as untrusted and *clamps* rather
+   than rejecting: these values come from a drag, and a customer who drags
+   something too far should find it stopped at the edge, not find their card
+   unsaveable.
+   ------------------------------------------------------------------------- */
+
+const ELEMENT_ID = /^[a-z0-9]{4,16}$/;
+
+/**
+ * Normalise one free element against the page it sits on.
+ *
+ * `bounds` is the page in millimetres plus the bleed it may run into. An
+ * element is allowed to hang off the edge — that is how a full-bleed photo is
+ * made — but at least `MIN_ON_PAGE` millimetres of it must remain on the card,
+ * or it would be invisible in the preview and impossible to select again.
+ */
+const MIN_ON_PAGE = 4;
+
+function normalizeElement(element, bounds) {
+  if (!element || typeof element !== "object") throw new DesignError("element is not an object");
+
+  const id = String(element.id || "");
+  if (!ELEMENT_ID.test(id)) {
+    throw new DesignError(`element has no usable id (${JSON.stringify(element.id)})`, "id");
+  }
+  if (!KINDS.has(element.kind)) {
+    throw new DesignError(`unknown element kind ${JSON.stringify(element.kind)}`, "kind");
+  }
+
+  const minSize = kit.limits.min_element_mm[element.kind] || 4;
+  const w = clamp(num(element.w_mm, minSize), minSize, bounds.maxW);
+  const h = clamp(num(element.h_mm, minSize), minSize, bounds.maxH);
+  // Left/top are clamped against the element's own size, so the limit is
+  // "some of it is still on the card" rather than "its corner is".
+  const x = clamp(num(element.x_mm, 0), MIN_ON_PAGE - w, bounds.width - MIN_ON_PAGE);
+  const y = clamp(num(element.y_mm, 0), MIN_ON_PAGE - h, bounds.height - MIN_ON_PAGE);
+
+  const [loRot, hiRot] = kit.limits.free_rotation_range;
+  const geometry = {
+    id,
+    x_mm: round3(x),
+    y_mm: round3(y),
+    w_mm: round3(w),
+    h_mm: round3(h),
+    rotation: round3(clamp(num(element.rotation, 0), loRot, hiRot)),
+    z: Math.round(clamp(num(element.z, 0), 0, kit.limits.max_z)),
+  };
+
+  if (element.kind === "text") {
+    const text = cleanText(element.text);
+    const max = kit.limits.max_text_chars;
+    if (text.length > max) {
+      throw new DesignError(`text is longer than the ${max} characters allowed`, "text");
+    }
+    const font = FONT_IDS.has(element.font) ? element.font : kit.fonts[0].id;
+    const defaultPt = kit.fonts.find((f) => f.id === font).default_pt;
+    return {
+      ...geometry,
+      kind: "text",
+      text,
+      font,
+      size_pt: SIZES.has(Number(element.size_pt)) ? Number(element.size_pt) : defaultPt,
+      color: COLOR_IDS.has(element.color) ? element.color : "ink",
+      align: ALIGNS.has(element.align) ? element.align : "center",
+    };
+  }
+
+  if (element.kind === "photo") {
+    // An empty photo box is a box waiting for a photo — the customer added it
+    // and has not chosen one yet. Rejecting that would make every save fail
+    // from the moment the box appeared. A *malformed* token is still refused:
+    // that is a client sending nonsense, not a customer mid-task.
+    const raw = element.upload == null ? "" : String(element.upload);
+    if (raw && !/^[A-Za-z0-9_-]{16,64}$/.test(raw)) {
+      throw new DesignError("photo element has an unusable upload reference", "upload");
+    }
+    const upload = raw || null;
+    const [loScale, hiScale] = kit.limits.scale_range;
+    return {
+      ...geometry,
+      kind: "photo",
+      upload,
+      scale: clamp(num(element.scale, 1), loScale, hiScale),
+      offset_x: clamp(num(element.offset_x, 0), -1, 1),
+      offset_y: clamp(num(element.offset_y, 0), -1, 1),
+    };
+  }
+
+  // sticker
+  if (!STICKER_IDS.has(element.sticker)) {
+    throw new DesignError(`unknown sticker ${JSON.stringify(element.sticker)}`, "sticker");
+  }
+  return { ...geometry, kind: "sticker", sticker: element.sticker };
+}
+
+const KINDS = new Set(["text", "photo", "sticker"]);
+
+function round3(n) {
+  return Math.round(n * 1000) / 1000;
+}
+
+/** True when a page entry is a free element rather than a slot item. */
+function isElement(entry) {
+  return Boolean(entry && typeof entry === "object" && entry.id !== undefined
+                 && entry.zone === undefined);
+}
+
+/**
+ * Warn about anything that will be trimmed off.
+ *
+ * The safe area is the printer's guarantee: a guillotine wanders by up to a
+ * millimetre or so, and anything closer to the trim than `safe_mm` may lose
+ * part of itself. A photo crossing the edge is almost always deliberate;
+ * *text* crossing it almost never is, so only text earns a warning.
+ */
+/**
+ * Boxes with nothing in them.
+ *
+ * They are kept in the document so they do not vanish mid-edit, and skipped by
+ * the renderer so nothing blank prints — which means the only way the customer
+ * finds out one is still empty is by being told.
+ */
+function emptyElementWarnings(elements, pageSlug) {
+  return elements
+    .filter((e) => (e.kind === "text" && !e.text) || (e.kind === "photo" && !e.upload))
+    .map((e) => ({
+      element: e.id,
+      page: pageSlug,
+      message: e.kind === "text"
+        ? "This text box is empty. Type something, or delete it."
+        : "This photo box is empty. Choose a photo, or delete it.",
+    }));
+}
+
+function safeAreaWarnings(elements, template, pageSlug) {
+  const out = [];
+  const safe = template.safe_mm || 0;
+  for (const el of elements) {
+    if (el.kind !== "text") continue;
+    const outside = el.x_mm < safe
+      || el.y_mm < safe
+      || el.x_mm + el.w_mm > template.width_mm - safe
+      || el.y_mm + el.h_mm > template.height_mm - safe;
+    if (outside) {
+      out.push({
+        element: el.id,
+        page: pageSlug,
+        message: `This sits within ${safe}mm of the edge and may be trimmed. Move it inwards.`,
+      });
+    }
+  }
+  return out;
+}
+
 /**
  * Validate a whole document against a template (as returned by
  * queries.cardTemplate(): pages, each carrying its zones).
@@ -165,7 +341,7 @@ function normalizeItem(item, zone) {
  */
 function normalizeDoc(input, template) {
   if (!input || typeof input !== "object") throw new DesignError("document is not an object");
-  if (Number(input.v) !== VERSION) {
+  if (!READABLE_VERSIONS.has(Number(input.v))) {
     throw new DesignError(`unsupported document version ${JSON.stringify(input.v)}`, "v");
   }
   if (input.template !== template.slug) {
@@ -184,7 +360,8 @@ function normalizeDoc(input, template) {
   for (const page of template.pages) {
     const raw = input.pages ? input.pages[page.slug] : null;
     const items = Array.isArray(raw) ? raw : [];
-    if (items.length > kit.limits.max_items_per_page) {
+    const slotCount = items.filter((e) => !isElement(e)).length;
+    if (slotCount > kit.limits.max_items_per_page) {
       throw new DesignError(
         `page ${page.slug} has more than ${kit.limits.max_items_per_page} items`, page.slug
       );
@@ -192,9 +369,43 @@ function normalizeDoc(input, template) {
 
     const out = [];
     const seen = new Set();
-    for (const item of items) {
-      const zone = zonesById.get(Number(item && item.zone));
-      if (!zone) throw new DesignError(`item references unknown zone ${item && item.zone}`, "zone");
+    const seenIds = new Set();
+    let elementCount = 0;
+
+    // An element may run into the bleed on every side, so its own bounds are
+    // the trim plus twice the bleed rather than the trim.
+    const bounds = {
+      width: template.width_mm,
+      height: template.height_mm,
+      maxW: template.width_mm + template.bleed_mm * 2,
+      maxH: template.height_mm + template.bleed_mm * 2,
+    };
+
+    for (const entry of items) {
+      if (isElement(entry)) {
+        if (++elementCount > kit.limits.max_elements_per_page) {
+          throw new DesignError(
+            `page ${page.slug} has more than ${kit.limits.max_elements_per_page} elements`,
+            page.slug
+          );
+        }
+        const element = normalizeElement(entry, bounds);
+        // Two elements with the same id would make selection and deletion
+        // ambiguous, and the second is almost certainly a duplicated payload.
+        if (seenIds.has(element.id)) continue;
+        seenIds.add(element.id);
+        // Unlike a slot item, an empty element is *kept*. A box someone just
+        // added and has not filled yet must not disappear from under them on
+        // the next autosave — the renderer skips it instead, so nothing blank
+        // reaches print, and `emptyElementWarnings` tells them it is there.
+        out.push(element);
+        continue;
+      }
+
+      const zone = zonesById.get(Number(entry && entry.zone));
+      if (!zone) {
+        throw new DesignError(`item references unknown zone ${entry && entry.zone}`, "zone");
+      }
       if (zone.page !== page.slug) {
         throw new DesignError(`zone ${zone.id} does not belong to page ${page.slug}`, "zone");
       }
@@ -202,13 +413,21 @@ function normalizeDoc(input, template) {
       if (seen.has(zone.id)) continue;
       seen.add(zone.id);
 
-      const normalized = normalizeItem(item, zone);
+      const normalized = normalizeItem(entry, zone);
       // Drop empty text rather than printing a blank box.
       if (normalized.kind === "text" && !normalized.text) continue;
       out.push(normalized);
       filled.add(zone.id);
     }
+
+    // Stacking is decided once, here, rather than by array position: the
+    // renderer reads `z`, and a stable sort by it keeps the stored order
+    // matching what is drawn.
+    out.sort((a, b) => (a.z || 0) - (b.z || 0));
     pages[page.slug] = out;
+    const elements = out.filter(isElement);
+    warnings.push(...safeAreaWarnings(elements, template, page.slug));
+    warnings.push(...emptyElementWarnings(elements, page.slug));
   }
 
   for (const zone of zonesById.values()) {
@@ -223,9 +442,19 @@ function normalizeDoc(input, template) {
   // place the two can be guaranteed to agree, and a document can never claim a
   // layout its items were not checked against.
   const layouts = {};
-  for (const page of template.pages) layouts[page.slug] = page.layout;
+  const backgrounds = {};
+  for (const page of template.pages) {
+    layouts[page.slug] = page.layout;
+    // A page keeps its template colour unless the customer picked a paper, and
+    // an unknown id falls back rather than erroring — the same rule as layouts.
+    const wanted = input.backgrounds && input.backgrounds[page.slug];
+    backgrounds[page.slug] = PAPER_IDS.has(wanted) ? wanted : null;
+  }
 
-  return { doc: { v: VERSION, template: template.slug, layouts, pages }, warnings };
+  return {
+    doc: { v: VERSION, template: template.slug, layouts, backgrounds, pages },
+    warnings,
+  };
 }
 
 /**
@@ -245,21 +474,56 @@ function layoutChoices(input) {
   return out;
 }
 
+/**
+ * Zone references in a document that the template no longer has.
+ *
+ * The renderer draws a zone only when an item matches it, so an item pointing
+ * at a zone that has gone simply *disappears* — and a card someone ordered
+ * would print blank with nothing raising a hand. Anything about to be printed
+ * or emailed checks this first and refuses loudly instead.
+ *
+ * Free elements carry their own geometry and cannot be orphaned this way, so
+ * they are not considered here.
+ */
+function unresolvedZones(doc, template) {
+  const known = new Set();
+  for (const page of template.pages) {
+    for (const zone of page.zones) known.add(zone.id);
+  }
+
+  const missing = [];
+  for (const page of template.pages) {
+    for (const entry of (doc.pages && doc.pages[page.slug]) || []) {
+      if (isElement(entry)) continue;
+      if (!known.has(Number(entry.zone))) missing.push({ page: page.slug, zone: entry.zone });
+    }
+  }
+  return missing;
+}
+
 /** An empty document for a template, used when the editor first opens. */
 function emptyDoc(template) {
   const pages = {};
   const layouts = {};
+  const backgrounds = {};
   for (const page of template.pages) {
     pages[page.slug] = [];
     layouts[page.slug] = page.layout;
+    backgrounds[page.slug] = null;
   }
-  return { v: VERSION, template: template.slug, layouts, pages };
+  return { v: VERSION, template: template.slug, layouts, backgrounds, pages };
 }
 
 /** Hex for a palette colour id. */
 function colorHex(id) {
   const found = kit.colors.find((c) => c.id === id);
   return found ? found.hex : "#111111";
+}
+
+/** Hex for a paper id, or null so the page keeps its template colour. */
+function paperHex(id) {
+  const found = kit.papers.find((p) => p.id === id);
+  return found ? found.hex : null;
 }
 
 /** Font stack for a font id. */
@@ -269,6 +533,7 @@ function fontStack(id) {
 }
 
 module.exports = {
-  VERSION, kit, normalizeDoc, emptyDoc, normalizeItem, cleanText, layoutChoices,
+  VERSION, kit, normalizeDoc, emptyDoc, normalizeItem, normalizeElement, isElement,
+  cleanText, layoutChoices, paperHex, unresolvedZones,
   colorHex, fontStack, DesignError,
 };

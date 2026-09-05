@@ -1,42 +1,198 @@
 {
   "_comment": "What a customer may put on a card. Anything not listed here is rejected by server/card/model.js — the design document drives a print file, so it is validated as untrusted input, not trusted because our own editor produced it.",
   "fonts": [
-    { "id": "oswald", "label": "Display",     "stack": "Oswald, sans-serif", "default_pt": 22 },
-    { "id": "cabin",  "label": "Clean",       "stack": "Cabin, sans-serif",  "default_pt": 14 },
-    { "id": "caveat", "label": "Handwritten", "stack": "Caveat, cursive",    "default_pt": 26 }
+    {
+      "id": "oswald",
+      "label": "Display",
+      "stack": "Oswald, sans-serif",
+      "default_pt": 22
+    },
+    {
+      "id": "cabin",
+      "label": "Clean",
+      "stack": "Cabin, sans-serif",
+      "default_pt": 14
+    },
+    {
+      "id": "caveat",
+      "label": "Handwritten",
+      "stack": "Caveat, cursive",
+      "default_pt": 26
+    }
   ],
   "colors": [
-    { "id": "ink",   "label": "Ink",   "hex": "#111111" },
-    { "id": "white", "label": "White", "hex": "#ffffff" },
-    { "id": "red",   "label": "Red",   "hex": "#c8102e" },
-    { "id": "rose",  "label": "Rose",  "hex": "#e0457b" },
-    { "id": "gold",  "label": "Gold",  "hex": "#b08d2f" },
-    { "id": "green", "label": "Green", "hex": "#2f6b3a" }
+    {
+      "id": "ink",
+      "label": "Ink",
+      "hex": "#111111"
+    },
+    {
+      "id": "white",
+      "label": "White",
+      "hex": "#ffffff"
+    },
+    {
+      "id": "red",
+      "label": "Red",
+      "hex": "#c8102e"
+    },
+    {
+      "id": "rose",
+      "label": "Rose",
+      "hex": "#e0457b"
+    },
+    {
+      "id": "gold",
+      "label": "Gold",
+      "hex": "#b08d2f"
+    },
+    {
+      "id": "green",
+      "label": "Green",
+      "hex": "#2f6b3a"
+    }
   ],
-  "sizes_pt": [10, 12, 14, 16, 18, 22, 26, 32, 40],
-  "aligns": ["left", "center", "right"],
+  "sizes_pt": [
+    10,
+    12,
+    14,
+    16,
+    18,
+    22,
+    26,
+    32,
+    40
+  ],
+  "aligns": [
+    "left",
+    "center",
+    "right"
+  ],
   "stickers": [
-    { "id": "heart",         "label": "Heart" },
-    { "id": "heart-outline", "label": "Heart outline" },
-    { "id": "rose",          "label": "Rose" },
-    { "id": "star",          "label": "Star" },
-    { "id": "sparkle",       "label": "Sparkle" },
-    { "id": "balloon",       "label": "Balloon" },
-    { "id": "cake",          "label": "Cake" },
-    { "id": "ring",          "label": "Ring" },
-    { "id": "leaf",          "label": "Leaf" },
-    { "id": "bow",           "label": "Bow" }
+    {
+      "id": "heart",
+      "label": "Heart"
+    },
+    {
+      "id": "heart-outline",
+      "label": "Heart outline"
+    },
+    {
+      "id": "rose",
+      "label": "Rose"
+    },
+    {
+      "id": "star",
+      "label": "Star"
+    },
+    {
+      "id": "sparkle",
+      "label": "Sparkle"
+    },
+    {
+      "id": "balloon",
+      "label": "Balloon"
+    },
+    {
+      "id": "cake",
+      "label": "Cake"
+    },
+    {
+      "id": "ring",
+      "label": "Ring"
+    },
+    {
+      "id": "leaf",
+      "label": "Leaf"
+    },
+    {
+      "id": "bow",
+      "label": "Bow"
+    }
   ],
   "upload": {
     "max_bytes": 12582912,
-    "accept": ["image/jpeg", "image/png", "image/webp"],
+    "accept": [
+      "image/jpeg",
+      "image/png",
+      "image/webp"
+    ],
     "min_px": 600,
     "recommend_px": 1200
   },
   "limits": {
     "max_items_per_page": 12,
     "max_text_chars": 300,
-    "rotation_range": [-30, 30],
-    "scale_range": [0.5, 3]
-  }
+    "rotation_range": [
+      -30,
+      30
+    ],
+    "scale_range": [
+      0.5,
+      3
+    ],
+    "max_elements_per_page": 40,
+    "min_element_mm": {
+      "text": 8,
+      "photo": 8,
+      "sticker": 4
+    },
+    "free_rotation_range": [
+      -180,
+      180
+    ],
+    "max_z": 400
+  },
+  "papers": [
+    {
+      "id": "white",
+      "label": "White",
+      "hex": "#ffffff"
+    },
+    {
+      "id": "cream",
+      "label": "Cream",
+      "hex": "#fdf6ee"
+    },
+    {
+      "id": "blush",
+      "label": "Blush",
+      "hex": "#fbeff1"
+    },
+    {
+      "id": "sage",
+      "label": "Sage",
+      "hex": "#eef2ee"
+    },
+    {
+      "id": "stone",
+      "label": "Stone",
+      "hex": "#f4f1ea"
+    },
+    {
+      "id": "sky",
+      "label": "Sky",
+      "hex": "#eaf1f6"
+    },
+    {
+      "id": "butter",
+      "label": "Butter",
+      "hex": "#fdf3d8"
+    },
+    {
+      "id": "charcoal",
+      "label": "Charcoal",
+      "hex": "#23252a"
+    },
+    {
+      "id": "ink",
+      "label": "Ink",
+      "hex": "#111111"
+    },
+    {
+      "id": "rose",
+      "label": "Deep rose",
+      "hex": "#8d2748"
+    }
+  ]
 }

@@ -21,9 +21,13 @@ const state = {
   doc: boot.design.doc,
   uploads: new Map(boot.design.uploads.map((u) => [u.token, u])),
   page: template.pages.find((p) => p.editable)?.slug || template.pages[0].slug,
-  // Which panel is open: null for a selected zone's fields, "layouts" for the
-  // layout chooser. Selecting a zone clears it, and vice versa — the panel
-  // only ever shows one thing.
+  // What is selected: null, {kind:"zone", id} for a template slot, or
+  // {kind:"el", id} for a free element. One field rather than two, so every
+  // branch that cares has a single thing to read.
+  sel: null,
+  warnings: [],
+  // Which panel is open instead of a selection's fields: "layouts", or null.
+  // Selecting something clears it, and vice versa — the panel shows one thing.
   tool: null,
   selected: null,
   size: boot.variants.find((v) => v.selected)?.slug || boot.variants[0]?.slug || null,
@@ -102,16 +106,36 @@ function itemFor(zoneId) {
 /**
  * Apply a change to the document. Every mutation goes through here so history
  * and autosave cannot be bypassed by a stray edit somewhere else.
+ *
+ * `coalesce` folds a run of changes into one history entry. A drag produces a
+ * change on every pointer move, and without this a single gesture would need
+ * forty undos to take back.
  */
-function commit(mutate, { rerender = true } = {}) {
-  state.history.push(clone(state.doc));
-  if (state.history.length > 60) state.history.shift();
-  state.future.length = 0;
+let coalescing = false;
+
+function commit(mutate, { rerender = true, coalesce = false } = {}) {
+  if (!coalesce || !coalescing) {
+    state.history.push(clone(state.doc));
+    if (state.history.length > 60) state.history.shift();
+    state.future.length = 0;
+  }
+  if (coalesce) coalescing = true;
   mutate(state.doc);
   state.dirty = true;
   if (rerender) render();
   updateHistoryButtons();
-  scheduleSave();
+  // A coalesced run schedules its save once, when the gesture ends: saving on
+  // every pointer move would put the network in the middle of a drag.
+  if (!coalesce) scheduleSave();
+}
+
+/** End a coalesced run, so the next change starts a fresh history entry. */
+function endCoalesce() {
+  coalescing = false;
+}
+
+function round3(n) {
+  return Math.round(n * 1000) / 1000;
 }
 
 /**
@@ -188,7 +212,7 @@ function setLayout(pageSlug, layoutSlug) {
     doc.layouts[pageSlug] = layoutSlug;
     doc.pages[pageSlug] = result.items;
   });
-  state.selected = null;
+  state.sel = null;
   render();
 
   const notes = [];
@@ -207,14 +231,14 @@ function setLayout(pageSlug, layoutSlug) {
     : `${next.label}.`);
 }
 
-function setItem(zoneId, patch) {
+function setItem(zoneId, patch, opts) {
   commit((doc) => {
     const { page } = zoneOf(zoneId);
     const items = doc.pages[page.slug] || (doc.pages[page.slug] = []);
     const i = items.findIndex((x) => x.zone === zoneId);
     if (i === -1) items.push({ zone: zoneId, ...patch });
     else items[i] = { ...items[i], ...patch };
-  });
+  }, opts);
 }
 
 function clearItem(zoneId) {
@@ -224,6 +248,246 @@ function clearItem(zoneId) {
     const i = items.findIndex((x) => x.zone === zoneId);
     if (i !== -1) items.splice(i, 1);
   });
+}
+
+/* --- Free elements --------------------------------------------------------
+   A free element carries its own geometry instead of filling a zone. Zones and
+   elements coexist on a page: a template's slots stay clickable, and anything
+   added from the rail lands as an element that can be dragged, resized,
+   rotated and stacked.
+   ------------------------------------------------------------------------- */
+
+const MIN_ON_PAGE = 4;
+
+/** Every element on a page, back to front. */
+function elementsOn(slug) {
+  return itemsOn(slug).filter(isElement).sort((a, b) => (a.z || 0) - (b.z || 0));
+}
+
+function isElement(entry) {
+  return Boolean(entry && entry.id !== undefined && entry.zone === undefined);
+}
+
+function elementFor(id) {
+  for (const page of template.pages) {
+    const found = itemsOn(page.slug).find((e) => isElement(e) && e.id === id);
+    if (found) return { element: found, page };
+  }
+  return { element: null, page: null };
+}
+
+/**
+ * A short id, generated here rather than server-side because an element has to
+ * exist the instant it is dropped on the page. The server validates the shape
+ * and only has to reject a duplicate, never mint one.
+ */
+function newElementId() {
+  return Math.random().toString(36).slice(2, 10).replace(/[^a-z0-9]/g, "0").padEnd(8, "0");
+}
+
+/** One more than the highest z on the page, so a new element lands on top. */
+function nextZ(slug) {
+  return Math.min(kit.limits.max_z,
+                  elementsOn(slug).reduce((n, e) => Math.max(n, e.z || 0), 0) + 10);
+}
+
+const DEFAULT_SIZE_MM = {
+  text: { w: 70, h: 20 },
+  photo: { w: 60, h: 60 },
+  sticker: { w: 24, h: 24 },
+};
+
+/**
+ * Add an element, centred on the page unless a spot is given.
+ *
+ * Nudged down and right when something is already at the centre, so adding
+ * three text boxes in a row does not stack them invisibly on top of each
+ * other.
+ */
+function addElement(kind, extra = {}) {
+  const slug = state.page;
+  const page = pageOf(slug);
+  if (!page.editable) { toast(`${page.label} cannot be changed.`); return null; }
+  if (elementsOn(slug).length >= kit.limits.max_elements_per_page) {
+    toast(`That is as much as one side will hold (${kit.limits.max_elements_per_page} pieces).`);
+    return null;
+  }
+
+  const size = DEFAULT_SIZE_MM[kind];
+  const taken = elementsOn(slug).length;
+  const offset = (taken % 6) * 4;
+  const id = newElementId();
+
+  const base = {
+    id, kind,
+    x_mm: clampX((template.width_mm - size.w) / 2 + offset, size.w),
+    y_mm: clampY((template.height_mm - size.h) / 2 + offset, size.h),
+    w_mm: size.w,
+    h_mm: size.h,
+    rotation: 0,
+    z: nextZ(slug),
+  };
+
+  const defaults = {
+    text: { text: "", font: kit.fonts[0].id, size_pt: kit.fonts[0].default_pt,
+            color: "ink", align: "center" },
+    photo: { upload: null, scale: 1, offset_x: 0, offset_y: 0 },
+    sticker: { sticker: kit.stickers[0].id },
+  };
+
+  commit((doc) => {
+    const items = doc.pages[slug] || (doc.pages[slug] = []);
+    items.push({ ...base, ...defaults[kind], ...extra });
+  });
+  state.tool = null;
+  state.sel = { kind: "el", id };
+  render();
+  return id;
+}
+
+/**
+ * Change an element.
+ *
+ * Geometry is clamped *here* rather than in each caller, so the invariant
+ * "some of it is still on the card" holds however the change arrives — a drag,
+ * an arrow key, a slider, or a call from anywhere else. The server applies the
+ * same limits on save; this is what keeps the screen agreeing with it in the
+ * meantime.
+ */
+function setElement(id, patch, opts) {
+  commit((doc) => {
+    const { page } = elementFor(id);
+    if (!page) return;
+    const items = doc.pages[page.slug] || [];
+    const i = items.findIndex((x) => isElement(x) && x.id === id);
+    if (i === -1) return;
+
+    const next = { ...items[i], ...patch };
+    const size = clampSize(next.kind, next.w_mm, next.h_mm);
+    next.w_mm = round3(size.w);
+    next.h_mm = round3(size.h);
+    next.x_mm = round3(clampX(next.x_mm, next.w_mm));
+    next.y_mm = round3(clampY(next.y_mm, next.h_mm));
+    const [lo, hi] = kit.limits.free_rotation_range;
+    next.rotation = round3(Math.min(hi, Math.max(lo, next.rotation || 0)));
+    next.z = Math.round(Math.min(kit.limits.max_z, Math.max(0, next.z || 0)));
+    items[i] = next;
+  }, opts);
+}
+
+function removeElement(id) {
+  commit((doc) => {
+    const { page } = elementFor(id);
+    if (!page) return;
+    const items = doc.pages[page.slug] || [];
+    const i = items.findIndex((x) => isElement(x) && x.id === id);
+    if (i !== -1) items.splice(i, 1);
+  });
+  state.sel = null;
+  render();
+}
+
+function duplicateElement(id) {
+  const { element, page } = elementFor(id);
+  if (!element || !page) return;
+  const copy = {
+    ...clone(element),
+    id: newElementId(),
+    x_mm: clampX(element.x_mm + 5, element.w_mm),
+    y_mm: clampY(element.y_mm + 5, element.h_mm),
+    z: nextZ(page.slug),
+  };
+  commit((doc) => { (doc.pages[page.slug] || (doc.pages[page.slug] = [])).push(copy); });
+  state.sel = { kind: "el", id: copy.id };
+  render();
+}
+
+/**
+ * Restack. Expressed as "swap with the neighbour above/below" rather than
+ * "+1", because z values are spaced by ten and a single increment would leave
+ * the order unchanged.
+ */
+function layerElement(id, where) {
+  const { element, page } = elementFor(id);
+  if (!element || !page) return;
+  const order = elementsOn(page.slug);
+  const at = order.findIndex((e) => e.id === id);
+
+  let z;
+  if (where === "front") z = nextZ(page.slug);
+  else if (where === "back") z = Math.max(0, (order[0].z || 0) - 10);
+  else if (where === "forward") {
+    const above = order[at + 1];
+    if (!above) return;
+    z = (above.z || 0) + 1;
+  } else {
+    const below = order[at - 1];
+    if (!below) return;
+    z = Math.max(0, (below.z || 0) - 1);
+  }
+  setElement(id, { z: Math.min(kit.limits.max_z, z) });
+  render();
+}
+
+/* Clamping mirrors the server exactly: an element may hang off the trim — that
+   is how a full bleed is made — but at least MIN_ON_PAGE millimetres must stay
+   on the card, or it becomes invisible and unselectable. */
+
+function clampX(x, w) {
+  return Math.min(template.width_mm - MIN_ON_PAGE, Math.max(MIN_ON_PAGE - w, x));
+}
+
+function clampY(y, h) {
+  return Math.min(template.height_mm - MIN_ON_PAGE, Math.max(MIN_ON_PAGE - h, y));
+}
+
+function clampSize(kind, w, h) {
+  const min = kit.limits.min_element_mm[kind] || 4;
+  return {
+    w: Math.min(template.width_mm + template.bleed_mm * 2, Math.max(min, w)),
+    h: Math.min(template.height_mm + template.bleed_mm * 2, Math.max(min, h)),
+  };
+}
+
+/* --- Edit targets ---------------------------------------------------------
+   The fields panel edits whatever is selected without knowing whether it is a
+   template slot or a free element. A target is that difference, boxed up: the
+   panel asks for constraints and a setter, and gets the right ones.
+   ------------------------------------------------------------------------- */
+
+function targetFor(sel) {
+  if (!sel) return null;
+
+  if (sel.kind === "zone") {
+    const { zone } = zoneOf(sel.id);
+    if (!zone) return null;
+    return {
+      kind: zone.kind,
+      constraints: zone.constraints || {},
+      placeholder: zone.placeholder || "",
+      rotation: zone.rotation || 0,
+      free: false,
+      get: () => itemFor(zone.id),
+      set: (patch, opts) => setItem(zone.id, patch, opts),
+      remove: () => clearItem(zone.id),
+    };
+  }
+
+  const { element } = elementFor(sel.id);
+  if (!element) return null;
+  return {
+    kind: element.kind,
+    // A free element answers to the kit's own limits: there is no template
+    // author to have narrowed them.
+    constraints: {},
+    placeholder: "",
+    rotation: element.rotation || 0,
+    free: true,
+    element,
+    get: () => elementFor(sel.id).element,
+    set: (patch, opts) => setElement(sel.id, patch, opts),
+    remove: () => removeElement(sel.id),
+  };
 }
 
 function undo() {
@@ -282,6 +546,10 @@ async function saveNow() {
     // Adopt the server's normalised document so the editor and the stored
     // design cannot diverge (it trims text, clamps values, drops empties).
     state.doc = body.doc;
+    // The server is also the authority on what still needs attention: an
+    // empty box, or something too close to the trim. Kept for the preview,
+    // which is where the customer approves the card.
+    state.warnings = Array.isArray(body.warnings) ? body.warnings : [];
     state.dirty = false;
     setSavedState("saved");
     renderFilm();
@@ -318,7 +586,15 @@ function buildPage(page) {
   node.dataset.page = page.slug;
   node.style.width = mm(template.width_mm);
   node.style.height = mm(template.height_mm);
-  node.style.background = page.background_color;
+  node.style.background = paperHexOf(page) || page.background_color;
+
+  // The page's *contents* are clipped — an element hanging over the trim must
+  // look trimmed, as it will be. The selection frame is a sibling of that clip
+  // rather than inside it, so a handle on an overhanging element stays
+  // reachable instead of being cut off with the artwork.
+  const clip = document.createElement("div");
+  clip.className = "ed-page__clip";
+  node.append(clip);
 
   for (const zone of zonesOn(page.slug)) {
     const item = itemFor(zone.id);
@@ -331,22 +607,137 @@ function buildPage(page) {
         `${item ? "Edit" : "Add"} ${zone.kind} — ${zone.placeholder || zone.kind}`);
     }
     z.classList.toggle("is-empty", !item);
-    z.classList.toggle("is-selected", state.selected === zone.id);
+    z.classList.toggle("is-selected",
+      state.sel && state.sel.kind === "zone" && state.sel.id === zone.id);
     z.style.left = mm(zone.x_mm);
     z.style.top = mm(zone.y_mm);
     z.style.width = mm(zone.w_mm);
     z.style.height = mm(zone.h_mm);
     if (zone.rotation) z.style.transform = `rotate(${zone.rotation}deg)`;
 
-    if (item) z.append(buildItem(item, zone));
+    if (item) z.append(buildItem(item));
     else if (page.editable) z.append(buildPlaceholder(zone));
 
-    node.append(z);
+    clip.append(z);
+  }
+
+  for (const element of elementsOn(page.slug)) {
+    clip.append(buildElement(element, page));
+  }
+
+  if (page.editable && state.sel && state.sel.kind === "el") {
+    const { element } = elementFor(state.sel.id);
+    if (element) node.append(buildFrame(element));
   }
   return node;
 }
 
-function buildItem(item, zone) {
+/** The paper the customer chose for this page, or null for the template's own. */
+function paperHexOf(page) {
+  const id = state.doc.backgrounds && state.doc.backgrounds[page.slug];
+  const found = kit.papers.find((p) => p.id === id);
+  return found ? found.hex : null;
+}
+
+/**
+ * One free element, plus its handles when selected.
+ *
+ * A div rather than a button: an element is dragged, and a button swallows
+ * pointer gestures into a click. Keyboard access comes from tabindex and the
+ * arrow-key handling further down, so it stays reachable without a mouse.
+ */
+function buildElement(element, page) {
+  const node = document.createElement("div");
+  node.className = `card-el ce-${element.kind} ed-el`;
+  node.dataset.el = element.id;
+  node.style.left = mm(element.x_mm);
+  node.style.top = mm(element.y_mm);
+  node.style.width = mm(element.w_mm);
+  node.style.height = mm(element.h_mm);
+  node.style.zIndex = String(element.z || 0);
+  if (element.rotation) node.style.transform = `rotate(${element.rotation}deg)`;
+
+  const selected = state.sel && state.sel.kind === "el" && state.sel.id === element.id;
+  node.classList.toggle("is-selected", Boolean(selected));
+
+  if (page.editable) {
+    node.tabIndex = 0;
+    node.setAttribute("role", "button");
+    node.setAttribute("aria-label", describeElement(element));
+  }
+
+  const empty = (element.kind === "text" && !element.text)
+    || (element.kind === "photo" && !element.upload);
+  node.classList.toggle("is-empty", empty);
+
+  // Same structure the print renderer emits, so one stylesheet governs both.
+  const body = document.createElement("div");
+  body.className = "card-el__body";
+  body.append(empty ? buildElementPlaceholder(element) : buildItem(element, { free: true }));
+  node.append(body);
+
+  return node;
+}
+
+/**
+ * The selection frame: outline and handles for the selected element.
+ *
+ * Drawn as its own node above every element rather than inside the selected
+ * one, because a handle inside an element sits in that element's stacking
+ * context — so anything stacked higher covers its corners and swallows the
+ * press. The frame mirrors the element's box and rotation exactly, so the
+ * handles still turn with it and resize along its own edges.
+ */
+function buildFrame(element) {
+  const frame = document.createElement("div");
+  frame.className = "ed-frame";
+  frame.dataset.frameFor = element.id;
+  frame.style.left = mm(element.x_mm);
+  frame.style.top = mm(element.y_mm);
+  frame.style.width = mm(element.w_mm);
+  frame.style.height = mm(element.h_mm);
+  if (element.rotation) frame.style.transform = `rotate(${element.rotation}deg)`;
+
+  for (const dir of ["nw", "ne", "se", "sw"]) {
+    const h = document.createElement("span");
+    h.className = `ed-handle ed-handle--${dir}`;
+    h.dataset.handle = dir;
+    h.dataset.el = element.id;
+    frame.append(h);
+  }
+
+  const rot = document.createElement("span");
+  // The turn handle normally sits above the element. Near the top of the card
+  // there is no room — the page clips it — so it drops below, where there is.
+  const tight = element.y_mm < 10;
+  rot.className = `ed-handle ed-handle--rotate${tight ? " ed-handle--rotate-below" : ""}`;
+  rot.dataset.handle = "rotate";
+  rot.dataset.el = element.id;
+  rot.title = "Turn";
+  frame.append(rot);
+
+  return frame;
+}
+
+function describeElement(element) {
+  const what = { text: "Text", photo: "Photo", sticker: "Sticker" }[element.kind];
+  const detail = element.kind === "text"
+    ? (element.text ? `"${element.text.slice(0, 30)}"` : "empty")
+    : element.kind === "sticker" ? element.sticker : (element.upload ? "added" : "empty");
+  return `${what} box, ${detail}. Arrow keys move it.`;
+}
+
+function buildElementPlaceholder(element) {
+  const s = document.createElement("span");
+  s.className = "ed-ph ed-ph--el";
+  const labels = { text: "Type your words", photo: "Choose a photo" };
+  s.innerHTML = `<span class="ed-ph__plus" aria-hidden="true">+</span>`
+    + `<span class="ed-ph__label"></span>`;
+  s.querySelector(".ed-ph__label").textContent = labels[element.kind] || "Pick one";
+  return s;
+}
+
+function buildItem(item, { free = false } = {}) {
   if (item.kind === "text") {
     const d = document.createElement("div");
     d.className = "cz-item--text";
@@ -364,6 +755,8 @@ function buildItem(item, zone) {
   if (item.kind === "photo") {
     const img = document.createElement("img");
     img.className = "cz-item--photo";
+    // An element can exist before its photo does; buildElement draws a
+    // placeholder in that case, so this is only reached once there is one.
     img.alt = "";
     img.src = `/cards/upload/${item.upload}`;
     img.style.transform =
@@ -374,7 +767,10 @@ function buildItem(item, zone) {
   img.className = "cz-item--sticker";
   img.alt = "";
   img.src = `/img/stickers/${item.sticker}.svg`;
-  img.style.transform = `rotate(${item.rotation}deg) scale(${item.scale})`;
+  // A slot sticker carries its own tilt and scale. A free element is turned
+  // and sized by its wrapper, so repeating them here would compound the
+  // rotation — the same rule the print renderer follows.
+  if (!free) img.style.transform = `rotate(${item.rotation}deg) scale(${item.scale})`;
   return img;
 }
 
@@ -386,6 +782,59 @@ function buildPlaceholder(zone) {
     `<span class="ed-ph__label"></span>`;
   s.querySelector(".ed-ph__label").textContent = zone.placeholder || labels[zone.kind];
   return s;
+}
+
+/**
+ * Grow a text element so its words fit inside it.
+ *
+ * Text is clipped to its box by the renderer, which is what stops a long
+ * message running over the rest of the card — but that means a box left too
+ * short silently loses its last line, on screen and in print alike. Rather
+ * than warn about it, the box follows its content: the height is measured
+ * from the *rendered* text, using the same stylesheet the print render uses,
+ * so what fits here fits there.
+ *
+ * Only ever grows. Shrinking as someone deletes a word would make the box
+ * jump about while they type, and a deliberately tall box is a legitimate
+ * thing to want.
+ */
+function growTextToFit(id) {
+  const { element } = elementFor(id);
+  if (!element || element.kind !== "text" || !element.text) return;
+
+  const host = el.pages.querySelector(`[data-el="${id}"]`);
+  const node = host && host.querySelector(".cz-item--text");
+  if (!node) return;
+
+  // PX_PER_MM, not pxPerMm(). The page is drawn with a CSS transform, so
+  // getBoundingClientRect reports *visual* pixels while scrollHeight reports
+  // *layout* pixels — dividing one by the other is wrong by exactly the zoom
+  // factor, which is invisible at 100% and badly wrong anywhere else. Layout
+  // millimetres are a constant 96dpi, whatever the card is zoomed to.
+  const needed = node.scrollHeight / PX_PER_MM;
+  // A little slack, so a box is not regrown on every keystroke by a fraction
+  // of a millimetre of rounding.
+  if (needed <= element.h_mm + 0.5) return;
+
+  const h = round3(Math.min(template.height_mm + template.bleed_mm * 2, needed + 0.5));
+
+  // Written straight into the document rather than through commit(). Two
+  // reasons: commit() re-renders, and this runs *from* render — so it would
+  // recurse. And it is a correction derived from the text, not an edit
+  // somebody made, so it has no business on the undo stack.
+  const { page } = elementFor(id);
+  const items = state.doc.pages[page.slug] || [];
+  const i = items.findIndex((x) => isElement(x) && x.id === id);
+  if (i === -1) return;
+  items[i] = { ...items[i], h_mm: h, y_mm: round3(clampY(items[i].y_mm, h)) };
+
+  host.style.height = mm(h);
+  host.style.top = mm(items[i].y_mm);
+  const frame = el.pages.querySelector(`[data-frame-for="${id}"]`);
+  if (frame) { frame.style.height = mm(h); frame.style.top = mm(items[i].y_mm); }
+
+  state.dirty = true;
+  scheduleSave();
 }
 
 /** Scale the page to fit the stage. Layout is unchanged; only the drawn size. */
@@ -418,10 +867,15 @@ function render() {
   renderFilm();
   renderPanel();
   renderRail();
+  // After the page exists, not before: the height can only be measured from
+  // text the browser has actually laid out.
+  for (const element of elementsOn(state.page)) {
+    if (element.kind === "text") growTextToFit(element.id);
+  }
   // Fit last: on a narrow screen an open panel is a bottom sheet that takes
   // space away from the stage, so the available area is only known once the
   // panel's own state is settled.
-  document.body.classList.toggle("has-sheet", state.selected !== null || Boolean(state.tool));
+  document.body.classList.toggle("has-sheet", Boolean(state.sel) || Boolean(state.tool));
   fitStage();
 }
 
@@ -452,11 +906,23 @@ function renderFilm() {
     paper.style.aspectRatio = `${template.width_mm} / ${template.height_mm}`;
     paper.style.background = page.background_color;
 
-    const filled = (state.doc.pages[page.slug] || []).length;
-    const total = zonesOn(page.slug).length;
+    // Two different things to count. A page with slots reports how many are
+    // filled; a blank page has no denominator, so it reports how many pieces
+    // are on it. Reporting "0/0" on a canvas someone has already filled was
+    // the previous behaviour and told them nothing.
+    const zoneCount = zonesOn(page.slug).length;
+    const entries = state.doc.pages[page.slug] || [];
+    const elements = entries.filter(isElement);
+    const filledSlots = entries.length - elements.length;
+
     const dot = document.createElement("span");
     dot.className = "ed-thumb__count";
-    dot.textContent = total ? `${filled}/${total}` : "—";
+    if (zoneCount) {
+      dot.textContent = `${filledSlots}/${zoneCount}`
+        + (elements.length ? ` +${elements.length}` : "");
+    } else {
+      dot.textContent = elements.length ? String(elements.length) : "—";
+    }
 
     paper.append(dot);
     const label = document.createElement("span");
@@ -536,36 +1002,43 @@ function renderLayoutPanel() {
     body.append(button);
   }
 
-  el.panelBody.replaceChildren(body);
+  const wrap = document.createElement("div");
+  wrap.className = "ed-fields";
+  wrap.append(body);
+  if (page.editable) wrap.append(field("Paper", paperSwatches(page)));
+
+  el.panelBody.replaceChildren(wrap);
 }
 
 function renderPanel() {
   if (state.tool === "layouts") { renderLayoutPanel(); return; }
-  if (state.selected === null) {
+  const target = targetFor(state.sel);
+  if (!target) {
     el.panel.hidden = true;
     el.panelBody.replaceChildren();
     return;
   }
-  const { zone } = zoneOf(state.selected);
-  if (!zone) { el.panel.hidden = true; return; }
 
   el.panel.hidden = false;
   const titles = { text: "Text", photo: "Photo", sticker: "Sticker" };
-  el.panelTitle.textContent = titles[zone.kind];
+  el.panelTitle.textContent = target.free ? `${titles[target.kind]} box` : titles[target.kind];
 
   const body = document.createElement("div");
   body.className = "ed-fields";
-  if (zone.kind === "text") body.append(...textFields(zone));
-  if (zone.kind === "photo") body.append(...photoFields(zone));
-  if (zone.kind === "sticker") body.append(...stickerFields(zone));
+  if (target.kind === "text") body.append(...textFields(target));
+  if (target.kind === "photo") body.append(...photoFields(target));
+  if (target.kind === "sticker") body.append(...stickerFields(target));
 
-  const item = itemFor(zone.id);
-  if (item) {
+  // A free element can be moved, turned, restacked and copied; a slot can only
+  // be filled or emptied, because the template decided where it sits.
+  if (target.free) body.append(...elementControls(target));
+
+  if (target.get()) {
     const remove = document.createElement("button");
     remove.type = "button";
     remove.className = "btn-text ed-remove";
-    remove.textContent = "Remove";
-    remove.addEventListener("click", () => { clearItem(zone.id); });
+    remove.textContent = target.free ? "Delete" : "Remove";
+    remove.addEventListener("click", () => { target.remove(); });
     body.append(remove);
   }
   el.panelBody.replaceChildren(body);
@@ -581,17 +1054,104 @@ function field(label, control) {
   return wrap;
 }
 
-function textFields(zone) {
-  const item = itemFor(zone.id) || {};
-  const max = Math.min(zone.constraints.max_chars || kit.limits.max_text_chars,
+/**
+ * The controls a free element has and a template slot does not: where it sits
+ * in the stack, a copy of it, and a tilt it can be typed rather than dragged.
+ */
+function elementControls(target) {
+  const element = target.element;
+  const out = [];
+
+  const rot = document.createElement("input");
+  rot.type = "range";
+  rot.className = "ed-range";
+  const [lo, hi] = kit.limits.free_rotation_range;
+  rot.min = String(lo);
+  rot.max = String(hi);
+  rot.step = "1";
+  rot.value = String(element.rotation || 0);
+  rot.addEventListener("input", () =>
+    target.set({ rotation: Number(rot.value) }, { rerender: false, coalesce: true }));
+  rot.addEventListener("change", () => { endCoalesce(); render(); scheduleSave(); });
+  out.push(field("Turn", rot));
+
+  const layers = document.createElement("div");
+  layers.className = "ed-segment";
+  for (const [where, label] of [["back", "Back"], ["backward", "&darr;"],
+                                ["forward", "&uarr;"], ["front", "Front"]]) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "ed-seg";
+    b.innerHTML = label;
+    b.title = { back: "Send to back", backward: "Send backward",
+                forward: "Bring forward", front: "Bring to front" }[where];
+    b.addEventListener("click", () => layerElement(element.id, where));
+    layers.append(b);
+  }
+  out.push(field("Stacking", layers));
+
+  const dup = document.createElement("button");
+  dup.type = "button";
+  dup.className = "btn-text";
+  dup.textContent = "Make a copy";
+  dup.addEventListener("click", () => duplicateElement(element.id));
+  out.push(field("Copy", dup));
+
+  return out;
+}
+
+/**
+ * The paper chooser, shown with the layouts because both are properties of the
+ * page rather than of anything on it.
+ */
+function paperSwatches(page) {
+  const wrap = document.createElement("div");
+  wrap.className = "ed-swatches ed-swatches--paper";
+
+  const current = (state.doc.backgrounds && state.doc.backgrounds[page.slug]) || null;
+
+  const asIs = document.createElement("button");
+  asIs.type = "button";
+  asIs.className = "ed-swatch ed-swatch--default";
+  asIs.style.background = page.background_color;
+  asIs.title = "As designed";
+  asIs.setAttribute("aria-label", "As designed");
+  asIs.setAttribute("aria-pressed", String(current === null));
+  asIs.addEventListener("click", () => setPaper(page.slug, null));
+  wrap.append(asIs);
+
+  for (const paper of kit.papers) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "ed-swatch";
+    b.style.background = paper.hex;
+    b.title = paper.label;
+    b.setAttribute("aria-label", paper.label);
+    b.setAttribute("aria-pressed", String(current === paper.id));
+    b.addEventListener("click", () => setPaper(page.slug, paper.id));
+    wrap.append(b);
+  }
+  return wrap;
+}
+
+function setPaper(slug, id) {
+  commit((doc) => {
+    if (!doc.backgrounds) doc.backgrounds = {};
+    doc.backgrounds[slug] = id;
+  });
+}
+
+function textFields(target) {
+  const item = target.get() || {};
+  const max = Math.min(target.constraints.max_chars || kit.limits.max_text_chars,
                        kit.limits.max_text_chars);
   // Order matters and must match the server: model.js filters the zone's own
   // font list, so its first entry is the template author's intended default.
   // Filtering the kit instead would silently prefer whichever font happens to
   // come first in the kit, and the editor would default differently from the
   // stored design.
-  const allowedFonts = (zone.constraints.fonts && zone.constraints.fonts.length)
-    ? zone.constraints.fonts.map((id) => kit.fonts.find((f) => f.id === id)).filter(Boolean)
+  const allowedFonts = (target.constraints.fonts && target.constraints.fonts.length)
+    ? target.constraints.fonts.map((id) => kit.fonts.find((f) => f.id === id)).filter(Boolean)
     : kit.fonts;
 
   const ta = document.createElement("textarea");
@@ -599,7 +1159,7 @@ function textFields(zone) {
   ta.rows = 4;
   ta.maxLength = max;
   ta.value = item.text || "";
-  ta.placeholder = zone.placeholder || "Your words";
+  ta.placeholder = target.placeholder || "Your words";
 
   const count = document.createElement("span");
   count.className = "ed-count";
@@ -613,13 +1173,13 @@ function textFields(zone) {
     setCount();
     clearTimeout(typing);
     typing = setTimeout(() => {
-      setItem(zone.id, {
+      target.set({
         kind: "text",
         text: ta.value,
         font: item.font || allowedFonts[0].id,
-        size_pt: item.size_pt || zone.constraints.size_pt || allowedFonts[0].default_pt,
+        size_pt: item.size_pt || target.constraints.size_pt || allowedFonts[0].default_pt,
         color: item.color || "ink",
-        align: item.align || zone.constraints.align || "center",
+        align: item.align || target.constraints.align || "center",
       });
       // Keep focus and caret where the customer left them.
       const live = el.panelBody.querySelector(".ed-textarea");
@@ -636,7 +1196,7 @@ function textFields(zone) {
     o.selected = (item.font || allowedFonts[0].id) === f.id;
     fontSel.append(o);
   }
-  fontSel.addEventListener("change", () => setItem(zone.id, { kind: "text", text: ta.value, font: fontSel.value }));
+  fontSel.addEventListener("change", () => target.set({ kind: "text", text: ta.value, font: fontSel.value }));
 
   const sizeSel = document.createElement("select");
   sizeSel.className = "field";
@@ -644,11 +1204,11 @@ function textFields(zone) {
     const o = document.createElement("option");
     o.value = String(pt);
     o.textContent = `${pt} pt`;
-    o.selected = Number(item.size_pt || zone.constraints.size_pt) === pt;
+    o.selected = Number(item.size_pt || target.constraints.size_pt) === pt;
     sizeSel.append(o);
   }
   sizeSel.addEventListener("change", () =>
-    setItem(zone.id, { kind: "text", text: ta.value, size_pt: Number(sizeSel.value) }));
+    target.set({ kind: "text", text: ta.value, size_pt: Number(sizeSel.value) }));
 
   const swatches = document.createElement("div");
   swatches.className = "ed-swatches";
@@ -660,7 +1220,7 @@ function textFields(zone) {
     b.title = c.label;
     b.setAttribute("aria-label", c.label);
     b.setAttribute("aria-pressed", String((item.color || "ink") === c.id));
-    b.addEventListener("click", () => setItem(zone.id, { kind: "text", text: ta.value, color: c.id }));
+    b.addEventListener("click", () => target.set({ kind: "text", text: ta.value, color: c.id }));
     swatches.append(b);
   }
 
@@ -672,8 +1232,8 @@ function textFields(zone) {
     b.className = "ed-seg";
     b.textContent = a[0].toUpperCase() + a.slice(1);
     b.setAttribute("aria-pressed",
-      String((item.align || zone.constraints.align || "center") === a));
-    b.addEventListener("click", () => setItem(zone.id, { kind: "text", text: ta.value, align: a }));
+      String((item.align || target.constraints.align || "center") === a));
+    b.addEventListener("click", () => target.set({ kind: "text", text: ta.value, align: a }));
     aligns.append(b);
   }
 
@@ -683,8 +1243,8 @@ function textFields(zone) {
           field("Colour", swatches), field("Align", aligns)];
 }
 
-function photoFields(zone) {
-  const item = itemFor(zone.id) || {};
+function photoFields(target) {
+  const item = target.get() || {};
   const out = [];
 
   const file = document.createElement("input");
@@ -693,7 +1253,7 @@ function photoFields(zone) {
   file.accept = kit.upload.accept.join(",");
   file.addEventListener("change", async () => {
     const f = file.files && file.files[0];
-    if (f) await uploadPhoto(f, zone.id);
+    if (f) await uploadPhoto(f, target);
     file.value = "";
   });
   out.push(field(item.upload ? "Replace photo" : "Choose a photo", file));
@@ -717,7 +1277,7 @@ function photoFields(zone) {
     zoom.step = "0.05";
     zoom.value = String(item.scale ?? 1);
     zoom.addEventListener("input", () =>
-      setItem(zone.id, { kind: "photo", upload: item.upload, scale: Number(zoom.value) }));
+      target.set({ kind: "photo", upload: item.upload, scale: Number(zoom.value) }));
     out.push(field("Zoom", zoom));
 
     for (const [axis, label] of [["offset_x", "Move across"], ["offset_y", "Move up and down"]]) {
@@ -727,15 +1287,15 @@ function photoFields(zone) {
       r.min = "-1"; r.max = "1"; r.step = "0.05";
       r.value = String(item[axis] ?? 0);
       r.addEventListener("input", () =>
-        setItem(zone.id, { kind: "photo", upload: item.upload, [axis]: Number(r.value) }));
+        target.set({ kind: "photo", upload: item.upload, [axis]: Number(r.value) }));
       out.push(field(label, r));
     }
   }
   return out;
 }
 
-function stickerFields(zone) {
-  const item = itemFor(zone.id) || {};
+function stickerFields(target) {
+  const item = target.get() || {};
   const grid = document.createElement("div");
   grid.className = "ed-stickers";
   for (const s of kit.stickers) {
@@ -749,9 +1309,9 @@ function stickerFields(zone) {
     img.src = `/img/stickers/${s.id}.svg`;
     img.alt = "";
     b.append(img);
-    b.addEventListener("click", () => setItem(zone.id, {
+    b.addEventListener("click", () => target.set({
       kind: "sticker", sticker: s.id,
-      rotation: item.rotation ?? zone.rotation ?? 0, scale: item.scale ?? 1,
+      rotation: item.rotation ?? target.rotation ?? 0, scale: item.scale ?? 1,
     }));
     grid.append(b);
   }
@@ -766,7 +1326,7 @@ function stickerFields(zone) {
     rot.step = "1";
     rot.value = String(item.rotation ?? 0);
     rot.addEventListener("input", () =>
-      setItem(zone.id, { kind: "sticker", sticker: item.sticker, rotation: Number(rot.value) }));
+      target.set({ kind: "sticker", sticker: item.sticker, rotation: Number(rot.value) }));
     out.push(field("Tilt", rot));
 
     const sc = document.createElement("input");
@@ -777,15 +1337,253 @@ function stickerFields(zone) {
     sc.step = "0.05";
     sc.value = String(item.scale ?? 1);
     sc.addEventListener("input", () =>
-      setItem(zone.id, { kind: "sticker", sticker: item.sticker, scale: Number(sc.value) }));
+      target.set({ kind: "sticker", sticker: item.sticker, scale: Number(sc.value) }));
     out.push(field("Size", sc));
   }
   return out;
 }
 
+/* --- Direct manipulation --------------------------------------------------
+   Drag to move, corners to resize, the top handle to turn.
+
+   Everything is computed in *millimetres*: the pointer moves in CSS pixels,
+   which are divided by the stage's current scale to get millimetres, and the
+   document only ever stores millimetres. That is why the card can be zoomed
+   to any size without the geometry meaning something different — and why a
+   drag on screen lands in the same place at 300dpi.
+   ------------------------------------------------------------------------- */
+
+/** CSS pixels per millimetre, at the page's current drawn size. */
+function pxPerMm() {
+  const node = el.pages.querySelector(".ed-page");
+  if (!node) return 1;
+  return node.getBoundingClientRect().width / template.width_mm;
+}
+
+/**
+ * Rotate a pointer delta into the element's own frame.
+ *
+ * A tilted element must resize along its own edges, not the screen's, or
+ * dragging its corner would shear the box in a way nobody expects.
+ */
+function toLocal(dx, dy, degrees) {
+  const r = (-degrees * Math.PI) / 180;
+  return { dx: dx * Math.cos(r) - dy * Math.sin(r), dy: dx * Math.sin(r) + dy * Math.cos(r) };
+}
+
+const SNAP_MM = 1.5;
+
+/**
+ * Pull an edge to the page's centre lines and safe margin when it is close.
+ *
+ * Snapping is on position only, never on size, and the threshold is in
+ * millimetres so it does not get looser as the card is zoomed in.
+ */
+function snap(value, candidates) {
+  for (const c of candidates) {
+    if (Math.abs(value - c) <= SNAP_MM) return c;
+  }
+  return value;
+}
+
+let drag = null;
+
+function beginDrag(e, mode, id) {
+  const { element } = elementFor(id);
+  if (!element) return;
+  const page = pageOf(state.page);
+  if (!page.editable) return;
+
+  drag = {
+    mode, id,
+    startX: e.clientX,
+    startY: e.clientY,
+    from: clone(element),
+    scale: pxPerMm(),
+    moved: false,
+  };
+  // Pointer capture keeps the gesture alive when the cursor leaves the
+  // element, which it does immediately on any fast drag.
+  e.target.setPointerCapture?.(e.pointerId);
+  e.preventDefault();
+  document.body.classList.add("is-dragging");
+}
+
+function moveDrag(e) {
+  if (!drag) return;
+  const dxPx = e.clientX - drag.startX;
+  const dyPx = e.clientY - drag.startY;
+  if (!drag.moved && Math.hypot(dxPx, dyPx) < 2) return; // ignore a shaky click
+  drag.moved = true;
+
+  const dx = dxPx / drag.scale;
+  const dy = dyPx / drag.scale;
+  const from = drag.from;
+
+  if (drag.mode === "move") {
+    const centreX = template.width_mm / 2;
+    const centreY = template.height_mm / 2;
+    const safe = template.safe_mm || 0;
+
+    let x = from.x_mm + dx;
+    let y = from.y_mm + dy;
+    // Snap the left edge, the centre and the right edge, so an element can be
+    // centred or aligned to the margin without fighting the pointer.
+    x = snapEdge(x, from.w_mm, [safe, centreX - from.w_mm / 2, template.width_mm - safe - from.w_mm]);
+    y = snapEdge(y, from.h_mm, [safe, centreY - from.h_mm / 2, template.height_mm - safe - from.h_mm]);
+
+    setElement(drag.id, {
+      x_mm: round3(clampX(x, from.w_mm)),
+      y_mm: round3(clampY(y, from.h_mm)),
+    }, { rerender: false, coalesce: true });
+    paintDrag();
+    return;
+  }
+
+  if (drag.mode === "rotate") {
+    const node = el.pages.querySelector(`[data-el="${drag.id}"]`);
+    if (!node) return;
+    const box = node.getBoundingClientRect();
+    const cx = box.left + box.width / 2;
+    const cy = box.top + box.height / 2;
+    const angle = (Math.atan2(e.clientY - cy, e.clientX - cx) * 180) / Math.PI + 90;
+    // Shift gives free rotation; without it, settle on 15-degree steps, which
+    // is what makes a deliberately straight or square tilt achievable.
+    const stepped = e.shiftKey ? angle : Math.round(angle / 15) * 15;
+    const [lo, hi] = kit.limits.free_rotation_range;
+    setElement(drag.id, {
+      rotation: round3(Math.min(hi, Math.max(lo, normalizeAngle(stepped)))),
+    }, { rerender: false, coalesce: true });
+    paintDrag();
+    return;
+  }
+
+  // A corner. The dragged corner moves and the opposite one stays put, in the
+  // element's own rotated frame.
+  const local = toLocal(dx, dy, from.rotation || 0);
+  const dir = drag.mode;
+  const west = dir === "nw" || dir === "sw";
+  const north = dir === "nw" || dir === "ne";
+
+  let w = from.w_mm + (west ? -local.dx : local.dx);
+  let h = from.h_mm + (north ? -local.dy : local.dy);
+
+  // A sticker is square by nature, so its corners keep the aspect ratio.
+  // Shift asks for the same on anything else.
+  if (from.kind === "sticker" || e.shiftKey) {
+    const ratio = from.w_mm / from.h_mm;
+    if (Math.abs(w - from.w_mm) > Math.abs(h - from.h_mm)) h = w / ratio;
+    else w = h * ratio;
+  }
+
+  const size = clampSize(from.kind, w, h);
+  // Keep the opposite corner still: the box grows away from it, and the
+  // correction has to be applied in the rotated frame too.
+  const shift = toLocal(0, 0, 0);
+  const growX = size.w - from.w_mm;
+  const growY = size.h - from.h_mm;
+  const back = unrotate(west ? -growX : 0, north ? -growY : 0, from.rotation || 0);
+  shift.dx = back.dx;
+  shift.dy = back.dy;
+
+  setElement(drag.id, {
+    w_mm: round3(size.w),
+    h_mm: round3(size.h),
+    x_mm: round3(clampX(from.x_mm + shift.dx, size.w)),
+    y_mm: round3(clampY(from.y_mm + shift.dy, size.h)),
+  }, { rerender: false, coalesce: true });
+  paintDrag();
+}
+
+/** Inverse of toLocal: an offset in the element's frame back into the page's. */
+function unrotate(dx, dy, degrees) {
+  const r = (degrees * Math.PI) / 180;
+  return { dx: dx * Math.cos(r) - dy * Math.sin(r), dy: dx * Math.sin(r) + dy * Math.cos(r) };
+}
+
+function normalizeAngle(a) {
+  let x = a % 360;
+  if (x > 180) x -= 360;
+  if (x < -180) x += 360;
+  return x;
+}
+
+/**
+ * Snap an edge, its centre or its far edge, whichever is closest.
+ * Returns a left/top value, so each candidate is expressed as one.
+ */
+function snapEdge(value, size, candidates) {
+  return snap(value, candidates);
+}
+
+/**
+ * Repaint the dragged element only.
+ *
+ * A full render on every pointer move would rebuild the page, the filmstrip
+ * and the panel forty times a second and lose the textarea's focus; this
+ * writes the four properties that changed.
+ */
+function paintDrag() {
+  if (!drag) return;
+  const { element } = elementFor(drag.id);
+  const node = el.pages.querySelector(`[data-el="${drag.id}"]`);
+  if (!element || !node) return;
+  node.style.left = mm(element.x_mm);
+  node.style.top = mm(element.y_mm);
+  node.style.width = mm(element.w_mm);
+  node.style.height = mm(element.h_mm);
+  node.style.transform = element.rotation ? `rotate(${element.rotation}deg)` : "";
+
+  const frame = el.pages.querySelector(`[data-frame-for="${drag.id}"]`);
+  if (frame) {
+    frame.style.left = mm(element.x_mm);
+    frame.style.top = mm(element.y_mm);
+    frame.style.width = mm(element.w_mm);
+    frame.style.height = mm(element.h_mm);
+    frame.style.transform = element.rotation ? `rotate(${element.rotation}deg)` : "";
+  }
+  showGuides(element);
+}
+
+function endDrag() {
+  if (!drag) return;
+  const wasMove = drag.moved;
+  drag = null;
+  document.body.classList.remove("is-dragging");
+  hideGuides();
+  // One history entry per gesture: the coalescing above kept the whole drag as
+  // a single edit, so this is where it becomes final.
+  endCoalesce();
+  if (wasMove) { render(); scheduleSave(); }
+}
+
+/* --- Alignment guides ----------------------------------------------------- */
+
+function showGuides(element) {
+  const page = el.pages.querySelector(".ed-page");
+  if (!page) return;
+  let layer = page.querySelector(".ed-guides");
+  if (!layer) {
+    layer = document.createElement("div");
+    layer.className = "ed-guides";
+    page.append(layer);
+  }
+  const centreX = template.width_mm / 2;
+  const centreY = template.height_mm / 2;
+  const onX = Math.abs(element.x_mm + element.w_mm / 2 - centreX) < 0.05;
+  const onY = Math.abs(element.y_mm + element.h_mm / 2 - centreY) < 0.05;
+  layer.innerHTML =
+    (onX ? `<span class="ed-guide ed-guide--v" style="left:${centreX}mm"></span>` : "") +
+    (onY ? `<span class="ed-guide ed-guide--h" style="top:${centreY}mm"></span>` : "");
+}
+
+function hideGuides() {
+  el.pages.querySelector(".ed-guides")?.remove();
+}
+
 /* --- Uploads -------------------------------------------------------------- */
 
-async function uploadPhoto(file, zoneId) {
+async function uploadPhoto(file, target) {
   if (file.size > kit.upload.max_bytes) {
     toast(`Images must be under ${Math.round(kit.upload.max_bytes / 1024 / 1024)}MB.`);
     return;
@@ -803,7 +1601,7 @@ async function uploadPhoto(file, zoneId) {
     if (!res.ok) { toast(body.message || "That photo could not be used."); return; }
 
     state.uploads.set(body.upload.token, body.upload);
-    setItem(zoneId, {
+    target.set({
       kind: "photo", upload: body.upload.token, scale: 1, offset_x: 0, offset_y: 0,
     });
     toast(body.upload.low_resolution ? "Added — but it may look soft in print." : "Photo added.");
@@ -813,6 +1611,53 @@ async function uploadPhoto(file, zoneId) {
 }
 
 /* --- Preview -------------------------------------------------------------- */
+
+/**
+ * What the server thinks still needs attention, shown at the moment the
+ * customer approves the card.
+ *
+ * Not blocking: an empty box or a heading near the trim may be exactly what
+ * someone intended, and refusing to let them order over it would be wrong.
+ * But they should not find out from the printed card.
+ */
+function warningList() {
+  const items = state.warnings || [];
+  if (!items.length) return [];
+
+  const box = document.createElement("div");
+  box.className = "ed-preview-warnings";
+  const h = document.createElement("p");
+  h.className = "ed-preview-warnings__head";
+  h.textContent = items.length === 1
+    ? "One thing worth a look:"
+    : `${items.length} things worth a look:`;
+  const list = document.createElement("ul");
+
+  for (const w of items) {
+    const li = document.createElement("li");
+    const page = template.pages.find((pg) => pg.slug === w.page);
+    li.textContent = page ? `${page.label}: ${w.message}` : w.message;
+    // Clicking a warning takes you to the thing it is about, which is the
+    // difference between a useful warning and a nag.
+    if (w.element || w.zone) {
+      const jump = document.createElement("button");
+      jump.type = "button";
+      jump.className = "btn-text";
+      jump.textContent = "Show me";
+      jump.addEventListener("click", () => {
+        closeModal();
+        if (w.page) state.page = w.page;
+        state.tool = null;
+        state.sel = w.element ? { kind: "el", id: w.element } : { kind: "zone", id: w.zone };
+        render();
+      });
+      li.append(" ", jump);
+    }
+    list.append(li);
+  }
+  box.append(h, list);
+  return [box];
+}
 
 async function openPreview() {
   el.modal.hidden = false;
@@ -847,7 +1692,7 @@ async function openPreview() {
     note.textContent =
       "This is rendered the same way the printed card is, so what you see here is what prints.";
 
-    el.modalBody.replaceChildren(img, note);
+    el.modalBody.replaceChildren(img, note, ...warningList());
     el.modalFoot.replaceChildren(...previewActions());
   } catch {
     el.modalBody.replaceChildren(message("Could not reach the server to build a preview."));
@@ -940,16 +1785,56 @@ el.pages.addEventListener("click", (e) => {
   const z = e.target.closest("[data-zone]");
   if (!z) return;
   state.tool = null;
-  state.selected = Number(z.dataset.zone);
+  state.sel = { kind: "zone", id: Number(z.dataset.zone) };
   render();
   el.panelBody.querySelector("textarea, select, input, button")?.focus();
 });
+
+/**
+ * Everything that starts a gesture on the page.
+ *
+ * A handle begins a resize or a turn; the body of an element begins a move and
+ * also selects it. Clicking the bare page clears the selection, which is how
+ * anyone expects to deselect.
+ */
+el.pages.addEventListener("pointerdown", (e) => {
+  if (e.button !== 0 && e.pointerType === "mouse") return;
+
+  const handle = e.target.closest("[data-handle]");
+  if (handle) { beginDrag(e, handle.dataset.handle, handle.dataset.el); return; }
+
+  const element = e.target.closest("[data-el]");
+  if (element) {
+    const id = element.dataset.el;
+    const already = state.sel && state.sel.kind === "el" && state.sel.id === id;
+    if (!already) {
+      state.tool = null;
+      state.sel = { kind: "el", id };
+      render();
+    }
+    beginDrag(e, "move", id);
+    return;
+  }
+
+  // The bare page: deselect. A zone's own click handler runs separately and
+  // stops this from firing for it.
+  if (e.target.closest(".ed-zone")) return;
+  if (state.sel || state.tool) {
+    state.sel = null;
+    state.tool = null;
+    render();
+  }
+});
+
+window.addEventListener("pointermove", moveDrag);
+window.addEventListener("pointerup", endDrag);
+window.addEventListener("pointercancel", endDrag);
 
 el.film.addEventListener("click", (e) => {
   const b = e.target.closest("[data-page-btn]");
   if (!b) return;
   state.page = b.dataset.pageBtn;
-  state.selected = null;
+  state.sel = null;
   render();
 });
 
@@ -960,29 +1845,20 @@ document.querySelector(".ed-rail").addEventListener("click", (e) => {
 
   if (kind === "layouts") {
     state.tool = state.tool === "layouts" ? null : "layouts";
-    state.selected = null;
+    state.sel = null;
     render();
     el.panelBody.querySelector("button:not([disabled])")?.focus();
     return;
   }
   state.tool = null;
 
-  // Jump to the first zone of that kind that still needs filling; if they are
-  // all filled, go to the first one so the tool always does something.
-  const pages = [pageOf(state.page), ...template.pages.filter((p) => p.slug !== state.page)];
-  for (const page of pages) {
-    if (!page.editable) continue;
-    const zones = zonesOn(page.slug).filter((z) => z.kind === kind);
-    const target = zones.find((z) => !itemFor(z.id)) || zones[0];
-    if (target) {
-      state.page = page.slug;
-      state.selected = target.id;
-      render();
-      el.panelBody.querySelector("textarea, select, input, button")?.focus();
-      return;
-    }
-  }
-  toast(`This card has no ${kind} spots.`);
+  // The rail *adds*. A template's own slots are the dashed placeholders on the
+  // page and are filled by clicking them — which is how both references work,
+  // and it keeps one clear rule: things on the page are slots, the rail makes
+  // new pieces.
+  const id = addElement(kind);
+  if (!id) return;
+  el.panelBody.querySelector("textarea, select, input, button")?.focus();
 });
 
 document.addEventListener("click", (e) => {
@@ -991,24 +1867,54 @@ document.addEventListener("click", (e) => {
   if (act === "undo") undo();
   if (act === "redo") redo();
   if (act === "preview") openPreview();
-  if (act === "close-panel") { state.selected = null; state.tool = null; render(); }
+  if (act === "close-panel") { state.sel = null; state.tool = null; render(); }
   if (act === "close-modal") closeModal();
 });
 
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     if (!el.modal.hidden) { closeModal(); return; }
-    if (state.selected !== null || state.tool) {
-      state.selected = null; state.tool = null; render();
+    if (state.sel || state.tool) {
+      state.sel = null; state.tool = null; render();
     }
     return;
   }
   const mod = e.ctrlKey || e.metaKey;
+  const editing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
+
+  // Element keys, only when a free element is selected and the caret is not in
+  // a field — otherwise Delete would remove the box someone is typing into.
+  if (!mod && !editing && state.sel && state.sel.kind === "el") {
+    const step = e.shiftKey ? 5 : 1;
+    const nudge = { ArrowLeft: [-step, 0], ArrowRight: [step, 0],
+                    ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+    if (nudge) {
+      e.preventDefault();
+      const { element } = elementFor(state.sel.id);
+      if (element) {
+        setElement(state.sel.id, {
+          x_mm: round3(clampX(element.x_mm + nudge[0], element.w_mm)),
+          y_mm: round3(clampY(element.y_mm + nudge[1], element.h_mm)),
+        });
+      }
+      return;
+    }
+    if (e.key === "Delete" || e.key === "Backspace") {
+      e.preventDefault();
+      removeElement(state.sel.id);
+      return;
+    }
+  }
+
   if (!mod) return;
   const key = e.key.toLowerCase();
   if (key === "z" && !e.shiftKey) { e.preventDefault(); undo(); }
   else if ((key === "z" && e.shiftKey) || key === "y") { e.preventDefault(); redo(); }
   else if (key === "s") { e.preventDefault(); clearTimeout(saveTimer); saveNow(); }
+  else if (key === "d" && state.sel && state.sel.kind === "el") {
+    e.preventDefault();
+    duplicateElement(state.sel.id);
+  }
 });
 
 window.addEventListener("resize", fitStage);
@@ -1022,4 +1928,8 @@ setSavedState("saved");
 // Exported for the module's own consumers and for driving it from a test
 // harness: re-importing this module returns the same instance, so these are
 // the live objects rather than a copy.
-export { state, template, layoutOn, zonesOn, setLayout, saveNow, migrateItems };
+export {
+  state, template, layoutOn, zonesOn, setLayout, saveNow, migrateItems,
+  addElement, setElement, removeElement, duplicateElement, layerElement,
+  elementsOn, elementFor, setPaper, clampX, clampY,
+};

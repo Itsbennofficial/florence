@@ -55,3 +55,38 @@
   height: 100%;
   object-fit: contain;
 }
+
+/* --- Free elements -------------------------------------------------------
+   An element carries its own geometry instead of filling a template zone.
+   Same millimetre positioning as a zone, plus a place in the stack — so the
+   editor, the preview and the print file agree by construction, exactly as
+   they do for zones.
+
+   Nothing here is clipped: an element hanging off the trim is clipped by the
+   page itself, and that is how a full bleed is made.
+   ------------------------------------------------------------------------- */
+
+/* The outer box positions and rotates. It does *not* clip: the editor hangs
+   resize and rotate handles outside the element, and clipping here would make
+   them invisible and unclickable. */
+.card-el {
+  position: absolute;
+  overflow: visible;
+}
+
+/* The inner box is what clips. Text hides what will not fit, so a long message
+   cannot silently run over the rest of the card; a photo is clipped to its own
+   frame, which is what makes a crop and stops it covering its neighbours at
+   any scale above 1. */
+.card-el__body {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* A sticker is decorative and often turned; clipping it would shave its
+   corners, exactly as for a sticker zone. */
+.card-el.ce-sticker > .card-el__body { overflow: visible; }

@@ -49,10 +49,37 @@ function scaleFor(template, target) {
   return target.width_mm / template.width_mm;
 }
 
+function entriesOn(doc, pageSlug) {
+  return (doc.pages && doc.pages[pageSlug]) || [];
+}
+
 function itemsByZone(doc, pageSlug) {
   const out = new Map();
-  for (const item of (doc.pages && doc.pages[pageSlug]) || []) out.set(item.zone, item);
+  for (const item of entriesOn(doc, pageSlug)) {
+    if (!model.isElement(item)) out.set(item.zone, item);
+  }
   return out;
+}
+
+/**
+ * Free elements with something in them, back to front. `z` decides the order,
+ * not array position.
+ *
+ * An empty box is kept in the document so it does not vanish while someone is
+ * still working, and dropped here so it never reaches a preview or a print
+ * file as a blank rectangle.
+ */
+function elementsOn(doc, pageSlug) {
+  return entriesOn(doc, pageSlug)
+    .filter((e) => model.isElement(e) && hasContent(e))
+    .slice()
+    .sort((a, b) => (a.z || 0) - (b.z || 0));
+}
+
+function hasContent(element) {
+  if (element.kind === "text") return Boolean(element.text);
+  if (element.kind === "photo") return Boolean(element.upload);
+  return Boolean(element.sticker);
 }
 
 /* --- Zone contents -------------------------------------------------------- */
@@ -90,11 +117,53 @@ function renderPhoto(item, zone, resolveUpload) {
   return html`<img class="cz-item--photo" src="${url}" alt="" style="${raw(style)}">`;
 }
 
-function renderSticker(item, resolveSticker) {
+function renderSticker(item, resolveSticker, { transform = true } = {}) {
   const url = resolveSticker(item.sticker);
   if (!url) return html``;
+  // A slot sticker carries its own rotation and scale. A free element is
+  // rotated and sized by its wrapper, so applying them again here would
+  // compound the rotation and shrink the image inside its own box.
+  const style = transform
+    ? `transform:rotate(${item.rotation}deg) scale(${item.scale})`
+    : "";
   return html`<img class="cz-item--sticker" src="${url}" alt=""
-    style="${raw(`transform:rotate(${item.rotation}deg) scale(${item.scale})`)}">`;
+    style="${raw(style)}">`;
+}
+
+/* --- Free elements -------------------------------------------------------- */
+
+/**
+ * One free element: its own box, its own rotation, its own place in the stack.
+ *
+ * Geometry is in millimetres exactly as a zone's is, so an element behaves the
+ * same way on screen and at 300dpi — and an element deliberately hanging off
+ * the trim is clipped by the page, which is what produces a full bleed.
+ */
+function renderElement(element, { k, resolveUpload, resolveSticker }) {
+  const style = [
+    `left:${(element.x_mm * k).toFixed(3)}mm`,
+    `top:${(element.y_mm * k).toFixed(3)}mm`,
+    `width:${(element.w_mm * k).toFixed(3)}mm`,
+    `height:${(element.h_mm * k).toFixed(3)}mm`,
+    `z-index:${element.z || 0}`,
+  ];
+  if (element.rotation) style.push(`transform:rotate(${element.rotation}deg)`);
+
+  // The content sits in an inner box that does the clipping, and the outer box
+  // carries the position and the rotation. The editor needs that split so its
+  // resize handles — which hang outside the element — are not clipped away by
+  // the element's own overflow; and because the editor and the print renderer
+  // must produce the *same* structure to be styled by the same file, the split
+  // lives here too rather than only in the editor.
+  return html`<div class="card-el ce-${element.kind}" style="${raw(style.join(";"))}">
+    <div class="card-el__body">
+      ${element.kind === "text" ? renderText(element, null, k) : ""}
+      ${element.kind === "photo" ? renderPhoto(element, null, resolveUpload) : ""}
+      ${element.kind === "sticker"
+        ? renderSticker(element, resolveSticker, { transform: false })
+        : ""}
+    </div>
+  </div>`;
 }
 
 /** Default: the browser-served path, correct for the editor and HTTP previews. */
@@ -113,12 +182,16 @@ function renderPage(template, page, doc, {
   k = 1, resolveUpload, resolveSticker = httpStickerResolver, mode = "preview",
 } = {}) {
   const items = itemsByZone(doc, page.slug);
+  const elements = elementsOn(doc, page.slug);
   const w = (template.width_mm * k).toFixed(3);
   const h = (template.height_mm * k).toFixed(3);
+  // The customer's chosen paper wins; failing that the template's own colour.
+  const background = model.paperHex(doc.backgrounds && doc.backgrounds[page.slug])
+    || page.background_color;
 
   return html`<div class="card-page ${mode === "print" ? "is-print" : ""}"
     data-page="${page.slug}"
-    style="${raw(`width:${w}mm;height:${h}mm;background:${page.background_color}`)}">
+    style="${raw(`width:${w}mm;height:${h}mm;background:${background}`)}">
     ${page.zones.map((zone) => {
       const item = items.get(zone.id);
       if (!item) return "";
@@ -135,6 +208,7 @@ function renderPage(template, page, doc, {
         ${item.kind === "sticker" ? renderSticker(item, resolveSticker) : ""}
       </div>`;
     })}
+    ${elements.map((element) => renderElement(element, { k, resolveUpload, resolveSticker }))}
   </div>`;
 }
 
@@ -200,6 +274,6 @@ ${chosen.map((page) => renderPage(template, page, doc, { k, resolveUpload, resol
 }
 
 module.exports = {
-  renderPage, renderDocument, pageCss, scaleFor, ptToMm, MM_PER_IN,
+  renderPage, renderElement, renderDocument, pageCss, scaleFor, ptToMm, MM_PER_IN,
   httpStickerResolver,
 };

@@ -476,3 +476,141 @@
 .ed-layout__count { font-size: 0.7rem; color: var(--c-fg-muted); }
 
 .ed-tool.is-on { background: var(--c-fg); color: var(--c-fg-invert); }
+
+/* --- Free elements -------------------------------------------------------
+   The element itself is drawn by card.css, exactly as the print renderer
+   draws it. Everything here is editor chrome layered on top: an outline to
+   show what is selected, handles to grab, and a placeholder for a box with
+   nothing in it yet.
+   ------------------------------------------------------------------------- */
+
+.ed-el { cursor: grab; }
+.ed-el:focus-visible { outline: 2px solid var(--c-fg); outline-offset: 2px; }
+
+/* The outline belongs to the frame, which is drawn above every element — an
+   outline here would be covered by anything stacked higher, exactly as the
+   handles were. */
+
+.ed-el.is-empty {
+  outline: 1.5px dashed var(--c-fg-muted);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+
+.ed-ph--el { pointer-events: none; }
+
+body.is-dragging { cursor: grabbing; user-select: none; }
+body.is-dragging .ed-el { cursor: grabbing; }
+
+/* --- Handles -------------------------------------------------------------
+   Sized in px, not mm: a handle is something a finger or a cursor has to hit,
+   so it must stay the same size however far the card is zoomed out. They sit
+   inside the element so they rotate with it — an axis-aligned handle on a
+   tilted box would resize along the wrong edge.
+   ------------------------------------------------------------------------- */
+
+
+/* The editor's page does not clip; its inner wrapper does. That is what lets
+   the selection frame reach outside the trim while the artwork still looks
+   trimmed. The wrapper is inset:0 on a positioned parent, so every zone and
+   element keeps exactly the coordinate space the print renderer gives it. */
+.ed-page { overflow: visible; }
+.ed-page__clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* --- Selection frame ----------------------------------------------------
+   Its own node above every element, so the handles are never covered by
+   something stacked higher. It mirrors the element's box and rotation, and it
+   is transparent to the pointer except where a handle is.
+   ------------------------------------------------------------------------- */
+
+.ed-frame {
+  position: absolute;
+  z-index: 900;
+  pointer-events: none;
+  outline: 1.5px solid var(--c-fg);
+  outline-offset: 0;
+}
+
+.ed-handle {
+  position: absolute;
+  pointer-events: auto;
+  width: 14px;
+  height: 14px;
+  margin: -7px;
+  background: var(--c-bg);
+  border: 1.5px solid var(--c-fg);
+  z-index: 2;
+  touch-action: none;
+}
+.ed-handle--nw { left: 0; top: 0; cursor: nwse-resize; }
+.ed-handle--ne { left: 100%; top: 0; cursor: nesw-resize; }
+.ed-handle--se { left: 100%; top: 100%; cursor: nwse-resize; }
+.ed-handle--sw { left: 0; top: 100%; cursor: nesw-resize; }
+
+.ed-handle--rotate {
+  left: 50%;
+  top: 0;
+  margin: -30px 0 0 -7px;
+  border-radius: 50%;
+  cursor: grab;
+}
+/* The stem joining the turn handle to the box, so it reads as attached. */
+.ed-handle--rotate::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 1.5px;
+  height: 16px;
+  margin-left: -0.75px;
+  background: var(--c-fg);
+}
+
+/* Dropped below the element when there is no room above it. */
+.ed-handle--rotate-below {
+  top: 100%;
+  margin: 30px 0 0 -7px;
+}
+.ed-handle--rotate-below::after { top: auto; bottom: 100%; }
+
+/* --- Alignment guides ----------------------------------------------------- */
+
+.ed-guides {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 500;
+}
+.ed-guide { position: absolute; background: var(--c-error); }
+.ed-guide--v { top: 0; bottom: 0; width: 0.3mm; margin-left: -0.15mm; }
+.ed-guide--h { left: 0; right: 0; height: 0.3mm; margin-top: -0.15mm; }
+
+/* --- Paper swatches ------------------------------------------------------- */
+
+.ed-swatches--paper { flex-wrap: wrap; }
+.ed-swatch--default {
+  position: relative;
+  border-style: dashed;
+}
+
+/* --- Preview warnings ----------------------------------------------------
+   Shown with the preview, not as a barrier to it: an empty box or a heading
+   close to the trim may be exactly what someone meant.
+   ------------------------------------------------------------------------- */
+
+.ed-preview-warnings {
+  margin-top: var(--sp-4);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--c-bg-alt);
+  border-left: 2px solid var(--c-error);
+  text-align: left;
+  font-size: var(--fs-body-sm);
+}
+.ed-preview-warnings__head { margin: 0 0 var(--sp-2); font-weight: 700; }
+.ed-preview-warnings ul { margin: 0; padding-left: 1.1rem; }
+.ed-preview-warnings li { margin-bottom: 0.4rem; }
+.ed-preview-warnings .btn-text { font-size: 0.8125rem; }

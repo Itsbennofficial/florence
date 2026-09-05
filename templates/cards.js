@@ -12,16 +12,51 @@ const { icons } = require("./components");
  * rather than a photograph: the customer is picking a shape to fill in.
  */
 function cardsIndex({ templates, currency }) {
+  // The blank canvas is a different offer from the templates — start with
+  // nothing rather than fill something in — so it leads the page in its own
+  // right instead of sitting in the grid looking like a card with no artwork.
+  const blank = templates.find((t) => t.slug === "blank-canvas") || null;
+  const laidOut = templates.filter((t) => t !== blank);
+
   return html`
   <section class="section section--tight">
     ${pageHead({
       title: "PERSONALISED CARDS",
-      subtitle: "Choose a card, write your own words, add your photos, then see exactly how it prints.",
+      subtitle: "Start from nothing, or from a layout. Either way you see exactly how it prints before you send it.",
       trail: [{ label: "Home", href: "/" }, { label: "Cards" }],
     })}
+    ${blank
+      ? html`<div class="wrap">
+          <a class="blank-pitch" href="/products/${blank.product_slug}" data-reveal>
+            <span class="blank-pitch__art" aria-hidden="true"
+                  style="${raw(`aspect-ratio:${blank.width_mm} / ${blank.height_mm}`)}">
+              <span class="blank-pitch__box blank-pitch__box--a"></span>
+              <span class="blank-pitch__box blank-pitch__box--b"></span>
+              <span class="blank-pitch__box blank-pitch__box--c"></span>
+            </span>
+            <span class="blank-pitch__body">
+              <span class="blank-pitch__kicker">Design it yourself</span>
+              <span class="blank-pitch__title">START FROM A BLANK CARD</span>
+              <span class="blank-pitch__text">
+                An empty card and a set of tools. Drop in words, your own photos
+                and stickers, drag them where you want them, turn them, layer
+                them, and pick the paper. Nothing is fixed in place.
+              </span>
+              <span class="blank-pitch__cta">
+                ${blank.from_minor !== null
+                  ? `Start designing — from ${format(blank.from_minor, currency)}`
+                  : "Start designing"}
+              </span>
+            </span>
+          </a>
+        </div>`
+      : ""}
     <div class="wrap">
+      ${laidOut.length
+        ? html`<h2 class="cards-index__heading">Or start from a layout</h2>`
+        : ""}
       <ul class="card-grid" data-reveal>
-        ${templates.map((t) => html`<li>
+        ${laidOut.map((t) => html`<li>
           <a class="card-tile" href="/products/${t.product_slug}">
             <span class="card-tile__paper" aria-hidden="true"
                   style="${raw(`aspect-ratio:${t.width_mm} / ${t.height_mm}`)}">

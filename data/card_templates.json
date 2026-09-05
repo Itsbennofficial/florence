@@ -86,7 +86,8 @@
             "photo-top",
             "photo-full",
             "two-photos",
-            "words-only"
+            "words-only",
+            "blank"
           ]
         },
         {
@@ -124,7 +125,8 @@
             "photo-page",
             "two-photos-page",
             "message-with-photo",
-            "stickers-only"
+            "stickers-only",
+            "blank"
           ]
         },
         {
@@ -155,7 +157,8 @@
           "layouts": [
             "message",
             "message-with-photo",
-            "photo-page"
+            "photo-page",
+            "blank"
           ]
         },
         {
@@ -224,7 +227,8 @@
             "photo-top",
             "photo-full",
             "two-photos",
-            "words-only"
+            "words-only",
+            "blank"
           ]
         },
         {
@@ -251,7 +255,8 @@
             "photo-page",
             "two-photos-page",
             "message-with-photo",
-            "stickers-only"
+            "stickers-only",
+            "blank"
           ]
         },
         {
@@ -293,7 +298,8 @@
           "layouts": [
             "message",
             "message-with-photo",
-            "photo-page"
+            "photo-page",
+            "blank"
           ]
         },
         {
@@ -383,7 +389,8 @@
             "photo-top",
             "photo-full",
             "two-photos",
-            "words-only"
+            "words-only",
+            "blank"
           ]
         },
         {
@@ -407,7 +414,8 @@
             "photo-page",
             "two-photos-page",
             "message-with-photo",
-            "stickers-only"
+            "stickers-only",
+            "blank"
           ]
         },
         {
@@ -438,7 +446,8 @@
           "layouts": [
             "message",
             "message-with-photo",
-            "photo-page"
+            "photo-page",
+            "blank"
           ]
         },
         {
@@ -499,7 +508,8 @@
             "photo-top",
             "photo-full",
             "two-photos",
-            "words-only"
+            "words-only",
+            "blank"
           ]
         },
         {
@@ -534,7 +544,8 @@
             "photo-page",
             "two-photos-page",
             "message-with-photo",
-            "stickers-only"
+            "stickers-only",
+            "blank"
           ]
         },
         {
@@ -565,7 +576,8 @@
           "layouts": [
             "message",
             "message-with-photo",
-            "photo-page"
+            "photo-page",
+            "blank"
           ]
         },
         {
@@ -574,6 +586,57 @@
           "bg": "#ffffff",
           "zones": [],
           "editable": 0,
+          "layouts": []
+        }
+      ]
+    },
+    {
+      "slug": "blank-canvas",
+      "title": "Blank Canvas",
+      "occasion": "Design your own",
+      "pages": [
+        {
+          "slug": "front",
+          "label": "Front of card",
+          "bg": "#ffffff",
+          "zones": [],
+          "layouts": [
+            "blank",
+            "photo-top",
+            "photo-full",
+            "two-photos",
+            "words-only"
+          ]
+        },
+        {
+          "slug": "inside-left",
+          "label": "Inside left",
+          "bg": "#ffffff",
+          "zones": [],
+          "layouts": [
+            "blank",
+            "photo-page",
+            "two-photos-page",
+            "message-with-photo"
+          ]
+        },
+        {
+          "slug": "inside-right",
+          "label": "Inside right",
+          "bg": "#ffffff",
+          "zones": [],
+          "layouts": [
+            "blank",
+            "message",
+            "message-with-photo"
+          ]
+        },
+        {
+          "slug": "back",
+          "label": "Back of card",
+          "bg": "#ffffff",
+          "editable": 0,
+          "zones": [],
           "layouts": []
         }
       ]
@@ -970,6 +1033,10 @@
           "required": 0
         }
       ]
+    },
+    "blank": {
+      "label": "Blank — place your own",
+      "zones": []
     }
   },
   "_layouts_comment": "Every page offers 'as-designed' (its own `zones`, the default) plus the shapes named in its `layouts` list. Shapes hold geometry and constraints only; a template's colours and its own placeholder wording stay on the page."

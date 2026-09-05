@@ -13,6 +13,7 @@ const path = require("node:path");
 const { db, tx } = require("./db");
 const { config } = require("./config");
 const { BASE } = require("./money");
+const fx = require("./fx");
 
 const CARDS_COLLECTION = "cards";
 
@@ -80,29 +81,42 @@ function seedCards() {
                                              sort_order = excluded.sort_order`);
   const getLayout = db.prepare("SELECT id FROM card_layouts WHERE page_id = ? AND slug = ?");
 
-  // Zones are replaced wholesale per layout: they are layout, not user data,
-  // and a stale zone left behind would be an invisible slot on a live card.
-  // Deleting a layout the JSON no longer lists would orphan any design that
-  // chose it, so layouts are only ever added or updated in place — a layout is
-  // retired by removing it from the page's list, which stops it being offered
-  // without invalidating a card someone already bought.
-  const clearZones = db.prepare("DELETE FROM card_zones WHERE layout_id = ?");
-  const insZone = db.prepare(`
+  // Zones are updated *in place*, keyed by their slot within the layout, and
+  // never deleted-and-reinserted. A design references its zones by id, so
+  // renumbering them on a re-seed would invalidate every saved design and make
+  // an already-ordered card print blank. Only zones past the end of the new
+  // list are removed, which is the one case where a slot genuinely went away.
+  //
+  // Layouts are likewise only added or updated: a layout is retired by taking
+  // it out of the page's list, which stops it being offered without breaking a
+  // card someone already bought.
+  const upZone = db.prepare(`
     INSERT INTO card_zones
       (page_id, layout_id, kind, x_mm, y_mm, w_mm, h_mm, rotation, constraints,
        placeholder, required, sort_order)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(layout_id, sort_order) DO UPDATE SET
+      page_id = excluded.page_id,
+      kind = excluded.kind,
+      x_mm = excluded.x_mm, y_mm = excluded.y_mm,
+      w_mm = excluded.w_mm, h_mm = excluded.h_mm,
+      rotation = excluded.rotation,
+      constraints = excluded.constraints,
+      placeholder = excluded.placeholder,
+      required = excluded.required`);
+  const trimZones = db.prepare(
+    "DELETE FROM card_zones WHERE layout_id = ? AND sort_order >= ?");
 
-  /** Write one layout and its zones. */
+  /** Write one layout and its zones, keeping every existing zone's id. */
   function writeLayout(pageId, slug, label, isDefault, order, zones) {
     upLayout.run(pageId, slug, label, isDefault ? 1 : 0, order);
     const layoutId = getLayout.get(pageId, slug).id;
-    clearZones.run(layoutId);
     zones.forEach((z, zi) => {
-      insZone.run(pageId, layoutId, z.kind, z.x_mm, z.y_mm, z.w_mm, z.h_mm,
-                  z.rotation || 0, JSON.stringify(z.constraints || {}),
-                  z.placeholder || "", z.required ? 1 : 0, zi * 10);
+      upZone.run(pageId, layoutId, z.kind, z.x_mm, z.y_mm, z.w_mm, z.h_mm,
+                 z.rotation || 0, JSON.stringify(z.constraints || {}),
+                 z.placeholder || "", z.required ? 1 : 0, zi * 10);
     });
+    trimZones.run(layoutId, zones.length * 10);
     return layoutId;
   }
 
@@ -137,11 +151,19 @@ function seedCards() {
         // The page's own zones are its default layout. Alternates come from
         // the shared shapes it names, which carry geometry and constraints
         // only — the colours and the wording stay with the template.
-        writeLayout(pageId, "as-designed", "As designed", true, 0, p.zones || []);
+        //
+        // A page with no zones of its own gets no "as designed" layout: it
+        // would be an empty duplicate of "blank", and offering the same thing
+        // twice under two names is worse than offering it once.
+        const own = p.zones || [];
+        if (own.length) writeLayout(pageId, "as-designed", "As designed", true, 0, own);
+
         (p.layouts || []).forEach((shapeSlug, li) => {
           const shape = shapes[shapeSlug];
           if (!shape) throw new Error(`unknown layout shape ${shapeSlug}`);
-          writeLayout(pageId, shapeSlug, shape.label, false, (li + 1) * 10, shape.zones);
+          // With no arrangement of its own, the first one listed is the default.
+          writeLayout(pageId, shapeSlug, shape.label, !own.length && li === 0,
+                      (li + 1) * 10, shape.zones);
         });
       });
     });
@@ -156,6 +178,13 @@ function seedCards() {
                 `${counts.layouts} layouts, ${counts.zones} zones, ` +
                 `${sizes.length} sizes each`);
   });
+
+  // Only the base price is seeded above, so a newly added card has a price in
+  // KES and in nothing else — and a visitor in any other currency sees it as
+  // unpriced. Deriving here is what makes seeding a card sufficient on its own,
+  // rather than something that silently needs a separate FX run afterwards.
+  const derived = fx.derivePrices();
+  if (derived) console.log(`[seed-cards] derived ${derived} prices from FX`);
 }
 
 if (require.main === module) seedCards();

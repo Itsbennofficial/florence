@@ -324,3 +324,79 @@
   overflow-wrap: anywhere;
   hyphens: auto;
 }
+
+/* --- Blank canvas pitch --------------------------------------------------
+   The blank card is a different proposition from the templates — start with
+   nothing rather than fill something in — so it leads the page rather than
+   sitting in the grid looking like a card whose artwork failed to load.
+   ------------------------------------------------------------------------- */
+
+.cards-index__heading {
+  margin: var(--sp-7) 0 var(--sp-4);
+  font-family: var(--font-heading);
+  font-size: var(--fs-h3);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.blank-pitch {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  gap: var(--sp-6);
+  align-items: center;
+  padding: var(--sp-6);
+  background: var(--c-bg-alt);
+  text-decoration: none;
+  color: inherit;
+}
+.blank-pitch:hover { background: var(--c-placeholder); }
+@media (max-width: 44rem) {
+  .blank-pitch { grid-template-columns: 1fr; gap: var(--sp-5); }
+  .blank-pitch__art { max-width: 11rem; }
+}
+
+/* A drawing of the idea rather than a photograph: an empty card with three
+   loose boxes on it, which is what the tool actually gives you. */
+.blank-pitch__art {
+  position: relative;
+  display: block;
+  width: 100%;
+  background: var(--c-bg);
+  border: 1px solid var(--c-line);
+}
+.blank-pitch__box {
+  position: absolute;
+  border: 1.5px dashed var(--c-fg-muted);
+}
+.blank-pitch__box--a { left: 12%; top: 10%; width: 52%; height: 26%; transform: rotate(-4deg); }
+.blank-pitch__box--b { left: 30%; top: 42%; width: 56%; height: 30%; transform: rotate(3deg); }
+.blank-pitch__box--c {
+  left: 16%; top: 76%; width: 20%; height: 14%;
+  border-radius: 50%;
+  transform: rotate(-8deg);
+}
+
+.blank-pitch__body { display: grid; gap: var(--sp-3); }
+.blank-pitch__kicker {
+  font-family: var(--font-heading);
+  font-size: var(--fs-body-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--c-fg-muted);
+}
+.blank-pitch__title {
+  font-family: var(--font-heading);
+  font-size: var(--fs-h2);
+  line-height: 1.05;
+}
+.blank-pitch__text { max-width: 42ch; }
+.blank-pitch__cta {
+  justify-self: start;
+  margin-top: var(--sp-2);
+  padding-bottom: 0.35rem;
+  border-bottom: 2px solid currentColor;
+  font-family: var(--font-heading);
+  font-size: var(--fs-body-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}

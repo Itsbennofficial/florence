@@ -610,6 +610,22 @@ const MIGRATIONS = [
       CREATE INDEX idx_card_zones_layout ON card_zones(layout_id, sort_order);
     `,
   },
+  {
+    name: "011-stable-zone-ids",
+    up: `
+      -- A design references its zones by id, so a zone id is not an internal
+      -- detail: it is part of every saved and every *ordered* card. The seed
+      -- used to delete a layout's zones and re-insert them, which handed out
+      -- new ids every run — quietly invalidating every design that had been
+      -- saved against the old ones. A card ordered before a re-seed would then
+      -- print blank, because the renderer draws a zone only when an item
+      -- matches it and none did any more.
+      --
+      -- This index gives a zone a stable natural key, so the seed can update
+      -- in place instead of renumbering.
+      CREATE UNIQUE INDEX idx_card_zones_slot ON card_zones(layout_id, sort_order);
+    `,
+  },
 ];
 
 function migrate() {
