@@ -110,17 +110,34 @@ function runChrome(args) {
   });
 }
 
-const BASE_ARGS = [
-  "--headless=new",
-  "--no-sandbox",
-  "--disable-gpu",
-  "--hide-scrollbars",
-  "--no-first-run",
-  "--no-default-browser-check",
-  "--disable-extensions",
-  // The page is a local file we just wrote; it must not reach the network.
-  "--disable-background-networking",
-];
+/**
+ * Chrome's arguments for one render.
+ *
+ * Each render gets its own throwaway profile inside the temp directory, so two
+ * renders can never contend for the default profile's lock. Renders do run
+ * concurrently — the web process and a manual drain can both be working — and
+ * a shared profile is the documented way for a second Chrome to hand its work
+ * to the first and exit without writing anything.
+ */
+function baseArgs(dir) {
+  return [
+    "--headless=new",
+    "--no-sandbox",
+    "--disable-gpu",
+    "--hide-scrollbars",
+    "--no-first-run",
+    "--no-default-browser-check",
+    "--disable-extensions",
+    // The page is a local file we just wrote; it must not reach the network.
+    "--disable-background-networking",
+    `--user-data-dir=${path.join(dir, "profile")}`,
+  ];
+}
+
+function noOutput(what, run) {
+  const stderr = String(run?.stderr || "").trim().split("\n").slice(-4).join(" | ");
+  return `chrome produced no ${what}${stderr ? `: ${stderr}` : " and said nothing"}`;
+}
 
 function tempDir() {
   const dir = path.join(os.tmpdir(), `florence-card-${crypto.randomBytes(6).toString("hex")}`);
@@ -146,8 +163,8 @@ async function toPdf(template, doc, { uploads = [], target = null, pages = null 
       target, pages, mode: "print", fontCss: fontCss(),
     }));
 
-    await runChrome([
-      ...BASE_ARGS,
+    const run = await runChrome([
+      ...baseArgs(dir),
       "--print-to-pdf-no-header",
       `--print-to-pdf=${pdfPath}`,
       // Chrome needs a moment to apply @font-face from a data: URI before it
@@ -156,7 +173,9 @@ async function toPdf(template, doc, { uploads = [], target = null, pages = null 
       "file://" + htmlPath,
     ]);
 
-    if (!fs.existsSync(pdfPath)) throw new Error("chrome produced no pdf");
+    // Chrome can exit 0 having written nothing. Its stderr is then the only
+    // evidence of why, so it travels with the error rather than being dropped.
+    if (!fs.existsSync(pdfPath)) throw new Error(noOutput("pdf", run));
     return fs.readFileSync(pdfPath);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
@@ -191,8 +210,8 @@ async function toPng(template, doc, {
     const width = Math.ceil((wMm * count + gap_mm * (count + 1)) * pxPerMm);
     const height = Math.ceil((hMm + gap_mm * 2) * pxPerMm);
 
-    await runChrome([
-      ...BASE_ARGS,
+    const run = await runChrome([
+      ...baseArgs(dir),
       `--screenshot=${pngPath}`,
       `--window-size=${width},${height}`,
       `--force-device-scale-factor=${dpr}`,
@@ -200,7 +219,7 @@ async function toPng(template, doc, {
       "file://" + htmlPath,
     ]);
 
-    if (!fs.existsSync(pngPath)) throw new Error("chrome produced no png");
+    if (!fs.existsSync(pngPath)) throw new Error(noOutput("png", run));
     return fs.readFileSync(pngPath);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });

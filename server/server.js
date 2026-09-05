@@ -23,6 +23,9 @@ const orders = require("./orders");
 const checkoutTpl = require("../templates/checkout");
 const paystack = require("./providers/paystack");
 const sandbox = require("./providers/sandbox");
+const email = require("./providers/email");
+const queue = require("./queue");
+const jobs = require("./jobs");
 const designs = require("./card/designs");
 const raster = require("./card/raster");
 
@@ -577,6 +580,21 @@ function quoteProblem(quote, currency) {
 }
 
 /**
+ * Everything that follows a payment landing.
+ *
+ * Called from all three settlement paths — the sandbox, the webhook and the
+ * return-URL reconciliation — because any of them can be the one that gets
+ * there first. `already` is what keeps it to once: a replayed webhook settles
+ * the same payment again and gets `already: true`, so no second receipt goes
+ * out.
+ */
+function afterSettle(result) {
+  if (!result?.ok || result.already) return;
+  if (result.order?.payment_state !== "paid") return;
+  jobs.onOrderPaid(result.order);
+}
+
+/**
  * Hand off to the gateway. The attempt is recorded before the redirect, so a
  * customer who pays and never comes back still has a payment row for the
  * webhook to settle against.
@@ -656,6 +674,7 @@ async function routeSandboxSettle(req, res, url, ctx) {
     event: "sandbox_settle", status: paid ? "success" : "failed",
     amount: payment.amount_minor, currency: payment.currency,
   });
+  afterSettle(result);
 
   const order = result.order || orders.load(payment.order_id);
   return redirect(res, orderPath(order, paid ? "paid" : "payment_failed"));
@@ -683,7 +702,7 @@ async function routeCheckoutReturn(req, res, url, ctx) {
         orderId: order.id, provider: "paystack", reference, event: "verify",
         status: event.status, amount: event.amount_minor, currency: event.currency,
       });
-      orders.settle(event);
+      afterSettle(orders.settle(event));
     } catch (err) {
       orders.logEvent({
         orderId: order.id, provider: "paystack", reference, event: "verify_failed",
@@ -736,6 +755,7 @@ async function routePaystackWebhook(req, res) {
 
   if (body.event === "charge.success") {
     const result = orders.settle({ ...normalized, paid: true });
+    afterSettle(result);
     if (!result.ok) {
       // Answer 200 anyway: a retry will not fix a mismatched amount, and
       // Paystack would keep resending for hours. The event is logged for a
@@ -879,4 +899,12 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(config.port, config.host, () => {
   console.log(`[florence] listening on http://${config.host}:${config.port} (${config.env})`);
+  // The queue runs inside the web process: this is one small site, and a
+  // separate worker would double the deployment for no benefit. The timer is
+  // unref'd, so it never delays a shutdown.
+  queue.startWorker();
+  const mailCfg = email.readConfig();
+  if (!mailCfg.configured) {
+    console.log(`[mail] ${mailCfg.reason} — writing messages to data/mail instead of sending`);
+  }
 });

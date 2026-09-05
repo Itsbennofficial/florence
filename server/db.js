@@ -413,6 +413,51 @@ const MIGRATIONS = [
       ALTER TABLE carts ADD COLUMN order_id INTEGER REFERENCES orders(id);
     `,
   },
+  {
+    name: "007-jobs",
+    up: `
+      -- Work that must not happen on the request path: sending mail, rendering
+      -- a print PDF, delivering an eCard on its send date. One table for all
+      -- of it, because they share every property that matters — they retry,
+      -- they back off, they must not run twice, and a failure has to be
+      -- visible afterwards rather than lost to a log line.
+      CREATE TABLE jobs (
+        id           INTEGER PRIMARY KEY,
+        kind         TEXT NOT NULL,          -- email | print | ecard
+        -- A caller-chosen identity for the work. Enqueuing "confirm:42" twice
+        -- is one job, so a replayed webhook cannot send a second receipt.
+        dedupe_key   TEXT UNIQUE,
+        payload      TEXT NOT NULL DEFAULT '{}',
+        status       TEXT NOT NULL DEFAULT 'queued',  -- queued | running | done | failed
+        attempts     INTEGER NOT NULL DEFAULT 0,
+        max_attempts INTEGER NOT NULL DEFAULT 8,
+        run_after    TEXT NOT NULL DEFAULT (datetime('now')),
+        last_error   TEXT NOT NULL DEFAULT '',
+        result       TEXT NOT NULL DEFAULT '',
+        created_at   TEXT NOT NULL DEFAULT (datetime('now')),
+        updated_at   TEXT NOT NULL DEFAULT (datetime('now')),
+        done_at      TEXT
+      );
+      CREATE INDEX idx_jobs_ready ON jobs(status, run_after);
+      CREATE INDEX idx_jobs_kind ON jobs(kind, status, created_at DESC);
+
+      -- A rendered print file. Kept rather than regenerated on demand so the
+      -- printer downloads the exact bytes that were approved, and so a
+      -- re-render after a font or CSS change cannot silently differ.
+      CREATE TABLE print_files (
+        id            INTEGER PRIMARY KEY,
+        order_item_id INTEGER NOT NULL REFERENCES order_items(id) ON DELETE CASCADE,
+        design_id     INTEGER REFERENCES card_designs(id) ON DELETE SET NULL,
+        token         TEXT NOT NULL UNIQUE,
+        filename      TEXT NOT NULL,
+        bytes         INTEGER NOT NULL,
+        width_mm      REAL NOT NULL,
+        height_mm     REAL NOT NULL,
+        created_at    TEXT NOT NULL DEFAULT (datetime('now')),
+        UNIQUE (order_item_id)
+      );
+    `,
+  },
 ];
 
 function migrate() {
