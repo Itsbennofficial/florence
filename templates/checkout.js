@@ -66,10 +66,11 @@ function lineRow(l, currency) {
  * date; an eCard needs an inbox. Asking every question of every basket is how
  * a checkout gets abandoned.
  */
-function groupBlock(g, { values, errors, currency, destinations }) {
+function groupBlock(g, { values, errors, currency, destinations, signedIn }) {
   const p = `${g.kind}_`;
   const v = values.fulfilment?.[g.kind] || {};
   const err = (k) => errors[`${p}${k}`] || null;
+  const addressable = g.kind === "delivery" || g.kind === "post";
 
   return html`<fieldset class="ck-group">
     <legend>
@@ -86,6 +87,14 @@ function groupBlock(g, { values, errors, currency, destinations }) {
     ${g.kind === "post" ? postFields({ p, v, err, g, currency, destinations }) : ""}
     ${g.kind === "email" ? emailFields({ p, v, err, g }) : ""}
     ${g.kind === "booking" ? bookingFields({ p, v, err, g }) : ""}
+
+    ${signedIn && addressable
+      ? html`<label class="ck-save">
+          <input type="checkbox" name="${p}save" value="1"
+                 ${v.save ? raw("checked") : ""}>
+          <span>Save this address to my account for next time</span>
+        </label>`
+      : ""}
   </fieldset>`;
 }
 
@@ -216,7 +225,8 @@ function totals(quote) {
 
 /* --- Checkout page -------------------------------------------------------- */
 
-function checkout({ quote, currency, values, errors, destinations, provider, problem }) {
+function checkout({ quote, currency, values, errors, destinations, provider, problem,
+                    signedIn = false }) {
   const anyError = Object.keys(errors).length > 0;
 
   return html`
@@ -249,7 +259,7 @@ function checkout({ quote, currency, values, errors, destinations, provider, pro
             </div>
           </fieldset>
 
-          ${quote.groups.map((g) => groupBlock(g, { values, errors, currency, destinations }))}
+          ${quote.groups.map((g) => groupBlock(g, { values, errors, currency, destinations, signedIn }))}
         </div>
 
         <aside class="ck__aside">
@@ -298,7 +308,7 @@ function sandboxPayment({ order, reference }) {
     ${pageHead({ title: "TEST PAYMENT",
                  trail: [{ label: "Home", href: "/" }, { label: "Checkout", href: "/checkout" },
                          { label: "Payment" }] })}
-    <div class="wrap measure">
+    <div class="wrap column">
       <p class="notice notice--bad" role="status">
         <strong>This is not a payment page.</strong> Paystack is not configured yet,
         so nothing here touches a card or moves money. Choose an outcome to carry on
@@ -404,7 +414,7 @@ function trackForm({ error }) {
   <section class="section section--tight">
     ${pageHead({ title: "TRACK AN ORDER",
                  trail: [{ label: "Home", href: "/" }, { label: "Track" }] })}
-    <div class="wrap measure">
+    <div class="wrap column">
       <p>Your confirmation email has a link straight to your order. If you'd rather
          type it in, both halves are in that email.</p>
       ${error ? html`<p class="notice notice--bad" role="alert">${error}</p>` : ""}

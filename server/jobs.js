@@ -11,6 +11,7 @@ const orders = require("./orders");
 const designs = require("./card/designs");
 const raster = require("./card/raster");
 const q = require("./queries");
+const accounts = require("./accounts");
 const email = require("./providers/email");
 const mail = require("../templates/mail");
 
@@ -196,6 +197,67 @@ queue.register("ecard", async ({ orderItemId }) => {
   return { queued: true, bytes: png.length };
 });
 
+/* --- daily ---------------------------------------------------------------- */
+
+/**
+ * The once-a-day sweep: send the occasion reminders that are due, then clear
+ * out expired sessions and spent sign-in links.
+ *
+ * It reschedules itself for tomorrow as its last act, and the dedupe key is
+ * the date — so a restart, a second boot, or a manual run cannot produce two
+ * sweeps for the same day, and a day the service was down is simply skipped
+ * rather than firing a week of reminders at once when it comes back.
+ */
+queue.register("daily", async () => {
+  const due = accounts.dueReminders();
+  let sent = 0;
+
+  for (const r of due) {
+    const body = mail.reminder({
+      name: r.name,
+      occasion: r.occasion,
+      date: r.date,
+      days: r.days,
+      url: `${siteOrigin()}/collections`,
+    });
+    const queued = sendMail({
+      to: r.email,
+      subject: body.subject,
+      text: body.text,
+      html: body.html,
+      key: `reminder:${r.id}:${r.year}`,
+    });
+    // Marked only once the mail is actually on the queue, so a failure here
+    // leaves the reminder to be picked up by tomorrow's sweep rather than
+    // silently consumed.
+    if (queued.enqueued) {
+      accounts.markReminderSent(r.id, r.year);
+      sent++;
+    }
+  }
+
+  const purged = accounts.purgeExpired();
+  scheduleDaily();
+  return { due: due.length, sent, ...purged };
+});
+
+/** Queue tomorrow's sweep for 06:00 EAT (03:00 UTC). */
+function scheduleDaily(from = new Date()) {
+  const next = new Date(from.getTime() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  return queue.enqueue("daily", {}, { key: `daily:${next}`, runAfter: `${next} 03:00:00` });
+}
+
+/**
+ * Make sure a sweep is pending. Called at boot: if the service was down when
+ * one was due, today's is queued immediately, and its own completion schedules
+ * tomorrow's.
+ */
+function ensureDailyScheduled() {
+  const today = new Date().toISOString().slice(0, 10);
+  queue.enqueue("daily", {}, { key: `daily:${today}`, runAfter: `${today} 03:00:00` });
+  scheduleDaily();
+}
+
 /* --- Scheduling off the back of an order ---------------------------------- */
 
 /**
@@ -248,4 +310,4 @@ function sendDateFor(order) {
   return at > now ? at : null;
 }
 
-module.exports = { sendMail, onOrderPaid, printPath, printFileFor, orderUrl, siteOrigin, PRINT_DIR };
+module.exports = { sendMail, onOrderPaid, ensureDailyScheduled, scheduleDaily, printPath, printFileFor, orderUrl, siteOrigin, PRINT_DIR };

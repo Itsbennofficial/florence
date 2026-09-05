@@ -458,6 +458,79 @@ const MIGRATIONS = [
       );
     `,
   },
+  {
+    name: "008-accounts",
+    up: `
+      -- Accounts hold no password, and there is nothing here to store one in.
+      -- Signing in is a link sent to the address, which is the same proof a
+      -- password reset would give and one fewer secret to leak. It also means
+      -- this site never handles a credential.
+      CREATE TABLE accounts (
+        id           INTEGER PRIMARY KEY,
+        email        TEXT NOT NULL UNIQUE,
+        name         TEXT NOT NULL DEFAULT '',
+        created_at   TEXT NOT NULL DEFAULT (datetime('now')),
+        last_seen_at TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+
+      -- Both token tables store a SHA-256 of the token, never the token. A
+      -- copy of this database is then not a set of working sessions.
+      CREATE TABLE sessions (
+        id           INTEGER PRIMARY KEY,
+        token_hash   TEXT NOT NULL UNIQUE,
+        account_id   INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+        created_at   TEXT NOT NULL DEFAULT (datetime('now')),
+        last_used_at TEXT NOT NULL DEFAULT (datetime('now')),
+        expires_at   TEXT NOT NULL
+      );
+      CREATE INDEX idx_sessions_account ON sessions(account_id);
+
+      CREATE TABLE login_tokens (
+        id           INTEGER PRIMARY KEY,
+        token_hash   TEXT NOT NULL UNIQUE,
+        email        TEXT NOT NULL,
+        created_at   TEXT NOT NULL DEFAULT (datetime('now')),
+        expires_at   TEXT NOT NULL,
+        used_at      TEXT
+      );
+      CREATE INDEX idx_login_tokens_email ON login_tokens(email, created_at);
+
+      -- A saved address is per fulfilment kind, because a courier delivery and
+      -- a posted card need different fields entirely. Stored as JSON for the
+      -- same reason the order's fulfilment block is.
+      CREATE TABLE addresses (
+        id           INTEGER PRIMARY KEY,
+        account_id   INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+        kind         TEXT NOT NULL,          -- delivery | post
+        label        TEXT NOT NULL DEFAULT '',
+        data         TEXT NOT NULL DEFAULT '{}',
+        created_at   TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+      CREATE INDEX idx_addresses_account ON addresses(account_id, kind);
+
+      -- Occasions recur, so the date is stored as a month and a day rather
+      -- than a full date: a birthday is the 14th of March every year, not the
+      -- 14th of March 2026. last_sent_year is what stops a second reminder
+      -- going out in the same year however often the sweep runs.
+      CREATE TABLE reminders (
+        id             INTEGER PRIMARY KEY,
+        account_id     INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+        name           TEXT NOT NULL,
+        occasion       TEXT NOT NULL DEFAULT 'Birthday',
+        month          INTEGER NOT NULL CHECK (month BETWEEN 1 AND 12),
+        day            INTEGER NOT NULL CHECK (day BETWEEN 1 AND 31),
+        lead_days      INTEGER NOT NULL DEFAULT 7,
+        last_sent_year INTEGER,
+        created_at     TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+      CREATE INDEX idx_reminders_date ON reminders(month, day);
+
+      -- Orders placed before an account existed are claimed on first sign-in
+      -- by matching the address they were placed with.
+      ALTER TABLE orders ADD COLUMN account_id INTEGER REFERENCES accounts(id);
+      CREATE INDEX idx_orders_account ON orders(account_id, created_at DESC);
+    `,
+  },
 ];
 
 function migrate() {

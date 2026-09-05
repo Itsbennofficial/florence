@@ -21,6 +21,10 @@ const checkout = require("./checkout");
 const shipping = require("./shipping");
 const orders = require("./orders");
 const checkoutTpl = require("../templates/checkout");
+const contentTpl = require("../templates/content");
+const accountTpl = require("../templates/account");
+const mailTpl = require("../templates/mail");
+const accounts = require("./accounts");
 const paystack = require("./providers/paystack");
 const sandbox = require("./providers/sandbox");
 const email = require("./providers/email");
@@ -334,13 +338,32 @@ function routeCardEditor(req, res, url, ctx, slug) {
   const product = q.productBySlug(template.product_slug, ctx.currency);
   if (!product) return routeNotFound(req, res, url, ctx);
 
-  // Reuse the cookie's design only if it belongs to this template and is still
-  // a draft; otherwise start a fresh one.
-  const cookieToken = ctx.cookies[`${DESIGN_COOKIE}_${slug}`];
-  let design = designs.load(cookieToken);
-  if (!design || design.template_slug !== slug || design.status !== "draft") {
-    design = designs.create(template);
-    context.setCookie(res, `${DESIGN_COOKIE}_${slug}`, design.token, { httpOnly: true });
+  // "Send again" from the account page: start a fresh draft from a design that
+  // was already ordered. Possession of the token is not enough — it is printed
+  // on that page and could be passed on — so the design must belong to an
+  // order of the signed-in account.
+  const reorder = url.searchParams.get("from");
+  let design = null;
+  if (reorder) {
+    const acc = currentAccount(ctx);
+    const source = acc
+      ? accounts.designsFor(acc.id, 200).find((d) => d.token === reorder)
+      : null;
+    if (source) {
+      design = designs.copyFrom(designs.load(reorder), template);
+      context.setCookie(res, `${DESIGN_COOKIE}_${slug}`, design.token, { httpOnly: true });
+    }
+  }
+
+  // Otherwise reuse the cookie's design if it belongs to this template and is
+  // still a draft; failing that, start a fresh one.
+  if (!design) {
+    const cookieToken = ctx.cookies[`${DESIGN_COOKIE}_${slug}`];
+    design = designs.load(cookieToken);
+    if (!design || design.template_slug !== slug || design.status !== "draft") {
+      design = designs.create(template);
+      context.setCookie(res, `${DESIGN_COOKIE}_${slug}`, design.token, { httpOnly: true });
+    }
   }
 
   const uploads = designs.uploadsForDesign(design.id).map((u) => ({
@@ -505,8 +528,57 @@ function renderCheckout(res, url, ctx, { quote, values, errors, problem }) {
       destinations: shipping.destinations(),
       provider: paymentProvider(),
       problem,
+      signedIn: Boolean(currentAccount(ctx)),
     }),
   }));
+}
+
+/**
+ * Start the form off with what we already know.
+ *
+ * A signed-in customer gets their name and email, and the most recent address
+ * they saved for each group. Most recent rather than a chooser: this is a
+ * starting point they can type over, and a list of radio buttons above every
+ * address block would cost more attention than it saves.
+ */
+function prefillFor(ctx, quote) {
+  const acc = currentAccount(ctx);
+  if (!acc) return EMPTY_VALUES;
+
+  const values = {
+    customer: { name: acc.name || "", email: acc.email, phone: "" },
+    fulfilment: {},
+  };
+  for (const g of quote.groups) {
+    const saved = accounts.addressesFor(acc.id, g.kind);
+    if (saved.length) values.fulfilment[g.kind] = { ...saved[saved.length - 1].data };
+  }
+  return values;
+}
+
+/**
+ * Save the addresses the customer ticked. Runs after the order is written, so
+ * a failure here cannot cost them the order — it is a convenience, and it
+ * reports rather than throws.
+ */
+function saveTickedAddresses(ctx, checked) {
+  const acc = currentAccount(ctx);
+  if (!acc) return;
+  try {
+    for (const [kind, block] of Object.entries(checked.values.fulfilment)) {
+      if (!block.save) continue;
+      const { save, ...data } = block;
+      accounts.saveAddress(acc.id, {
+        kind,
+        label: kind === "delivery"
+          ? [data.recipient_name, data.area].filter(Boolean).join(" — ")
+          : [data.recipient_name, data.city].filter(Boolean).join(" — "),
+        data,
+      });
+    }
+  } catch (err) {
+    console.error(`[account] saving an address failed: ${err.message}`);
+  }
 }
 
 function routeCheckout(req, res, url, ctx) {
@@ -514,7 +586,9 @@ function routeCheckout(req, res, url, ctx) {
   if (!summary.lines.length) return redirect(res, "/cart");
 
   const quote = checkout.quote(summary, ctx.currency, {});
-  renderCheckout(res, url, ctx, { quote, values: EMPTY_VALUES, errors: {}, problem: null });
+  renderCheckout(res, url, ctx, {
+    quote, values: prefillFor(ctx, quote), errors: {}, problem: null,
+  });
 }
 
 /**
@@ -548,9 +622,11 @@ async function routeCheckoutSubmit(req, res, url, ctx) {
     });
   }
 
+  const acc = currentAccount(ctx);
   const order = orders.createFromCart({
-    cart: ctx.cart, summary, quote, values: checked.values,
+    cart: ctx.cart, summary, quote, values: checked.values, accountId: acc?.id || null,
   });
+  saveTickedAddresses(ctx, checked);
 
   return startPayment(req, res, url, ctx, orders.load(order.id));
 }
@@ -819,6 +895,267 @@ function routeOrderLookup(req, res, url, ctx) {
   return redirect(res, `/order/${order.public_id}/${order.token}`);
 }
 
+/* --- Content pages -------------------------------------------------------- */
+
+const pages = JSON.parse(fs.readFileSync(path.join(config.dataDir, "pages.json"), "utf8"));
+
+/**
+ * The cut-off appears in prose on more than one page. It is written as
+ * {cutoff} and substituted here, so site.json stays the only place the time
+ * is stated — the same rule the countdown and the checkout follow.
+ */
+function fillTokens(value) {
+  if (typeof value === "string") return value.replaceAll("{cutoff}", site.delivery.cutoff_label);
+  if (Array.isArray(value)) return value.map(fillTokens);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, fillTokens(v)]));
+  }
+  return value;
+}
+
+function routeContentPage(req, res, url, ctx, slug) {
+  const raw = pages[slug];
+  if (!raw || slug.startsWith("_")) return routeNotFound(req, res, url, ctx);
+  const page = fillTokens(raw);
+
+  sendHtml(res, layout({
+    ...shell(ctx, url),
+    title: page.title,
+    description: page.subtitle,
+    body: contentTpl.page({
+      page: page,
+      slug,
+      // Prices come from the same tables the checkout charges from, so a
+      // published fee cannot drift from the one taken.
+      zones: shipping.zones(ctx.currency),
+      bands: shipping.bands(ctx.currency),
+      currency: ctx.currency,
+    }),
+  }));
+}
+
+/* --- Contact -------------------------------------------------------------- */
+
+const EMPTY_CONTACT = { name: "", email: "", order: "", message: "" };
+
+function routeContact(req, res, url, ctx) {
+  sendHtml(res, layout({
+    ...shell(ctx, url),
+    title: "Contact",
+    description: "Get in touch with Florence.",
+    body: contentTpl.contact({
+      values: EMPTY_CONTACT, errors: {}, sent: false, brand: config.brand,
+    }),
+  }));
+}
+
+async function routeContactSubmit(req, res, url, ctx) {
+  const form = await readForm(req);
+  if (!form) return redirect(res, "/contact");
+
+  const clean = (k, max) => String(form.get(k) || "")
+    .replace(/[^\P{C}\n]/gu, " ").trim().slice(0, max);
+
+  const values = {
+    name: clean("name", 120),
+    email: clean("email", 320),
+    order: clean("order", 32).toUpperCase(),
+    message: clean("message", 4000),
+  };
+
+  const errors = {};
+  if (values.name.length < 2) errors.name = "Tell us your name.";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(values.email)) {
+    errors.email = "We need a working email to reply to.";
+  }
+  if (values.message.length < 10) errors.message = "A little more detail, please.";
+  if (values.order && !/^FLR-[A-Z0-9]{6}$/.test(values.order)) {
+    errors.order = "That doesn't look like a Florence order number.";
+  }
+
+  // Bots fill the hidden field. Answer exactly as we would a real message, so
+  // a bot learns nothing from the response, and send nothing.
+  const trapped = String(form.get("company") || "").length > 0;
+
+  if (Object.keys(errors).length && !trapped) {
+    return sendHtml(res, layout({
+      ...shell(ctx, url),
+      title: "Contact",
+      body: contentTpl.contact({ values, errors, sent: false, brand: config.brand }),
+    }), 422);
+  }
+
+  if (!trapped) {
+    jobs.sendMail({
+      to: config.brand.email,
+      replyTo: { name: values.name, email: values.email },
+      subject: `Website enquiry from ${values.name}${values.order ? ` (${values.order})` : ""}`,
+      text: [
+        `From: ${values.name} <${values.email}>`,
+        values.order ? `Order: ${values.order}` : "",
+        "",
+        values.message,
+      ].filter(Boolean).join("\n"),
+    });
+  }
+
+  sendHtml(res, layout({
+    ...shell(ctx, url),
+    title: "Message sent",
+    body: contentTpl.contact({
+      values: EMPTY_CONTACT, errors: {}, sent: true, brand: config.brand,
+    }),
+  }));
+}
+
+/* --- Account -------------------------------------------------------------- */
+
+const SESSION_COOKIE = "session";
+
+function currentAccount(ctx) {
+  return accounts.sessionAccount(ctx.cookies[SESSION_COOKIE]);
+}
+
+function renderAccount(res, url, ctx, acc, { notice = null, errors = {} } = {}) {
+  sendHtml(res, layout({
+    ...shell(ctx, url),
+    title: "Your account",
+    body: accountTpl.account({
+      account: acc,
+      orders: accounts.ordersFor(acc.id),
+      designs: accounts.designsFor(acc.id),
+      addresses: accounts.addressesFor(acc.id),
+      reminders: accounts.remindersFor(acc.id),
+      notice,
+      errors,
+    }),
+  }));
+}
+
+const ACCOUNT_NOTICES = {
+  signed_in: "You're signed in.",
+  reminder_added: "Reminder added.",
+  reminder_removed: "Reminder removed.",
+  address_removed: "Address removed.",
+};
+
+function routeAccount(req, res, url, ctx) {
+  const acc = currentAccount(ctx);
+  if (!acc) {
+    return sendHtml(res, layout({
+      ...shell(ctx, url),
+      title: "Sign in",
+      description: "Sign in to your Florence account.",
+      body: accountTpl.signIn({ email: "", error: null, sent: false }),
+    }));
+  }
+  renderAccount(res, url, ctx, acc, {
+    notice: ACCOUNT_NOTICES[url.searchParams.get("notice")] || null,
+  });
+}
+
+/**
+ * Request a sign-in link.
+ *
+ * The response is the same whether or not the address is known. Telling a
+ * visitor "no account with that email" turns this form into a way to find out
+ * who shops here.
+ */
+async function routeSignInStart(req, res, url, ctx) {
+  const form = await readForm(req);
+  const email = accounts.normalizeEmail(form?.get("email"));
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    return sendHtml(res, layout({
+      ...shell(ctx, url),
+      title: "Sign in",
+      body: accountTpl.signIn({
+        email: form?.get("email") || "", error: "That doesn't look like an email address.",
+        sent: false,
+      }),
+    }), 422);
+  }
+
+  const { token, minutes } = accounts.startSignIn(email);
+  const link = `${jobs.siteOrigin()}/account/signin/${encodeURIComponent(token)}`;
+  const body = mailTpl.signIn({ url: link, minutes });
+  jobs.sendMail({ to: email, subject: body.subject, text: body.text, html: body.html });
+
+  sendHtml(res, layout({
+    ...shell(ctx, url),
+    title: "Check your email",
+    body: accountTpl.signIn({ email, error: null, sent: true }),
+  }));
+}
+
+function routeSignInComplete(req, res, url, ctx, token) {
+  const result = accounts.completeSignIn(token);
+  if (!result) {
+    return sendHtml(res, layout({
+      ...shell(ctx, url),
+      title: "Sign in",
+      body: accountTpl.signIn({
+        email: "", sent: false,
+        error: "That link has expired or has already been used. Here's a fresh one.",
+      }),
+    }), 410);
+  }
+
+  context.setCookie(res, SESSION_COOKIE, result.token, {
+    httpOnly: true,
+    maxAge: result.days * 24 * 60 * 60,
+  });
+  return redirect(res, "/account?notice=signed_in");
+}
+
+async function routeSignOut(req, res, url, ctx) {
+  accounts.signOut(ctx.cookies[SESSION_COOKIE]);
+  context.setCookie(res, SESSION_COOKIE, "", { httpOnly: true, maxAge: 0 });
+  return redirect(res, "/");
+}
+
+async function routeAddReminder(req, res, url, ctx) {
+  const acc = currentAccount(ctx);
+  if (!acc) return redirect(res, "/account");
+
+  const form = await readForm(req);
+  const result = accounts.saveReminder(acc.id, {
+    name: form?.get("name"),
+    occasion: form?.get("occasion"),
+    month: form?.get("month"),
+    day: form?.get("day"),
+    leadDays: form?.get("lead"),
+  });
+
+  if (!result.ok) {
+    const messages = {
+      name: "Who is this reminder for?",
+      month: "Pick a month.",
+      day: "That day doesn't exist in the month you picked.",
+    };
+    return renderAccount(res, url, ctx, acc, {
+      errors: { [result.error]: messages[result.error] || "Have another look at this." },
+    });
+  }
+  return redirect(res, "/account?notice=reminder_added");
+}
+
+async function routeDeleteReminder(req, res, url, ctx) {
+  const acc = currentAccount(ctx);
+  if (!acc) return redirect(res, "/account");
+  const form = await readForm(req);
+  accounts.deleteReminder(acc.id, Number(form?.get("id")));
+  return redirect(res, "/account?notice=reminder_removed");
+}
+
+async function routeDeleteAddress(req, res, url, ctx) {
+  const acc = currentAccount(ctx);
+  if (!acc) return redirect(res, "/account");
+  const form = await readForm(req);
+  accounts.deleteAddress(acc.id, Number(form?.get("id")));
+  return redirect(res, "/account?notice=address_removed");
+}
+
 function routeNotFound(req, res, url, ctx) {
   sendHtml(res, layout({
     ...shell(ctx, url),
@@ -854,6 +1191,16 @@ const ROUTES = [
   { method: "GET",  pattern: /^\/checkout\/return$/,     handler: routeCheckoutReturn },
   { method: "POST", pattern: /^\/webhooks\/paystack$/,   handler: routePaystackWebhook },
   { method: "GET",  pattern: /^\/order$/,                handler: routeOrderLookup },
+  { method: "GET",  pattern: /^\/account$/,              handler: routeAccount },
+  { method: "POST", pattern: /^\/account\/signin$/,       handler: routeSignInStart },
+  { method: "GET",  pattern: /^\/account\/signin\/([A-Za-z0-9_-]{20,120})$/, handler: routeSignInComplete },
+  { method: "POST", pattern: /^\/account\/signout$/,      handler: routeSignOut },
+  { method: "POST", pattern: /^\/account\/reminder$/,     handler: routeAddReminder },
+  { method: "POST", pattern: /^\/account\/reminder\/delete$/, handler: routeDeleteReminder },
+  { method: "POST", pattern: /^\/account\/address\/delete$/,  handler: routeDeleteAddress },
+  { method: "GET",  pattern: /^\/contact$/,              handler: routeContact },
+  { method: "POST", pattern: /^\/contact$/,              handler: routeContactSubmit },
+  { method: "GET",  pattern: /^\/pages\/([a-z0-9-]+)$/,  handler: routeContentPage },
   { method: "GET",  pattern: /^\/order\/(FLR-[A-Z0-9]{6})\/([a-f0-9]{32})$/, handler: routeOrder },
   { method: "GET",  pattern: /^\/cards$/,                     handler: routeCardsIndex },
   { method: "GET",  pattern: /^\/cards\/([a-z0-9-]+)\/design$/, handler: routeCardEditor },
@@ -903,6 +1250,7 @@ server.listen(config.port, config.host, () => {
   // separate worker would double the deployment for no benefit. The timer is
   // unref'd, so it never delays a shutdown.
   queue.startWorker();
+  jobs.ensureDailyScheduled();
   const mailCfg = email.readConfig();
   if (!mailCfg.configured) {
     console.log(`[mail] ${mailCfg.reason} — writing messages to data/mail instead of sending`);

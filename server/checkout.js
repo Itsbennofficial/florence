@@ -207,6 +207,7 @@ function validate(form, quoteResult) {
       block.date = get(`${p}date`, 10);
       block.instructions = get(`${p}instructions`, 500);
       block.card_message = get(`${p}card_message`, 500);
+      block.save = form.get(`${p}save`) === "1";
 
       if (block.recipient_name.length < 2) errors[`${p}recipient_name`] = "Who is receiving this?";
       if (block.recipient_phone.replace(/\D/g, "").length < 9) {
@@ -224,6 +225,7 @@ function validate(form, quoteResult) {
       block.city = get(`${p}city`, 120);
       block.postcode = get(`${p}postcode`, 40);
       block.country = get(`${p}country`, 2).toUpperCase();
+      block.save = form.get(`${p}save`) === "1";
 
       if (block.recipient_name.length < 2) errors[`${p}recipient_name`] = "Who is the card for?";
       if (block.line1.length < 3) errors[`${p}line1`] = "First line of the address.";

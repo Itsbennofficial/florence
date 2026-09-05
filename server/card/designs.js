@@ -46,6 +46,20 @@ function create(template) {
   return load(token);
 }
 
+/**
+ * Start a fresh draft from a design that has already been ordered.
+ *
+ * The document is copied, not shared: a submitted design is the record of what
+ * someone bought and must not change because they reordered it and tweaked a
+ * word. Photo uploads are referenced by token from inside the document, so the
+ * copy keeps working without duplicating any files.
+ */
+function copyFrom(source, template) {
+  const token = newToken();
+  insDesign.run(token, template.id, JSON.stringify(source.doc));
+  return load(token);
+}
+
 /** Load by token. Returns null if unknown. The doc is parsed but not revalidated. */
 function load(token) {
   if (!token) return null;
@@ -212,7 +226,7 @@ function uploadPath(upload) {
 }
 
 module.exports = {
-  create, load, save, markSubmitted,
+  create, copyFrom, load, save, markSubmitted,
   addUpload, getUpload, uploadsForDesign, uploadsForDoc, uploadPath,
   sniff, UploadError,
 };

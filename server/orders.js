@@ -44,8 +44,8 @@ const insertOrder = db.prepare(`
     currency, subtotal_minor, shipping_minor, total_minor,
     settle_currency, settle_total_minor, settle_rate,
     customer_name, customer_email, customer_phone,
-    fulfilment, notes
-  ) VALUES (?, ?, 'pending', 'unpaid', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
+    fulfilment, notes, account_id
+  ) VALUES (?, ?, 'pending', 'unpaid', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`);
 
 const insertItem = db.prepare(`
   INSERT INTO order_items (
@@ -62,7 +62,7 @@ const insertItem = db.prepare(`
  * emptied against an order that was never written, are both worse than a failed
  * checkout.
  */
-function createFromCart({ cart, summary, quote, values, notes = "" }) {
+function createFromCart({ cart, summary, quote, values, notes = "", accountId = null }) {
   if (!quote.payable) throw new Error("cart is not payable");
   if (quote.settlement.amount_minor === null) {
     throw new Error(`no rate to settle ${quote.currency} in ${quote.settlement.currency}`);
@@ -78,7 +78,8 @@ function createFromCart({ cart, summary, quote, values, notes = "" }) {
       quote.settlement.currency, quote.settlement.amount_minor, quote.settlement.rate,
       values.customer.name, values.customer.email, values.customer.phone,
       JSON.stringify(buildFulfilment(quote, values)),
-      String(notes || "").slice(0, 1000)
+      String(notes || "").slice(0, 1000),
+      accountId
     );
     const orderId = Number(res.lastInsertRowid);
 

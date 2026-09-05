@@ -215,3 +215,146 @@ select.field { appearance: none; background-image: none; }
   .order__meta { grid-template-columns: 1fr; gap: 0.15rem; }
   .order__meta dd { margin-bottom: var(--sp-3); }
 }
+
+/* --- Prose pages ---------------------------------------------------------
+   A single measured column. Long tables scroll inside their own container
+   rather than making the page scroll sideways.
+   ------------------------------------------------------------------------- */
+
+.prose { max-width: 42rem; }
+.prose h2 {
+  margin: var(--sp-6) 0 var(--sp-3);
+  font-family: var(--font-heading);
+  font-size: var(--fs-h3);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.prose h2:first-child { margin-top: 0; }
+.prose p { margin: 0 0 var(--sp-4); }
+
+.prose__list { margin: 0 0 var(--sp-4); padding-left: 1.2rem; }
+.prose__list li { margin-bottom: 0.4rem; }
+
+.prose__dl {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 0.6rem var(--sp-4);
+  margin: 0 0 var(--sp-5);
+}
+.prose__dl dt {
+  font-family: var(--font-heading);
+  font-size: var(--fs-body-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+.prose__dl dd { margin: 0; }
+@media (max-width: 34rem) {
+  .prose__dl { grid-template-columns: 1fr; gap: 0.2rem; }
+  .prose__dl dd { margin-bottom: var(--sp-3); }
+}
+
+.prose__table-wrap { overflow-x: auto; margin: 0 0 var(--sp-5); }
+.prose__table {
+  width: 100%;
+  min-width: 30rem;
+  border-collapse: collapse;
+  font-size: var(--fs-body-sm);
+}
+.prose__table th,
+.prose__table td {
+  padding: var(--sp-3) var(--sp-3) var(--sp-3) 0;
+  border-bottom: 1px solid var(--c-line);
+  text-align: left;
+  vertical-align: top;
+}
+.prose__table th {
+  font-family: var(--font-heading);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  border-bottom-color: var(--c-fg);
+}
+.prose__table .num { text-align: right; white-space: nowrap; padding-right: 0; }
+.prose__table-note { color: var(--c-fg-muted); }
+.prose__note { font-size: var(--fs-body-sm); color: var(--c-fg-muted); }
+
+/* --- Contact -------------------------------------------------------------- */
+
+.contact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18rem;
+  gap: var(--sp-6);
+  align-items: start;
+}
+@media (max-width: 54rem) {
+  .contact { grid-template-columns: 1fr; }
+}
+.contact__form { display: grid; gap: var(--sp-4); max-width: 34rem; }
+.contact__form .btn { justify-self: start; }
+.contact__aside { padding: var(--sp-5); background: var(--c-bg-alt); }
+.contact__aside h2 {
+  margin: 0 0 var(--sp-4);
+  font-family: var(--font-heading);
+  font-size: var(--fs-h3);
+  text-transform: uppercase;
+}
+.contact__aside .prose__dl { grid-template-columns: 1fr; gap: 0.15rem; }
+.contact__aside .prose__dl dd { margin-bottom: var(--sp-3); }
+
+/* --- Account -------------------------------------------------------------
+   Four short lists rather than four screens. Each block is a hairline-ruled
+   band, and each row lays out as a grid so amounts and actions line up down
+   the page instead of wandering with the text length.
+   ------------------------------------------------------------------------- */
+
+.acct { display: grid; gap: var(--sp-6); max-width: 52rem; }
+
+.acct__block {
+  padding-top: var(--sp-5);
+  border-top: 1px solid var(--c-line);
+}
+.acct__block:first-child { padding-top: 0; border-top: 0; }
+.acct__block h2 {
+  margin: 0 0 var(--sp-4);
+  font-family: var(--font-heading);
+  font-size: var(--fs-h3);
+  text-transform: uppercase;
+}
+.acct__lede,
+.acct__empty {
+  margin: 0 0 var(--sp-4);
+  font-size: var(--fs-body-sm);
+  color: var(--c-fg-muted);
+}
+
+.acct__list { list-style: none; margin: 0 0 var(--sp-5); padding: 0; }
+.acct__list:last-child { margin-bottom: 0; }
+
+.acct__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: var(--sp-4);
+  align-items: baseline;
+  padding: var(--sp-3) 0;
+  border-bottom: 1px solid var(--c-line-soft, var(--c-line));
+  font-size: var(--fs-body-sm);
+}
+.acct__row-main { display: grid; gap: 0.15rem; min-width: 0; }
+.acct__row-meta { color: var(--c-fg-muted); }
+.acct__row-amount { white-space: nowrap; }
+.acct__row form { margin: 0; }
+
+@media (max-width: 40rem) {
+  .acct__row { grid-template-columns: minmax(0, 1fr) auto; row-gap: var(--sp-2); }
+  .acct__row-amount { grid-column: 2; }
+}
+
+.acct__form { margin-top: var(--sp-4); }
+.acct__form .btn { justify-self: start; }
+
+.ck-save {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+  font-size: var(--fs-body-sm);
+}
+.ck-save input { flex: none; }

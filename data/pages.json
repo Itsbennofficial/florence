@@ -1,0 +1,113 @@
+{
+  "_comment": "Content pages. `blocks` render in order. A block is {h2}, {p}, {ul}, {dl} or {table:'zones'|'bands'}, and the table blocks are built from the live database so published delivery prices cannot drift from the ones charged at checkout. {cutoff} in any text is replaced with the label from site.json.",
+
+  "delivery": {
+    "title": "DELIVERY",
+    "subtitle": "How your order gets where it's going.",
+    "blocks": [
+      { "p": "A Florence order is not always one parcel. Flowers and cakes are hand-delivered around Nairobi, printed cards go into the post, eCards arrive by email, and a Date Night Stay is a booking rather than a delivery. Your basket is split accordingly at checkout, and each part is priced on its own." },
+
+      { "h2": "Flowers and cakes" },
+      { "p": "Order before {cutoff} and we deliver the next day. After {cutoff}, the day after. We deliver seven days a week, including public holidays." },
+      { "p": "Fresh flowers are Nairobi and the surrounding towns only. They do not travel well enough to courier further, and we would rather say so than send something that arrives tired." },
+      { "p": "Someone needs to be there to receive the order. We take a phone number for the recipient and the rider calls on arrival — if nobody answers we call you before taking the order back." },
+
+      { "h2": "Delivery areas and fees" },
+      { "table": "zones" },
+      { "p": "Fees are shown in your own currency at checkout, converted from these Kenya shilling prices." },
+
+      { "h2": "Printed cards" },
+      { "p": "Cards are printed, checked, enveloped and posted. One postage fee covers however many cards are in the order — a second card in the same envelope costs us nothing extra, so it costs you nothing extra." },
+      { "table": "bands" },
+      { "p": "Delivery times are working days from dispatch and depend on the postal service at the far end. Nothing in an envelope is tracked." },
+
+      { "h2": "eCards" },
+      { "p": "An eCard is emailed to the address you give us, on the morning of the date you choose, at 7am Nairobi time. There is no postage. You can schedule one up to a year ahead." },
+
+      { "h2": "Date Night Stays" },
+      { "p": "A stay is a booking. We confirm your dates by phone before anything else is arranged, and we will tell you straight away if the dates you picked are not available." }
+    ]
+  },
+
+  "refunds": {
+    "title": "REFUNDS",
+    "subtitle": "When we'll put it right, and how.",
+    "blocks": [
+      { "p": "If something arrives wrong, tell us within 24 hours with a photograph and we will replace it or refund it. That is the whole policy — the rest of this page is detail about how it works for each kind of thing we sell." },
+
+      { "h2": "Flowers and cakes" },
+      { "p": "Fresh flowers are perishable, so they are not returnable in the ordinary sense. What we guarantee instead is condition on arrival: if the arrangement is damaged, wilted or not what you ordered, send us a photo the same day and we will remake and redeliver it at no cost, or refund you in full." },
+      { "p": "Flowers are a natural product and no two bouquets are identical. Stems, shades and exact blooms vary with what the market has that morning. A substitution of similar value and character is not a fault — a bouquet that does not resemble what you ordered is." },
+
+      { "h2": "Personalised cards" },
+      { "p": "A personalised card is made to your design, so it cannot be resold and is not returnable once printed. The preview you approve in the editor is rendered from the same file that goes to print, at the same size, so what you see is what is printed." },
+      { "p": "What we do refund is our mistake: a printing fault, a card damaged in the post, or a card that does not match the design you approved. Typos and photographs you chose yourself are yours, but write to us anyway — we would rather reprint a card than have you send a bad one." },
+      { "p": "You can change or cancel a card order any time before it goes to print. Once it is printed we cannot." },
+
+      { "h2": "eCards" },
+      { "p": "An eCard can be cancelled or changed at any time before its send date. After it has been delivered it cannot be refunded, because it has already done what it was bought to do." },
+
+      { "h2": "Date Night Stays" },
+      { "p": "Cancel more than 7 days before check-in for a full refund. Between 7 days and 48 hours, half. Inside 48 hours a stay is not refundable, because the room has been held and cannot be filled at that notice." },
+
+      { "h2": "How the money comes back" },
+      { "p": "Refunds go back the way they came, to the card or the account that paid. Allow up to 10 working days for your bank to show it. If you were charged in a different currency from the one you browsed in, the refund is made in the currency we charged, and your bank's rate on the day decides what lands." }
+    ]
+  },
+
+  "terms": {
+    "title": "TERMS",
+    "subtitle": "The agreement between you and Florence.",
+    "blocks": [
+      { "h2": "Who we are" },
+      { "p": "Florence Flowers, Nairobi, Kenya. Writing to hello@florence.co.ke reaches us, and we answer." },
+
+      { "h2": "Orders" },
+      { "p": "An order is an offer to buy. It is accepted when we email your confirmation, not when you press pay. If we cannot fulfil something — a bloom the market did not have, a date already taken — we will tell you and refund that part in full." },
+      { "p": "Prices are shown in your currency and are set per currency rather than converted at the moment you look, so the price you see is the price you pay. Where we cannot settle in the currency you browsed, the checkout shows the exact amount and currency your card will be charged before you pay." },
+
+      { "h2": "Your card designs" },
+      { "p": "What you make in the card editor is yours. We store your design and any photographs you upload so we can print them, reprint them if something goes wrong, and let you order the same card again. We do not use them for anything else and we do not show them to anyone." },
+      { "p": "You are responsible for having the right to use what you upload. Do not upload other people's photographs or artwork without their permission." },
+      { "p": "We will not print material that is unlawful, that harasses or defames someone, or that infringes someone's rights. If we refuse a design we refund it in full and tell you why." },
+
+      { "h2": "Delivery" },
+      { "p": "Delivery dates are the dates we aim for and hit almost always. They are not guarantees, and they depend on things outside our control — weather, traffic, the postal service. Where a date is the entire point of the order, tell us and we will say honestly whether we can promise it." },
+
+      { "h2": "Liability" },
+      { "p": "If we get an order wrong, our responsibility is to put that order right — replace it, or refund it. We are not liable for consequential loss beyond that." },
+
+      { "h2": "Governing law" },
+      { "p": "These terms are governed by the laws of Kenya." }
+    ]
+  },
+
+  "privacy": {
+    "title": "PRIVACY",
+    "subtitle": "What we hold, why, and for how long.",
+    "blocks": [
+      { "p": "The short version: we collect what an order needs and nothing else, we do not sell it, and there are no advertising trackers on this site." },
+
+      { "h2": "What we collect" },
+      { "dl": [
+        ["Your details", "Name, email and phone, so we can confirm the order and reach you if something changes."],
+        ["Recipient details", "Name, phone and address for each delivery, because the courier and the post office need them."],
+        ["Your card designs", "The text, layout and photographs you put in a card, so it can be printed."],
+        ["Payment", "Handled by Paystack. We store a payment reference and the amount. We never see or hold your card number."],
+        ["Approximate location", "The country your network appears to be in, used only to pick a sensible currency. It is kept against a network prefix, not against you, and never against a full address."]
+      ]},
+
+      { "h2": "Cookies" },
+      { "p": "Three, all functional, none for advertising: one holds your basket, one remembers a currency you chose, and one keeps you signed in if you make an account. There is no analytics or advertising cookie on this site, which is why you are not being asked to consent to any." },
+
+      { "h2": "How long we keep it" },
+      { "p": "Orders and their delivery details are kept for seven years, because tax records require it. Card designs and uploaded photographs are kept while your account exists, or two years after an order if you checked out as a guest — long enough to reprint. Baskets that are never checked out are cleared after 30 days." },
+
+      { "h2": "Who else sees it" },
+      { "p": "Only the people who have to: our courier gets the delivery address, Paystack processes the payment, and our email provider carries the messages. Nobody else, and never for their own purposes." },
+
+      { "h2": "What you can ask for" },
+      { "p": "A copy of everything we hold about you, a correction, or deletion. Write to hello@florence.co.ke and we will answer within 30 days. Deletion cannot remove records tax law requires us to keep, and we will say so if that applies." }
+    ]
+  }
+}
