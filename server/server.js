@@ -17,6 +17,12 @@ const { home } = require("../templates/home");
 const shop = require("../templates/shop");
 const cardsTpl = require("../templates/cards");
 const cardModel = require("./card/model");
+const checkout = require("./checkout");
+const shipping = require("./shipping");
+const orders = require("./orders");
+const checkoutTpl = require("../templates/checkout");
+const paystack = require("./providers/paystack");
+const sandbox = require("./providers/sandbox");
 const designs = require("./card/designs");
 const raster = require("./card/raster");
 
@@ -457,6 +463,342 @@ async function routeCardPreview(req, res, url, ctx, slug) {
   res.end(png);
 }
 
+/* --- Checkout, orders and payment ----------------------------------------- */
+
+/**
+ * The payment provider in force.
+ *
+ * Paystack the moment well-formed keys are present, the sandbox until then.
+ * Chosen per request rather than once at boot so adding the keys and
+ * restarting is the whole deployment step, and so the admin can see the reason
+ * a live provider was refused.
+ */
+function paymentProvider() {
+  const cfg = paystack.readConfig();
+  if (cfg.configured) return { impl: paystack, mode: cfg.mode, reason: null };
+  return { impl: sandbox, mode: "sandbox", reason: cfg.reason };
+}
+
+/** The zone and destination chosen so far, whether typed or already saved. */
+function choicesFrom(form) {
+  return {
+    zone: form?.get("delivery_zone") || null,
+    postCountry: form?.get("post_country") || null,
+  };
+}
+
+const EMPTY_VALUES = { customer: { name: "", email: "", phone: "" }, fulfilment: {} };
+
+function renderCheckout(res, url, ctx, { quote, values, errors, problem }) {
+  sendHtml(res, layout({
+    ...shell(ctx, url),
+    title: "Checkout",
+    description: "Complete your Florence order.",
+    body: checkoutTpl.checkout({
+      quote,
+      currency: ctx.currency,
+      values,
+      errors,
+      destinations: shipping.destinations(),
+      provider: paymentProvider(),
+      problem,
+    }),
+  }));
+}
+
+function routeCheckout(req, res, url, ctx) {
+  const summary = cartStore.summary(ctx.cart?.id, ctx.currency);
+  if (!summary.lines.length) return redirect(res, "/cart");
+
+  const quote = checkout.quote(summary, ctx.currency, {});
+  renderCheckout(res, url, ctx, { quote, values: EMPTY_VALUES, errors: {}, problem: null });
+}
+
+/**
+ * Two intents arrive at this one endpoint. "quote" re-prices the basket with
+ * the zone or country just chosen and renders the form again — that is what
+ * makes the shipping total update without JavaScript, and the enhancement
+ * simply submits it on change. "pay" is the real submission.
+ */
+async function routeCheckoutSubmit(req, res, url, ctx) {
+  const form = await readForm(req);
+  if (!form || !ctx.cart) return redirect(res, "/cart");
+
+  const summary = cartStore.summary(ctx.cart.id, ctx.currency);
+  if (!summary.lines.length) return redirect(res, "/cart");
+
+  const quote = checkout.quote(summary, ctx.currency, choicesFrom(form));
+  const checked = checkout.validate(form, quote);
+
+  if (form.get("intent") !== "pay") {
+    return renderCheckout(res, url, ctx, {
+      quote, values: checked.values, errors: {}, problem: null,
+    });
+  }
+
+  if (!checked.ok || !quote.payable) {
+    return renderCheckout(res, url, ctx, {
+      quote,
+      values: checked.values,
+      errors: checked.errors,
+      problem: quote.payable ? null : quoteProblem(quote, ctx.currency),
+    });
+  }
+
+  const order = orders.createFromCart({
+    cart: ctx.cart, summary, quote, values: checked.values,
+  });
+
+  return startPayment(req, res, url, ctx, orders.load(order.id));
+}
+
+function quoteProblem(quote, currency) {
+  if (quote.problems.includes("unpriceable")) {
+    return `Something in your cart isn't priced in ${currency}. Switch currency or remove it.`;
+  }
+  // Name the group that is holding things up. "Choose a destination" is no
+  // help when what is missing is a Nairobi delivery zone, and a rate we cannot
+  // convert is a different problem again from one that has not been picked.
+  const stuck = quote.groups.filter((g) => g.charged && g.fee === null);
+  const unpriced = stuck.filter((g) => g.choice);
+  if (unpriced.length) {
+    return unpriced
+      .map((g) => `We can't price the ${g.label.toLowerCase()} in ${currency} right now.`)
+      .join(" ") + " Switch currency and we'll try again.";
+  }
+  if (stuck.length) {
+    // Phrased per group rather than as one list, so the verb agrees however
+    // many groups are waiting.
+    return stuck
+      .map((g) => `Tell us where the ${g.label.toLowerCase()} is going.`)
+      .join(" ") + " Then we can price your order.";
+  }
+  return "We couldn't price this order. Please try again.";
+}
+
+/**
+ * Hand off to the gateway. The attempt is recorded before the redirect, so a
+ * customer who pays and never comes back still has a payment row for the
+ * webhook to settle against.
+ */
+async function startPayment(req, res, url, ctx, order) {
+  const provider = paymentProvider();
+  const origin = `${req.headers["x-forwarded-proto"] || "http"}://${req.headers.host}`;
+
+  try {
+    const started = await provider.impl.initialize({
+      order,
+      email: order.customer_email,
+      callbackUrl: `${origin}/checkout/return`,
+    });
+    orders.recordAttempt(order, started);
+    orders.logEvent({
+      orderId: order.id, provider: started.provider, reference: started.reference,
+      event: "initialize", status: "pending",
+      amount: order.settle_total_minor, currency: order.settle_currency,
+    });
+    return redirect(res, started.redirectUrl, "/cart");
+  } catch (err) {
+    orders.logEvent({
+      orderId: order.id, provider: provider.impl.name, event: "initialize_failed",
+      status: "error", payload: err.message,
+    });
+    // The order exists and the cart is retired, so send the customer to the
+    // order itself rather than back to an empty checkout.
+    return redirect(res, orderPath(order, "payment_failed"));
+  }
+}
+
+function orderPath(order, notice) {
+  const q = notice ? `?notice=${encodeURIComponent(notice)}` : "";
+  return `/order/${order.public_id}/${order.token}${q}`;
+}
+
+/* --- Sandbox ------------------------------------------------------------- */
+
+function routeSandboxPayment(req, res, url, ctx) {
+  const reference = url.searchParams.get("reference") || "";
+  const payment = orders.paymentByRef.get(reference);
+  if (!payment) return routeNotFound(req, res, url, ctx);
+  const order = orders.load(payment.order_id);
+
+  sendHtml(res, layout({
+    ...shell(ctx, url),
+    title: "Test payment",
+    body: checkoutTpl.sandboxPayment({ order, reference }),
+  }));
+}
+
+/**
+ * The sandbox's stand-in for a webhook. It goes through exactly the same
+ * `orders.settle` path as Paystack, so what is exercised here is the real
+ * settlement logic and not a shortcut around it.
+ */
+async function routeSandboxSettle(req, res, url, ctx) {
+  if (paymentProvider().impl !== sandbox) return redirect(res, "/cart");
+
+  const form = await readForm(req);
+  const reference = form?.get("reference") || "";
+  const payment = orders.paymentByRef.get(reference);
+  if (!payment) return redirect(res, "/cart");
+
+  const paid = form.get("outcome") === "success";
+  const result = orders.settle({
+    reference,
+    paid,
+    status: paid ? "success" : "failed",
+    amount_minor: payment.amount_minor,
+    currency: payment.currency,
+  });
+
+  orders.logEvent({
+    orderId: payment.order_id, provider: "sandbox", reference,
+    event: "sandbox_settle", status: paid ? "success" : "failed",
+    amount: payment.amount_minor, currency: payment.currency,
+  });
+
+  const order = result.order || orders.load(payment.order_id);
+  return redirect(res, orderPath(order, paid ? "paid" : "payment_failed"));
+}
+
+/* --- Gateway callback and webhook ---------------------------------------- */
+
+/**
+ * Where the gateway sends the customer back. It is *not* what marks an order
+ * paid — the browser can be redirected here by anyone. It reconciles by asking
+ * the provider directly, then shows the order.
+ */
+async function routeCheckoutReturn(req, res, url, ctx) {
+  const reference = url.searchParams.get("reference") || url.searchParams.get("trxref") || "";
+  const payment = orders.paymentByRef.get(reference);
+  if (!payment) return redirect(res, "/cart");
+
+  const order = orders.load(payment.order_id);
+  const provider = paymentProvider();
+
+  if (order.payment_state !== "paid" && provider.impl === paystack) {
+    try {
+      const event = await provider.impl.verify(reference);
+      orders.logEvent({
+        orderId: order.id, provider: "paystack", reference, event: "verify",
+        status: event.status, amount: event.amount_minor, currency: event.currency,
+      });
+      orders.settle(event);
+    } catch (err) {
+      orders.logEvent({
+        orderId: order.id, provider: "paystack", reference, event: "verify_failed",
+        status: "error", payload: err.message,
+      });
+    }
+  }
+
+  return redirect(res, orderPath(orders.load(order.id)));
+}
+
+/**
+ * The webhook, and the only thing that is trusted to move money.
+ *
+ * The signature is checked against the raw bytes before the body is parsed,
+ * and an event that does not verify is logged and answered 401 — never acted
+ * on. Paystack retries, so `orders.settle` is idempotent.
+ */
+async function routePaystackWebhook(req, res) {
+  const raw = await readBody(req, 512 * 1024);
+
+  if (!paystack.verifySignature(raw, req.headers["x-paystack-signature"])) {
+    orders.logEvent({
+      provider: "paystack", event: "webhook_rejected", status: "bad_signature",
+      payload: raw.toString("utf8").slice(0, 500),
+    });
+    return sendJson(res, { error: "bad signature" }, 401);
+  }
+
+  let body;
+  try {
+    body = JSON.parse(raw.toString("utf8"));
+  } catch {
+    return sendJson(res, { error: "bad json" }, 400);
+  }
+
+  const normalized = paystack.normalizeEvent(body.data || {});
+  const payment = orders.paymentByRef.get(normalized.reference);
+
+  orders.logEvent({
+    orderId: payment?.order_id || null,
+    provider: "paystack",
+    reference: normalized.reference,
+    event: String(body.event || "unknown"),
+    status: normalized.status,
+    amount: normalized.amount_minor,
+    currency: normalized.currency,
+    payload: raw.toString("utf8"),
+  });
+
+  if (body.event === "charge.success") {
+    const result = orders.settle({ ...normalized, paid: true });
+    if (!result.ok) {
+      // Answer 200 anyway: a retry will not fix a mismatched amount, and
+      // Paystack would keep resending for hours. The event is logged for a
+      // human to look at.
+      console.error(`[payments] webhook not settled: ${result.reason} (${normalized.reference})`);
+    }
+  }
+
+  // Always acknowledge a verified webhook, or it will be redelivered.
+  return sendJson(res, { received: true });
+}
+
+/* --- Order views --------------------------------------------------------- */
+
+const ORDER_NOTICES = {
+  paid: "Payment received. A confirmation is on its way to your inbox.",
+  payment_failed: "That payment didn't go through. Nothing has been charged.",
+};
+
+function routeOrder(req, res, url, ctx, publicId, token) {
+  const order = orders.loadPublic(publicId, token);
+  if (!order) {
+    return sendHtml(res, layout({
+      ...shell(ctx, url),
+      title: "Track an order",
+      body: checkoutTpl.trackForm({ error: "We couldn't find an order with those details." }),
+    }), 404);
+  }
+
+  const notice = ORDER_NOTICES[url.searchParams.get("notice")] || null;
+  sendHtml(res, layout({
+    ...shell(ctx, url),
+    title: `Order ${order.public_id}`,
+    body: checkoutTpl.orderView({
+      order,
+      title: order.status === "paid" ? "THANK YOU" : "YOUR ORDER",
+      intro: notice,
+    }),
+  }));
+}
+
+/** The typed-in route. Redirects to the canonical link so it can be bookmarked. */
+function routeOrderLookup(req, res, url, ctx) {
+  const id = url.searchParams.get("id");
+  const token = url.searchParams.get("token");
+  if (!id && !token) {
+    return sendHtml(res, layout({
+      ...shell(ctx, url),
+      title: "Track an order",
+      body: checkoutTpl.trackForm({ error: null }),
+    }));
+  }
+  const order = orders.loadPublic(id, token);
+  if (!order) {
+    return sendHtml(res, layout({
+      ...shell(ctx, url),
+      title: "Track an order",
+      body: checkoutTpl.trackForm({ error: "We couldn't find an order with those details." }),
+    }), 404);
+  }
+  return redirect(res, `/order/${order.public_id}/${order.token}`);
+}
+
 function routeNotFound(req, res, url, ctx) {
   sendHtml(res, layout({
     ...shell(ctx, url),
@@ -485,6 +827,14 @@ const ROUTES = [
   { method: "POST", pattern: /^\/cart\/add$/,            handler: routeCartAdd },
   { method: "POST", pattern: /^\/cart\/update$/,         handler: routeCartUpdate },
   { method: "POST", pattern: /^\/currency$/,             handler: routeSetCurrency },
+  { method: "GET",  pattern: /^\/checkout$/,             handler: routeCheckout },
+  { method: "POST", pattern: /^\/checkout$/,             handler: routeCheckoutSubmit },
+  { method: "GET",  pattern: /^\/checkout\/sandbox$/,    handler: routeSandboxPayment },
+  { method: "POST", pattern: /^\/checkout\/sandbox$/,    handler: routeSandboxSettle },
+  { method: "GET",  pattern: /^\/checkout\/return$/,     handler: routeCheckoutReturn },
+  { method: "POST", pattern: /^\/webhooks\/paystack$/,   handler: routePaystackWebhook },
+  { method: "GET",  pattern: /^\/order$/,                handler: routeOrderLookup },
+  { method: "GET",  pattern: /^\/order\/(FLR-[A-Z0-9]{6})\/([a-f0-9]{32})$/, handler: routeOrder },
   { method: "GET",  pattern: /^\/cards$/,                     handler: routeCardsIndex },
   { method: "GET",  pattern: /^\/cards\/([a-z0-9-]+)\/design$/, handler: routeCardEditor },
   { method: "POST", pattern: /^\/cards\/([a-z0-9-]+)\/start$/,  handler: routeCardStart },

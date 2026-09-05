@@ -50,9 +50,9 @@ function cardsIndex({ templates, currency }) {
     <div class="wrap richtext" data-reveal>
       <h2>HOW IT WORKS</h2>
       <ol class="steps">
-        <li><span class="steps__n">1</span> Pick a card and a size.</li>
-        <li><span class="steps__n">2</span> Write your message, add photos and stickers.</li>
-        <li><span class="steps__n">3</span> Preview exactly how it prints, then add it to your order.</li>
+        <li><span class="steps__n">1</span><span>Pick a card and a size.</span></li>
+        <li><span class="steps__n">2</span><span>Write your message, add photos and stickers.</span></li>
+        <li><span class="steps__n">3</span><span>Preview exactly how it prints, then add it to your order.</span></li>
       </ol>
     </div>
   </section>`;

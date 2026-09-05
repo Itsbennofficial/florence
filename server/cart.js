@@ -14,7 +14,19 @@ const { db, tx } = require("./db");
 
 const MAX_QTY = 25;
 
-const findByToken = db.prepare("SELECT id, token FROM carts WHERE token = ?");
+/**
+ * A cart stops being the visitor's cart once the order it became has been
+ * paid — otherwise the header badge still shows a full basket on the thank-you
+ * page. It is *not* retired at order creation: an abandoned payment has to
+ * leave the customer somewhere to go back to.
+ */
+const findByToken = db.prepare(`
+  SELECT c.id, c.token FROM carts c
+  LEFT JOIN orders o ON o.id = c.order_id
+  WHERE c.token = ? AND (c.order_id IS NULL OR o.status != 'paid')`);
+
+// getOrCreate needs to see a row it just inserted regardless of the above.
+const findFresh = db.prepare("SELECT id, token FROM carts WHERE token = ?");
 const insertCart = db.prepare("INSERT INTO carts (token) VALUES (?)");
 const touchCart = db.prepare("UPDATE carts SET updated_at = datetime('now') WHERE id = ?");
 
@@ -30,7 +42,7 @@ function getOrCreate(token) {
   }
   const fresh = newToken();
   insertCart.run(fresh);
-  return { ...findByToken.get(fresh), isNew: true };
+  return { ...findFresh.get(fresh), isNew: true };
 }
 
 /** Cart for this token if it exists, without creating one. */
@@ -102,7 +114,7 @@ function clampQty(qty) {
 const LINES_SQL = `
   SELECT ci.id AS line_id, ci.variant_id, ci.qty, ci.design_id,
          cd.token AS design_token, ct.slug AS card_template,
-         v.label AS variant_label,
+         v.label AS variant_label, v.slug AS variant_slug,
          p.slug, p.title, p.kind,
          pr.amount_minor AS unit_minor,
          (SELECT srcset FROM product_images i WHERE i.product_id = p.id

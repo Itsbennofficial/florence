@@ -267,6 +267,152 @@ const MIGRATIONS = [
       CREATE INDEX idx_cart_items_cart ON cart_items(cart_id);
     `,
   },
+  {
+    name: "006-orders",
+    up: `
+      -- How a line actually reaches its recipient. A basket can mix all four,
+      -- so shipping is resolved per group rather than once per order: a bouquet
+      -- is couriered inside Nairobi, a printed card is posted (possibly abroad),
+      -- an eCard is emailed, and a stay is booked rather than delivered.
+      --
+      -- Fees are held in the base currency and derived into the others by the
+      -- same FX + rounding path as product prices, so a delivery fee never
+      -- reads as a converted number next to deliberate product pricing.
+      CREATE TABLE delivery_zones (
+        code        TEXT PRIMARY KEY,
+        label       TEXT NOT NULL,
+        description TEXT NOT NULL DEFAULT '',
+        fee_minor   INTEGER NOT NULL,          -- base currency
+        sort_order  INTEGER NOT NULL DEFAULT 0,
+        active      INTEGER NOT NULL DEFAULT 1
+      );
+
+      -- Postage for printed cards. 'countries' is a JSON array of ISO-3166
+      -- alpha-2 codes, or the string "*" for the catch-all band. Exactly one
+      -- band must be the catch-all, or a destination we have not listed would
+      -- have no postage at all.
+      CREATE TABLE postage_bands (
+        code        TEXT PRIMARY KEY,
+        label       TEXT NOT NULL,
+        countries   TEXT NOT NULL DEFAULT '[]',
+        fee_minor   INTEGER NOT NULL,          -- base currency, per order not per card
+        days_label  TEXT NOT NULL DEFAULT '',
+        sort_order  INTEGER NOT NULL DEFAULT 0,
+        active      INTEGER NOT NULL DEFAULT 1
+      );
+
+      -- Per-currency shipping amounts, seeded from FX and overridable by hand,
+      -- exactly like prices. Keyed by kind so zones and bands share one table
+      -- without their codes colliding.
+      CREATE TABLE shipping_rates (
+        kind         TEXT NOT NULL,            -- 'zone' | 'band'
+        code         TEXT NOT NULL,
+        currency     TEXT NOT NULL,
+        amount_minor INTEGER NOT NULL,
+        source       TEXT NOT NULL DEFAULT 'fx',
+        updated_at   TEXT NOT NULL DEFAULT (datetime('now')),
+        PRIMARY KEY (kind, code, currency)
+      );
+
+      -- An order is a snapshot. Nothing here is looked up through a join at
+      -- read time: titles, prices and fees are copied in, because a product can
+      -- be renamed or repriced and the order must still say what was bought and
+      -- what was charged.
+      CREATE TABLE orders (
+        id            INTEGER PRIMARY KEY,
+        public_id     TEXT NOT NULL UNIQUE,    -- FLR-XXXXXX, quoted to the customer
+        token         TEXT NOT NULL,           -- secret half of the tracking link
+        status        TEXT NOT NULL DEFAULT 'pending',
+                      -- pending | paid | failed | cancelled | fulfilled
+        payment_state TEXT NOT NULL DEFAULT 'unpaid',
+                      -- unpaid | authorizing | paid | failed | refunded
+
+        -- What the customer saw, and what we actually charge. These differ
+        -- whenever the presentment currency cannot be settled: the customer
+        -- browses in GBP and the card is debited in USD.
+        currency          TEXT NOT NULL,
+        subtotal_minor    INTEGER NOT NULL,
+        shipping_minor    INTEGER NOT NULL DEFAULT 0,
+        total_minor       INTEGER NOT NULL,
+        settle_currency   TEXT NOT NULL,
+        settle_total_minor INTEGER NOT NULL,
+        settle_rate       REAL NOT NULL DEFAULT 1,
+
+        customer_name  TEXT NOT NULL,
+        customer_email TEXT NOT NULL,
+        customer_phone TEXT NOT NULL DEFAULT '',
+
+        -- Free-form per fulfilment group: the zone and address for a delivery,
+        -- the postal address for a posted card, the recipient email and send
+        -- date for an eCard. JSON so a new group kind does not need a column.
+        fulfilment    TEXT NOT NULL DEFAULT '{}',
+        notes         TEXT NOT NULL DEFAULT '',
+
+        created_at    TEXT NOT NULL DEFAULT (datetime('now')),
+        updated_at    TEXT NOT NULL DEFAULT (datetime('now')),
+        paid_at       TEXT
+      );
+      CREATE INDEX idx_orders_created ON orders(created_at DESC);
+      CREATE INDEX idx_orders_status ON orders(status, created_at DESC);
+
+      CREATE TABLE order_items (
+        id            INTEGER PRIMARY KEY,
+        order_id      INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+        variant_id    INTEGER REFERENCES variants(id) ON DELETE SET NULL,
+        design_id     INTEGER REFERENCES card_designs(id) ON DELETE SET NULL,
+        -- Snapshot of the product at the moment of ordering.
+        product_slug  TEXT NOT NULL,
+        title         TEXT NOT NULL,
+        variant_label TEXT NOT NULL,
+        kind          TEXT NOT NULL,
+        group_kind    TEXT NOT NULL,           -- delivery | post | email | booking
+        qty           INTEGER NOT NULL CHECK (qty > 0),
+        unit_minor    INTEGER NOT NULL,
+        line_minor    INTEGER NOT NULL,
+        image         TEXT NOT NULL DEFAULT ''
+      );
+      CREATE INDEX idx_order_items_order ON order_items(order_id);
+
+      -- Every message exchanged with the payment provider, in order. The
+      -- webhook is the source of truth for payment state; this table is how a
+      -- disputed charge is reconstructed afterwards.
+      CREATE TABLE payment_events (
+        id          INTEGER PRIMARY KEY,
+        order_id    INTEGER REFERENCES orders(id) ON DELETE SET NULL,
+        provider    TEXT NOT NULL,
+        reference   TEXT NOT NULL DEFAULT '',
+        event       TEXT NOT NULL,
+        status      TEXT NOT NULL DEFAULT '',
+        amount_minor INTEGER,
+        currency    TEXT NOT NULL DEFAULT '',
+        payload     TEXT NOT NULL DEFAULT '',
+        created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+      CREATE INDEX idx_payment_events_order ON payment_events(order_id, id);
+      CREATE INDEX idx_payment_events_ref ON payment_events(reference);
+
+      -- The provider's reference for an order. Unique so a replayed webhook
+      -- cannot create a second payment against the same charge.
+      CREATE TABLE payments (
+        id            INTEGER PRIMARY KEY,
+        order_id      INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+        provider      TEXT NOT NULL,
+        reference     TEXT NOT NULL UNIQUE,
+        status        TEXT NOT NULL DEFAULT 'pending',
+        amount_minor  INTEGER NOT NULL,
+        currency      TEXT NOT NULL,
+        authorization TEXT NOT NULL DEFAULT '',
+        created_at    TEXT NOT NULL DEFAULT (datetime('now')),
+        updated_at    TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+      CREATE INDEX idx_payments_order ON payments(order_id);
+
+      -- A cart is emptied by pointing it at the order it became, rather than
+      -- by deleting its rows: an abandoned payment can then be resumed, and a
+      -- double submit finds the order instead of building a second one.
+      ALTER TABLE carts ADD COLUMN order_id INTEGER REFERENCES orders(id);
+    `,
+  },
 ];
 
 function migrate() {

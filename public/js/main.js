@@ -247,6 +247,37 @@ function initVariantPrice() {
   }
 }
 
+/* --- Checkout re-quote ----------------------------------------------------
+   The delivery zone and the postal destination decide the shipping fee, and
+   the fee is priced on the server. Without JS the customer presses "Update
+   total"; with it, changing either select submits the same request. The button
+   is hidden rather than removed so it still exists for anyone who gets here
+   with a keyboard mid-change.
+   ------------------------------------------------------------------------- */
+
+function initCheckoutQuote() {
+  const form = document.querySelector("form.ck");
+  if (!form) return;
+
+  const button = form.querySelector("[data-requote]");
+  if (!button) return;
+  button.hidden = true;
+
+  const watched = ["delivery_zone", "post_country"];
+  for (const name of watched) {
+    const select = form.elements[name];
+    if (!select) continue;
+    select.addEventListener("change", () => {
+      // Submit through the button so the request carries intent=quote. A bare
+      // form.submit() would send no intent at all and the server would treat
+      // it as an attempt to pay.
+      button.hidden = false;
+      button.click();
+      button.hidden = true;
+    });
+  }
+}
+
 /* --- Boot ----------------------------------------------------------------- */
 
 initReveal();
@@ -256,5 +287,6 @@ initCarousels();
 initFaq();
 initCountdown();
 initVariantPrice();
+initCheckoutQuote();
 
 export { nextCutoff };

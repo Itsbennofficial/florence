@@ -1,0 +1,217 @@
+/* --- Checkout -------------------------------------------------------------
+   Same rules as the rest of the site: square corners, hairline rules, no
+   shadow, one solid CTA. The summary is sticky on desktop so the total stays
+   in view while a long form is filled, and drops below the form on narrow
+   screens where a sticky panel would eat the viewport.
+   ------------------------------------------------------------------------- */
+
+.ck {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22rem;
+  gap: var(--sp-6);
+  align-items: start;
+}
+@media (max-width: 60rem) {
+  .ck { grid-template-columns: 1fr; }
+}
+
+.ck__main { display: grid; gap: var(--sp-5); min-width: 0; }
+
+.ck__aside {
+  position: sticky;
+  top: var(--sp-6);
+  display: grid;
+  gap: var(--sp-4);
+  padding: var(--sp-5);
+  background: var(--c-bg-alt);
+}
+@media (max-width: 60rem) {
+  .ck__aside { position: static; }
+}
+
+.ck__aside-title,
+.ck__requote { justify-self: start; }
+
+.ck__aside-title {
+  font-family: var(--font-heading);
+  font-size: var(--fs-h3);
+  text-transform: uppercase;
+}
+
+.ck__fineprint {
+  margin: 0;
+  font-size: var(--fs-body-sm);
+  color: var(--c-fg-muted);
+}
+
+/* --- Fulfilment groups ---------------------------------------------------- */
+
+.ck-group {
+  margin: 0;
+  padding: var(--sp-5) 0 0;
+  border: 0;
+  border-top: 1px solid var(--c-line);
+}
+.ck-group:first-child { border-top: 0; padding-top: 0; }
+
+.ck-group legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-3);
+  padding: 0;
+  margin-bottom: var(--sp-2);
+}
+.ck-group__label {
+  font-family: var(--font-heading);
+  font-size: var(--fs-h3);
+  text-transform: uppercase;
+}
+.ck-group__count,
+.ck-group__note {
+  font-size: var(--fs-body-sm);
+  color: var(--c-fg-muted);
+}
+.ck-group__note { margin: 0 0 var(--sp-4); }
+
+.ck-group__items {
+  list-style: none;
+  margin: 0 0 var(--sp-4);
+  padding: 0;
+  font-size: var(--fs-body-sm);
+  color: var(--c-fg-muted);
+}
+
+.ck-group__rate {
+  margin: 0 0 var(--sp-4);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--c-bg-alt);
+  font-size: var(--fs-body-sm);
+}
+
+.ck-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-4);
+}
+
+/* --- Fields --------------------------------------------------------------- */
+
+.formfield { display: grid; gap: 0.4rem; align-content: start; }
+.formfield label {
+  font-family: var(--font-heading);
+  font-size: var(--fs-body-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+.formfield__hint {
+  margin: 0;
+  font-size: var(--fs-body-sm);
+  color: var(--c-fg-muted);
+}
+.formfield__error {
+  margin: 0;
+  font-size: var(--fs-body-sm);
+  color: var(--c-error);
+}
+.field--bad { border-color: var(--c-error); border-width: 2px; }
+
+/* A textarea inherits .field, but needs to be resizable vertically only:
+   a horizontally resized textarea breaks the grid it sits in. */
+textarea.field { resize: vertical; min-height: 4rem; }
+select.field { appearance: none; background-image: none; }
+
+/* --- Lines and totals ----------------------------------------------------- */
+
+.ck-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-3); }
+
+.ck-line {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+  gap: var(--sp-3);
+  align-items: center;
+  font-size: var(--fs-body-sm);
+}
+.ck-line:not(:has(.ck-line__media)) { grid-template-columns: minmax(0, 1fr) auto; }
+
+.ck-line__media { aspect-ratio: 3 / 4; overflow: hidden; background: var(--c-placeholder); }
+.ck-line__media img { width: 100%; height: 100%; object-fit: cover; }
+
+.ck-line__body { display: grid; gap: 0.15rem; min-width: 0; }
+.ck-line__title { font-weight: 700; }
+.ck-line__meta { color: var(--c-fg-muted); }
+.ck-line__total { white-space: nowrap; }
+
+.ck-totals {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem var(--sp-3);
+  margin: 0;
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--c-line);
+  font-size: var(--fs-body-sm);
+}
+.ck-totals dt { color: var(--c-fg-muted); }
+.ck-totals dd { margin: 0; text-align: right; }
+.ck-totals__grand {
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--c-line);
+  font-family: var(--font-heading);
+  font-size: var(--fs-h3);
+  color: var(--c-fg);
+}
+
+.ck-settle,
+.ck-sandbox {
+  margin: 0;
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--c-bg);
+  border-left: 2px solid var(--c-fg);
+  font-size: var(--fs-body-sm);
+}
+
+.notice--bad { border-left-color: var(--c-error); }
+
+.mono { font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+
+/* --- Order --------------------------------------------------------------- */
+
+.order {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22rem;
+  gap: var(--sp-6);
+  align-items: start;
+}
+@media (max-width: 60rem) {
+  .order { grid-template-columns: 1fr; }
+}
+
+.order__aside {
+  display: grid;
+  gap: var(--sp-4);
+  padding: var(--sp-5);
+  background: var(--c-bg-alt);
+}
+
+.order__group { margin-top: var(--sp-5); }
+.order__group h2 {
+  font-family: var(--font-heading);
+  font-size: var(--fs-h3);
+  text-transform: uppercase;
+  margin-bottom: var(--sp-3);
+}
+
+.order__meta {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr);
+  gap: 0.5rem var(--sp-4);
+  margin: 0;
+  font-size: var(--fs-body-sm);
+}
+.order__meta dt { color: var(--c-fg-muted); }
+.order__meta dd { margin: 0; white-space: pre-wrap; }
+@media (max-width: 34rem) {
+  .order__meta { grid-template-columns: 1fr; gap: 0.15rem; }
+  .order__meta dd { margin-bottom: var(--sp-3); }
+}

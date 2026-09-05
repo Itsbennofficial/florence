@@ -136,6 +136,7 @@ ${canonical ? html`<link rel="canonical" href="${canonical}">` : ""}
 <link rel="stylesheet" href="/styles/base.css">
 <link rel="stylesheet" href="/styles/sections.css">
 <link rel="stylesheet" href="/styles/shop.css">
+<link rel="stylesheet" href="/styles/checkout.css">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>

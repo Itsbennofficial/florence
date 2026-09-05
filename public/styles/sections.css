@@ -608,3 +608,36 @@
 
 /* Locks background scroll while the drawer is open. */
 body.is-drawer-open { overflow: hidden; }
+
+/* --- Numbered steps -------------------------------------------------------
+   The numeral is authored in the markup rather than left to list-style, so it
+   can be typeset in the heading face at display size. That means the UA marker
+   has to go, or the step is numbered twice.
+   ------------------------------------------------------------------------- */
+
+.steps {
+  list-style: none;
+  margin: var(--sp-6) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--sp-6);
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  justify-content: center;
+  text-align: center;
+}
+.steps > li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+  max-width: 22rem;
+  margin-inline: auto;
+}
+.steps__n {
+  font-family: var(--font-heading);
+  font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.5rem);
+  line-height: 1;
+  color: var(--c-fg);
+  padding-bottom: var(--sp-2);
+  border-bottom: 2px solid currentColor;
+}
