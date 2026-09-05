@@ -21,6 +21,10 @@ const state = {
   doc: boot.design.doc,
   uploads: new Map(boot.design.uploads.map((u) => [u.token, u])),
   page: template.pages.find((p) => p.editable)?.slug || template.pages[0].slug,
+  // Which panel is open: null for a selected zone's fields, "layouts" for the
+  // layout chooser. Selecting a zone clears it, and vice versa — the panel
+  // only ever shows one thing.
+  tool: null,
   selected: null,
   size: boot.variants.find((v) => v.selected)?.slug || boot.variants[0]?.slug || null,
   history: [],
@@ -54,9 +58,31 @@ function pageOf(slug) {
   return template.pages.find((p) => p.slug === slug);
 }
 
+/**
+ * The layout a page is currently using.
+ *
+ * Read from the document, not stored on the page, so changing layout is an
+ * ordinary document mutation — which means undo and redo restore the zone set
+ * along with the items, for free. An unrecognised slug falls back to the
+ * default, matching what the server does when it resolves the template.
+ */
+function layoutOn(slug) {
+  const page = pageOf(slug);
+  const wanted = state.doc.layouts && state.doc.layouts[slug];
+  const list = (page && page.layouts) || [];
+  return list.find((l) => l.slug === wanted)
+    || list.find((l) => l.is_default)
+    || list[0]
+    || { slug: "as-designed", label: "As designed", zones: [] };
+}
+
+function zonesOn(slug) {
+  return layoutOn(slug).zones;
+}
+
 function zoneOf(id) {
   for (const page of template.pages) {
-    const zone = page.zones.find((z) => z.id === id);
+    const zone = zonesOn(page.slug).find((z) => z.id === id);
     if (zone) return { zone, page };
   }
   return { zone: null, page: null };
@@ -86,6 +112,99 @@ function commit(mutate, { rerender = true } = {}) {
   if (rerender) render();
   updateHistoryButtons();
   scheduleSave();
+}
+
+/**
+ * Shorten text to a limit without cutting a word in half.
+ *
+ * Falls back to a hard cut only when the first word is itself longer than the
+ * limit, which is the one case where there is no boundary to find.
+ */
+function trimToWord(text, max) {
+  const cut = text.slice(0, max);
+  const boundary = cut.lastIndexOf(" ");
+  return (boundary > max * 0.5 ? cut.slice(0, boundary) : cut).trimEnd();
+}
+
+/**
+ * Move the work across when the layout changes.
+ *
+ * Two layouts are two different sets of zone ids, so nothing carries over by
+ * id. Items are matched onto the new layout's zones of the same kind, in the
+ * order they appeared — which is what someone expects when they swap "photo
+ * above" for "photo below": the words stay the words and the photo stays the
+ * photo.
+ *
+ * Text is truncated to the new zone's limit here, because over-long text is
+ * the one thing the server rejects outright rather than clamping — and losing
+ * a save is worse than losing a few characters that are reported. Fonts and
+ * sizes are left alone: the server falls back on those, and its normalised
+ * document is adopted on the next save.
+ */
+function migrateItems(items, fromZones, toZones) {
+  const queues = new Map();
+  for (const z of toZones) {
+    if (!queues.has(z.kind)) queues.set(z.kind, []);
+    queues.get(z.kind).push(z);
+  }
+
+  const order = new Map(fromZones.map((z, i) => [z.id, i]));
+  const sorted = [...items].sort(
+    (a, b) => (order.get(a.zone) ?? 0) - (order.get(b.zone) ?? 0)
+  );
+
+  const out = [];
+  let dropped = 0;
+  let trimmed = 0;
+
+  for (const item of sorted) {
+    const target = (queues.get(item.kind) || []).shift();
+    if (!target) { dropped++; continue; }
+    const moved = { ...item, zone: target.id };
+    if (item.kind === "text" && typeof moved.text === "string") {
+      const max = Number(target.constraints && target.constraints.max_chars)
+        || kit.limits.max_text_chars;
+      if (moved.text.length > max) {
+        moved.text = trimToWord(moved.text, max);
+        trimmed++;
+      }
+    }
+    out.push(moved);
+  }
+  return { items: out, dropped, trimmed };
+}
+
+/** Switch a page to another layout, carrying the work across. */
+function setLayout(pageSlug, layoutSlug) {
+  const page = pageOf(pageSlug);
+  const next = (page.layouts || []).find((l) => l.slug === layoutSlug);
+  if (!next || layoutOn(pageSlug).slug === layoutSlug) return;
+
+  const from = zonesOn(pageSlug);
+  const result = migrateItems(itemsOn(pageSlug), from, next.zones);
+
+  commit((doc) => {
+    if (!doc.layouts) doc.layouts = {};
+    doc.layouts[pageSlug] = layoutSlug;
+    doc.pages[pageSlug] = result.items;
+  });
+  state.selected = null;
+  render();
+
+  const notes = [];
+  if (result.dropped) {
+    notes.push(result.dropped === 1
+      ? "1 item had nowhere to go and was removed"
+      : `${result.dropped} items had nowhere to go and were removed`);
+  }
+  if (result.trimmed) {
+    notes.push(result.trimmed === 1
+      ? "1 message was shortened to fit"
+      : `${result.trimmed} messages were shortened to fit`);
+  }
+  toast(notes.length
+    ? `${next.label}. ${notes.join(", ")}. Undo to go back.`
+    : `${next.label}.`);
 }
 
 function setItem(zoneId, patch) {
@@ -201,7 +320,7 @@ function buildPage(page) {
   node.style.height = mm(template.height_mm);
   node.style.background = page.background_color;
 
-  for (const zone of page.zones) {
+  for (const zone of zonesOn(page.slug)) {
     const item = itemFor(zone.id);
     const z = document.createElement(page.editable ? "button" : "div");
     z.className = `card-zone cz-${zone.kind} ed-zone`;
@@ -298,11 +417,24 @@ function render() {
   el.pages.classList.toggle("is-fixed", !page.editable);
   renderFilm();
   renderPanel();
+  renderRail();
   // Fit last: on a narrow screen an open panel is a bottom sheet that takes
   // space away from the stage, so the available area is only known once the
   // panel's own state is settled.
-  document.body.classList.toggle("has-sheet", state.selected !== null);
+  document.body.classList.toggle("has-sheet", state.selected !== null || Boolean(state.tool));
   fitStage();
+}
+
+/**
+ * The rail's own state. Layouts is a toggle, so it has to show whether it is
+ * on; the other tools jump to a zone and are momentary, so they never are.
+ */
+function renderRail() {
+  for (const button of document.querySelectorAll(".ed-rail [data-tool]")) {
+    const on = button.dataset.tool === "layouts" && state.tool === "layouts";
+    button.setAttribute("aria-pressed", String(on));
+    button.classList.toggle("is-on", on);
+  }
 }
 
 function renderFilm() {
@@ -321,7 +453,7 @@ function renderFilm() {
     paper.style.background = page.background_color;
 
     const filled = (state.doc.pages[page.slug] || []).length;
-    const total = page.zones.length;
+    const total = zonesOn(page.slug).length;
     const dot = document.createElement("span");
     dot.className = "ed-thumb__count";
     dot.textContent = total ? `${filled}/${total}` : "—";
@@ -338,7 +470,77 @@ function renderFilm() {
 
 /* --- Panel ---------------------------------------------------------------- */
 
+/**
+ * The layout chooser for the current page.
+ *
+ * Each option draws the arrangement itself at the card's own aspect ratio —
+ * blocks in the zones' millimetre positions, shaded by kind. A name like
+ * "photo above, words below" describes an arrangement far less well than the
+ * arrangement does.
+ */
+function renderLayoutPanel() {
+  const page = pageOf(state.page);
+  const options = page.layouts || [];
+  el.panel.hidden = false;
+  el.panelTitle.textContent = "Layouts";
+
+  const body = document.createElement("div");
+  body.className = "ed-layouts";
+
+  if (!page.editable || options.length < 2) {
+    const note = document.createElement("p");
+    note.className = "ed-layouts__note";
+    note.textContent = options.length < 2
+      ? `${page.label} has one arrangement.`
+      : `${page.label} is not editable.`;
+    body.append(note);
+  }
+
+  const active = layoutOn(state.page).slug;
+
+  for (const layout of options) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "ed-layout" + (layout.slug === active ? " is-on" : "");
+    button.setAttribute("aria-pressed", String(layout.slug === active));
+    button.disabled = !page.editable;
+
+    const paper = document.createElement("span");
+    paper.className = "ed-layout__paper";
+    paper.style.aspectRatio = `${template.width_mm} / ${template.height_mm}`;
+    paper.style.background = page.background_color;
+
+    for (const zone of layout.zones) {
+      const block = document.createElement("span");
+      block.className = `ed-layout__zone ed-layout__zone--${zone.kind}`;
+      // Percentages of the page, so the preview holds at any size.
+      block.style.left = `${(zone.x_mm / template.width_mm) * 100}%`;
+      block.style.top = `${(zone.y_mm / template.height_mm) * 100}%`;
+      block.style.width = `${(zone.w_mm / template.width_mm) * 100}%`;
+      block.style.height = `${(zone.h_mm / template.height_mm) * 100}%`;
+      paper.append(block);
+    }
+
+    const label = document.createElement("span");
+    label.className = "ed-layout__label";
+    label.textContent = layout.label;
+
+    const count = document.createElement("span");
+    count.className = "ed-layout__count";
+    count.textContent = layout.zones.length
+      ? `${layout.zones.length} spot${layout.zones.length === 1 ? "" : "s"}`
+      : "empty";
+
+    button.append(paper, label, count);
+    button.addEventListener("click", () => setLayout(state.page, layout.slug));
+    body.append(button);
+  }
+
+  el.panelBody.replaceChildren(body);
+}
+
 function renderPanel() {
+  if (state.tool === "layouts") { renderLayoutPanel(); return; }
   if (state.selected === null) {
     el.panel.hidden = true;
     el.panelBody.replaceChildren();
@@ -737,6 +939,7 @@ function toast(text, { sticky = false } = {}) {
 el.pages.addEventListener("click", (e) => {
   const z = e.target.closest("[data-zone]");
   if (!z) return;
+  state.tool = null;
   state.selected = Number(z.dataset.zone);
   render();
   el.panelBody.querySelector("textarea, select, input, button")?.focus();
@@ -754,12 +957,22 @@ document.querySelector(".ed-rail").addEventListener("click", (e) => {
   const b = e.target.closest("[data-tool]");
   if (!b) return;
   const kind = b.dataset.tool;
+
+  if (kind === "layouts") {
+    state.tool = state.tool === "layouts" ? null : "layouts";
+    state.selected = null;
+    render();
+    el.panelBody.querySelector("button:not([disabled])")?.focus();
+    return;
+  }
+  state.tool = null;
+
   // Jump to the first zone of that kind that still needs filling; if they are
   // all filled, go to the first one so the tool always does something.
   const pages = [pageOf(state.page), ...template.pages.filter((p) => p.slug !== state.page)];
   for (const page of pages) {
     if (!page.editable) continue;
-    const zones = page.zones.filter((z) => z.kind === kind);
+    const zones = zonesOn(page.slug).filter((z) => z.kind === kind);
     const target = zones.find((z) => !itemFor(z.id)) || zones[0];
     if (target) {
       state.page = page.slug;
@@ -778,14 +991,16 @@ document.addEventListener("click", (e) => {
   if (act === "undo") undo();
   if (act === "redo") redo();
   if (act === "preview") openPreview();
-  if (act === "close-panel") { state.selected = null; render(); }
+  if (act === "close-panel") { state.selected = null; state.tool = null; render(); }
   if (act === "close-modal") closeModal();
 });
 
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     if (!el.modal.hidden) { closeModal(); return; }
-    if (state.selected !== null) { state.selected = null; render(); }
+    if (state.selected !== null || state.tool) {
+      state.selected = null; state.tool = null; render();
+    }
     return;
   }
   const mod = e.ctrlKey || e.metaKey;
@@ -804,4 +1019,7 @@ render();
 updateHistoryButtons();
 setSavedState("saved");
 
-export { state, template };
+// Exported for the module's own consumers and for driving it from a test
+// harness: re-importing this module returns the same instance, so these are
+// the live objects rather than a copy.
+export { state, template, layoutOn, zonesOn, setLayout, saveNow, migrateItems };

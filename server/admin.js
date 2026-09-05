@@ -485,6 +485,27 @@ function setShippingRate(kind, code, currency, majorValue) {
 
 /* --- Card templates ------------------------------------------------------- */
 
+/**
+ * Layouts per template page. Zone counts by kind, because "3 zones" says much
+ * less about an arrangement than "1 text, 1 photo, 1 sticker".
+ */
+function cardLayoutRows() {
+  return db.prepare(`
+    SELECT ct.slug AS template, ct.title, cp.slug AS page, cp.label AS page_label,
+           cl.slug AS layout, cl.label, cl.is_default,
+           (SELECT COUNT(*) FROM card_zones z WHERE z.layout_id = cl.id) AS zones,
+           (SELECT COUNT(*) FROM card_zones z WHERE z.layout_id = cl.id AND z.kind = 'text') AS texts,
+           (SELECT COUNT(*) FROM card_zones z WHERE z.layout_id = cl.id AND z.kind = 'photo') AS photos,
+           (SELECT COUNT(*) FROM card_zones z WHERE z.layout_id = cl.id AND z.kind = 'sticker') AS stickers,
+           (SELECT COUNT(*) FROM card_designs cd
+              WHERE cd.template_id = ct.id
+                AND json_extract(cd.doc, '$.layouts.' || cp.slug) = cl.slug) AS chosen_by
+    FROM card_layouts cl
+    JOIN card_pages cp ON cp.id = cl.page_id
+    JOIN card_templates ct ON ct.id = cp.template_id
+    ORDER BY ct.sort_order, cp.sort_order, cl.sort_order`).all();
+}
+
 function cardTemplateRows() {
   return db.prepare(`
     SELECT ct.*, p.slug AS product_slug,
@@ -505,6 +526,6 @@ module.exports = {
   printQueue, printFileByToken, resetPrint,
   priceRows, setPrice,
   shippingRows, setShippingRate,
-  cardTemplateRows,
+  cardTemplateRows, cardLayoutRows,
   SESSION_TTL_HOURS, MIN_PASSWORD,
 };

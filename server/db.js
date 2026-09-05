@@ -574,6 +574,42 @@ const MIGRATIONS = [
       ALTER TABLE orders ADD COLUMN fulfilled_at TEXT;
     `,
   },
+  {
+    name: "010-card-layouts",
+    up: `
+      -- A layout is one arrangement of a page's zones. A page has several, the
+      -- customer picks one, and the design records which — so "Layouts" is a
+      -- choice between zone sets rather than a transform applied to a single
+      -- set. That matters because a design's items reference zones by id: two
+      -- layouts are two different sets of ids, and switching is therefore an
+      -- explicit, checkable operation rather than a silent re-flow.
+      CREATE TABLE card_layouts (
+        id          INTEGER PRIMARY KEY,
+        page_id     INTEGER NOT NULL REFERENCES card_pages(id) ON DELETE CASCADE,
+        slug        TEXT NOT NULL,
+        label       TEXT NOT NULL,
+        is_default  INTEGER NOT NULL DEFAULT 0,
+        sort_order  INTEGER NOT NULL DEFAULT 0,
+        UNIQUE (page_id, slug)
+      );
+      CREATE INDEX idx_card_layouts_page ON card_layouts(page_id, sort_order);
+
+      -- Zones now belong to a layout rather than straight to a page. Existing
+      -- rows are moved to a default layout per page below, so no design that
+      -- has already been ordered changes shape.
+      ALTER TABLE card_zones ADD COLUMN layout_id INTEGER REFERENCES card_layouts(id) ON DELETE CASCADE;
+
+      INSERT INTO card_layouts (page_id, slug, label, is_default, sort_order)
+        SELECT id, 'as-designed', 'As designed', 1, 0 FROM card_pages;
+
+      UPDATE card_zones SET layout_id = (
+        SELECT l.id FROM card_layouts l
+        WHERE l.page_id = card_zones.page_id AND l.slug = 'as-designed'
+      );
+
+      CREATE INDEX idx_card_zones_layout ON card_zones(layout_id, sort_order);
+    `,
+  },
 ];
 
 function migrate() {

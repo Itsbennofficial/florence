@@ -124,7 +124,20 @@ function collectionBySlug(slug) {
  * A card template with its pages and each page's zones — the layout the editor
  * renders and the validator checks a design against.
  */
-function cardTemplate(slug) {
+/**
+ * A card template, resolved for one set of layout choices.
+ *
+ * `choices` maps a page slug to a layout slug. Each page comes back with every
+ * layout it offers (each carrying its own zones) *and* a flat `zones` array for
+ * the chosen one — so the renderer, the validator and the rasteriser all keep
+ * reading `page.zones` and need no knowledge of layouts, while the editor has
+ * everything it needs to switch between them without another round trip.
+ *
+ * An unknown or retired layout slug falls back to the default rather than
+ * erroring: a design saved against a layout that has since been withdrawn
+ * should still open.
+ */
+function cardTemplate(slug, choices = {}) {
   const t = db.prepare(`
     SELECT ct.id, ct.slug, ct.title, ct.occasion, ct.width_mm, ct.height_mm,
            ct.bleed_mm, ct.safe_mm, ct.product_id, p.slug AS product_slug
@@ -137,19 +150,54 @@ function cardTemplate(slug) {
     SELECT id, slug, label, background, background_color, editable
     FROM card_pages WHERE template_id = ? ORDER BY sort_order`).all(t.id);
 
+  const layoutsFor = db.prepare(`
+    SELECT id, slug, label, is_default FROM card_layouts
+    WHERE page_id = ? ORDER BY sort_order, id`);
   const zonesFor = db.prepare(`
     SELECT id, kind, x_mm, y_mm, w_mm, h_mm, rotation, constraints, placeholder, required
-    FROM card_zones WHERE page_id = ? ORDER BY sort_order`);
+    FROM card_zones WHERE layout_id = ? ORDER BY sort_order, id`);
 
   for (const page of t.pages) {
     page.editable = !!page.editable;
-    page.zones = zonesFor.all(page.id).map((z) => ({
-      ...z,
-      required: !!z.required,
-      constraints: JSON.parse(z.constraints || "{}"),
+    page.layouts = layoutsFor.all(page.id).map((l) => ({
+      slug: l.slug,
+      label: l.label,
+      is_default: !!l.is_default,
+      zones: zonesFor.all(l.id).map(hydrateZone),
     }));
+
+    const wanted = choices[page.slug];
+    const chosen = page.layouts.find((l) => l.slug === wanted)
+      || page.layouts.find((l) => l.is_default)
+      || page.layouts[0]
+      || { slug: "as-designed", label: "As designed", zones: [] };
+
+    page.layout = chosen.slug;
+    page.layout_label = chosen.label;
+    page.zones = chosen.zones;
   }
   return t;
+}
+
+function hydrateZone(z) {
+  return { ...z, required: !!z.required, constraints: JSON.parse(z.constraints || "{}") };
+}
+
+/** The layout slugs a template actually offers, as { pageSlug: [slug, ...] }. */
+function cardLayoutSlugs(templateSlug) {
+  const rows = db.prepare(`
+    SELECT cp.slug AS page, cl.slug AS layout, cl.is_default
+    FROM card_layouts cl
+    JOIN card_pages cp ON cp.id = cl.page_id
+    JOIN card_templates ct ON ct.id = cp.template_id
+    WHERE ct.slug = ? ORDER BY cp.sort_order, cl.sort_order`).all(templateSlug);
+  const out = {};
+  for (const r of rows) {
+    out[r.page] = out[r.page] || { all: [], default: null };
+    out[r.page].all.push(r.layout);
+    if (r.is_default) out[r.page].default = r.layout;
+  }
+  return out;
 }
 
 /** Every card template, with its cheapest price, for the /cards index. */
@@ -182,5 +230,5 @@ function cardTemplateForProduct(productSlug) {
 module.exports = {
   productsByCollection, allProducts, collections, media, videosByFile,
   productBySlug, variantId, collectionsWithCovers, collectionBySlug,
-  cardTemplate, cardTemplates, cardTemplateForProduct,
+  cardTemplate, cardLayoutSlugs, cardTemplates, cardTemplateForProduct,
 };

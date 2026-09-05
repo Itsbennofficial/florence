@@ -107,6 +107,10 @@ function editor({ template, design, kit, variants, currency, productSlug }) {
 
 <div class="ed-main">
   <nav class="ed-rail" aria-label="Tools">
+    <button class="ed-tool" type="button" data-tool="layouts" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16"/><path d="M3 13h18M13 13v7"/></svg>
+      <span>Layouts</span>
+    </button>
     <button class="ed-tool" type="button" data-tool="text" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M12 6v13"/></svg>
       <span>Text</span>

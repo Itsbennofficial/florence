@@ -16,7 +16,14 @@ const { config } = require("../config");
  * to skip a check.
  *
  * Shape:
- *   { v: 1, template: "classic-portrait", pages: { front: [item, ...], ... } }
+ *   { v: 1, template: "classic-portrait",
+ *     layouts: { front: "photo-top", ... },
+ *     pages:   { front: [item, ...], ... } }
+ *
+ * `layouts` records which arrangement of each page the customer chose. Items
+ * reference zones by id, and two layouts are two different sets of ids — so
+ * the template must be resolved with these choices *before* the items are
+ * validated, and the map written back is the resolved one, never the input's.
  *
  * item is one of:
  *   { zone, kind: "text",    text, font, size_pt, color, align }
@@ -210,14 +217,43 @@ function normalizeDoc(input, template) {
     }
   }
 
-  return { doc: { v: VERSION, template: template.slug, pages }, warnings };
+  // The layout map is written from the *resolved* template, not copied from
+  // the input. The caller resolved the template using the input's choices, and
+  // an unknown layout fell back to the default there — so this is the only
+  // place the two can be guaranteed to agree, and a document can never claim a
+  // layout its items were not checked against.
+  const layouts = {};
+  for (const page of template.pages) layouts[page.slug] = page.layout;
+
+  return { doc: { v: VERSION, template: template.slug, layouts, pages }, warnings };
+}
+
+/**
+ * The layout choices a document is asking for.
+ *
+ * Read before the template is resolved, so it cannot depend on a template —
+ * and treated as untrusted: only string values survive, and the resolver
+ * discards anything it does not recognise.
+ */
+function layoutChoices(input) {
+  const raw = input && typeof input === "object" ? input.layouts : null;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  const out = {};
+  for (const [page, layout] of Object.entries(raw)) {
+    if (typeof layout === "string" && /^[a-z0-9-]{1,40}$/.test(layout)) out[page] = layout;
+  }
+  return out;
 }
 
 /** An empty document for a template, used when the editor first opens. */
 function emptyDoc(template) {
   const pages = {};
-  for (const page of template.pages) pages[page.slug] = [];
-  return { v: VERSION, template: template.slug, pages };
+  const layouts = {};
+  for (const page of template.pages) {
+    pages[page.slug] = [];
+    layouts[page.slug] = page.layout;
+  }
+  return { v: VERSION, template: template.slug, layouts, pages };
 }
 
 /** Hex for a palette colour id. */
@@ -233,6 +269,6 @@ function fontStack(id) {
 }
 
 module.exports = {
-  VERSION, kit, normalizeDoc, emptyDoc, normalizeItem, cleanText,
+  VERSION, kit, normalizeDoc, emptyDoc, normalizeItem, cleanText, layoutChoices,
   colorHex, fontStack, DesignError,
 };

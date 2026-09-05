@@ -562,7 +562,7 @@ function shippingRates({ rows }) {
 
 /* --- Cards ---------------------------------------------------------------- */
 
-function cards({ rows }) {
+function cards({ rows, layouts }) {
   return html`
   <p class="adm__note">
     Card templates and their geometry. Sizes are the ordered trim in
@@ -585,6 +585,36 @@ function cards({ rows }) {
         <td class="num">${t.pages}</td>
         <td class="num">${t.zones}</td>
         <td class="num">${t.designs}</td>
+      </tr>`)}
+    </tbody>
+  </table>
+
+  <h2>Layouts</h2>
+  <p class="adm__note">
+    Each page offers "As designed" — the template's own arrangement — plus the
+    shared shapes it lists. A layout is retired by removing it from the page's
+    list in card_templates.json, which stops it being offered without changing
+    a card someone has already bought.
+  </p>
+  <table class="adm__table adm__table--dense">
+    <thead><tr>
+      <th>Template</th><th>Page</th><th>Layout</th>
+      <th class="num">Text</th><th class="num">Photo</th><th class="num">Sticker</th>
+      <th class="num">Chosen by</th>
+    </tr></thead>
+    <tbody>
+      ${layouts.map((l) => html`<tr>
+        <td class="adm__muted mono">${l.template}</td>
+        <td>${l.page_label}</td>
+        <td>${l.label}
+          ${l.is_default ? html`<span class="adm__pill adm__pill--muted">default</span>` : ""}
+          <br><span class="adm__muted mono">${l.layout}</span></td>
+        <td class="num">${l.texts || html`<span class="adm__muted">—</span>`}</td>
+        <td class="num">${l.photos || html`<span class="adm__muted">—</span>`}</td>
+        <td class="num">${l.stickers || html`<span class="adm__muted">—</span>`}</td>
+        <td class="num">${l.chosen_by
+          ? html`${l.chosen_by} design${l.chosen_by === 1 ? "" : "s"}`
+          : html`<span class="adm__muted">—</span>`}</td>
       </tr>`)}
     </tbody>
   </table>`;

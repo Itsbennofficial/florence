@@ -341,7 +341,9 @@ async function routeCardStart(req, res, url, ctx, slug) {
  * The token is opaque, so a draft is reachable only by whoever started it.
  */
 function routeCardEditor(req, res, url, ctx, slug) {
-  const template = q.cardTemplate(slug);
+  // Resolved once without choices to check the template exists and to create a
+  // design; re-resolved below against whatever layouts that design holds.
+  let template = q.cardTemplate(slug);
   if (!template || !template.product_slug) return routeNotFound(req, res, url, ctx);
 
   const product = q.productBySlug(template.product_slug, ctx.currency);
@@ -375,6 +377,10 @@ function routeCardEditor(req, res, url, ctx, slug) {
     }
   }
 
+  // Re-resolve so the zones handed to the editor are the ones this design's own
+  // items point at.
+  template = q.cardTemplate(slug, cardModel.layoutChoices(design.doc)) || template;
+
   const uploads = designs.uploadsForDesign(design.id).map((u) => ({
     token: u.token, width: u.width, height: u.height,
   }));
@@ -405,11 +411,17 @@ function designFor(ctx, slug) {
 }
 
 async function routeCardSave(req, res, url, ctx, slug) {
-  const template = q.cardTemplate(slug);
   const design = designFor(ctx, slug);
-  if (!template || !design) return sendJson(res, { error: "no_design" }, 404);
+  if (!design) return sendJson(res, { error: "no_design" }, 404);
 
   const body = await readJson(req);
+  // The template has to be resolved with the layouts the *submitted* document
+  // asks for, before its items are validated: items reference zones by id, and
+  // two layouts are two different sets of ids. Resolving against the old
+  // choices would reject every item in a newly chosen layout.
+  const template = q.cardTemplate(slug, cardModel.layoutChoices(body && body.doc));
+  if (!template) return sendJson(res, { error: "no_design" }, 404);
+
   try {
     const { doc, warnings } = designs.save(design, template, body && body.doc);
     return sendJson(res, { ok: true, doc, warnings });
@@ -468,11 +480,16 @@ function routeCardUploadFile(req, res, url, ctx, token) {
  * print file uses, rather than a picture of the editor's own canvas.
  */
 async function routeCardPreview(req, res, url, ctx, slug) {
-  const template = q.cardTemplate(slug);
   const design = designFor(ctx, slug);
-  if (!template || !design) return sendJson(res, { error: "no_design" }, 404);
+  if (!design) return sendJson(res, { error: "no_design" }, 404);
 
   const body = await readJson(req);
+  // Resolved against whichever document is about to be rendered — the one just
+  // posted, or the stored one.
+  const source = (body && body.doc) || design.doc;
+  const template = q.cardTemplate(slug, cardModel.layoutChoices(source));
+  if (!template) return sendJson(res, { error: "no_design" }, 404);
+
   let doc = design.doc;
   if (body && body.doc) {
     try {
@@ -1455,7 +1472,10 @@ const routeAdminCards = guarded((req, res, url) => {
   adminPage(res, {
     title: "Cards",
     active: "/admin/cards",
-    body: adminTpl.cards({ rows: admin.cardTemplateRows() }),
+    body: adminTpl.cards({
+      rows: admin.cardTemplateRows(),
+      layouts: admin.cardLayoutRows(),
+    }),
   });
 });
 

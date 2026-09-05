@@ -11,6 +11,7 @@ const orders = require("./orders");
 const designs = require("./card/designs");
 const raster = require("./card/raster");
 const q = require("./queries");
+const cardModel = require("./card/model");
 const accounts = require("./accounts");
 const email = require("./providers/email");
 const mail = require("../templates/mail");
@@ -103,7 +104,9 @@ queue.register("print", async ({ orderItemId }) => {
   if (!design) throw new Error(`design ${item.design_id} is gone`);
 
   const doc = JSON.parse(design.doc);
-  const template = q.cardTemplate(doc.template);
+  // Resolved with the design's own layout choices, or its items would be
+  // checked against a different set of zone ids than they were saved with.
+  const template = q.cardTemplate(doc.template, cardModel.layoutChoices(doc));
   if (!template) throw new Error(`card template ${doc.template} is gone`);
 
   const pdf = await raster.toPdf(template, doc, {
@@ -161,7 +164,9 @@ queue.register("ecard", async ({ orderItemId }) => {
   if (!design) throw new Error(`eCard item ${orderItemId} has no design`);
 
   const doc = JSON.parse(design.doc);
-  const template = q.cardTemplate(doc.template);
+  // Resolved with the design's own layout choices, or its items would be
+  // checked against a different set of zone ids than they were saved with.
+  const template = q.cardTemplate(doc.template, cardModel.layoutChoices(doc));
   if (!template) throw new Error(`card template ${doc.template} is gone`);
 
   // Only the front is sent: an eCard is one image in an inbox, and the inside
