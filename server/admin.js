@@ -190,6 +190,11 @@ function dashboard() {
       total: one("SELECT COUNT(*) AS n FROM accounts").n,
       reminders: one("SELECT COUNT(*) AS n FROM reminders").n,
     },
+    enquiries: {
+      total: one("SELECT COUNT(*) AS n FROM enquiries").n,
+      unanswered: one("SELECT COUNT(*) AS n FROM enquiries WHERE status = 'new'").n,
+      won: one("SELECT COUNT(*) AS n FROM enquiries WHERE status = 'won'").n,
+    },
     fx: fx.rates(),
   };
 }

@@ -1,0 +1,357 @@
+/* --- Event work ----------------------------------------------------------
+   Weddings, cakes, birthdays, airport welcomes and brand activations.
+
+   These pages are not the shop, and they are built differently on purpose:
+   nothing is priced, nothing is added to a cart, and the photographs are given
+   room. The house rules still hold — square corners, hairlines, Oswald over
+   Cabin, colour only from the pictures.
+   ------------------------------------------------------------------------- */
+
+/* --- The hub -------------------------------------------------------------- */
+
+.occasion-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-8); }
+
+.occasion {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: var(--sp-6);
+  align-items: center;
+}
+/* Alternating sides, so a long page of these has a rhythm rather than a
+   left-hand column of pictures marching down it. */
+.occasion--flip .occasion__media { order: 2; }
+@media (max-width: 52rem) {
+  .occasion,
+  .occasion--flip { grid-template-columns: 1fr; gap: var(--sp-4); }
+  .occasion--flip .occasion__media { order: 0; }
+}
+
+.occasion__media { display: block; overflow: hidden; background: var(--c-placeholder); }
+.occasion__media img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+.occasion:hover .occasion__media img { transform: scale(1.03); }
+
+.occasion__body { display: grid; gap: var(--sp-3); align-content: center; }
+.occasion__kicker {
+  font-family: var(--font-heading);
+  font-size: var(--fs-body-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--c-fg-muted);
+}
+.occasion__title {
+  margin: 0;
+  font-size: clamp(1.75rem, 1.1rem + 2.4vw, 3rem);
+  line-height: 1.02;
+}
+.occasion__title a { text-decoration: none; }
+.occasion__title a::after {
+  /* The whole tile is clickable, but only the heading is a link — one link per
+     destination keeps a screen reader's link list readable. */
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.occasion { position: relative; }
+.occasion__lede { margin: 0; max-width: 44ch; }
+.occasion__cta {
+  justify-self: start;
+  padding-bottom: 0.35rem;
+  border-bottom: 2px solid currentColor;
+  font-family: var(--font-heading);
+  font-size: var(--fs-body-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+/* --- Service hero --------------------------------------------------------- */
+
+/* Same construction as the home hero: the photograph is taken out of flow so
+   it cannot set the height, and the section decides that for itself. A portrait
+   phone photograph is over two thousand pixels tall at this width, and left in
+   flow it pushes the title clean off the screen. */
+.work-hero {
+  position: relative;
+  display: grid;
+  align-items: end;
+  min-height: min(72svh, 42rem);
+  color: var(--c-fg-invert);
+  isolation: isolate;
+}
+.work-hero__media { position: absolute; inset: 0; z-index: -2; }
+.work-hero__media img { width: 100%; height: 100%; object-fit: cover; }
+.work-hero::after {
+  /* A wash rather than a flat overlay: the photograph keeps its top half and
+     the words at the bottom stay legible over whatever is behind them. */
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.74) 0%, rgba(0, 0, 0, 0.14) 46%,
+                              rgba(0, 0, 0, 0.04) 66%, rgba(0, 0, 0, 0.46) 100%);
+}
+.work-hero__body {
+  display: grid;
+  gap: var(--sp-3);
+  padding-block: clamp(2.5rem, 7vh, 5rem);
+}
+.work-hero__kicker {
+  font-family: var(--font-heading);
+  font-size: var(--fs-body-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+.work-hero__title {
+  margin: 0;
+  font-size: clamp(2.5rem, 1.2rem + 5.6vw, 5.5rem);
+  line-height: 0.98;
+  text-transform: uppercase;
+}
+.work-hero__lede { margin: 0; max-width: 46ch; font-size: var(--fs-h3); line-height: 1.35; }
+
+/* --- Intro and what's included -------------------------------------------- */
+
+.work-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: var(--sp-7);
+  align-items: start;
+}
+@media (max-width: 52rem) {
+  .work-intro { grid-template-columns: 1fr; gap: var(--sp-5); }
+}
+.work-intro__text { max-width: 46ch; }
+.work-intro__text p { margin: 0 0 var(--sp-4); }
+.work-intro__text p:last-child { margin-bottom: 0; }
+
+.work-made { padding: var(--sp-5); background: var(--c-bg-alt); }
+.work-made h2 {
+  margin: 0 0 var(--sp-4);
+  font-family: var(--font-heading);
+  font-size: var(--fs-body-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+.work-made ul { list-style: none; margin: 0; padding: 0; }
+.work-made li {
+  padding: var(--sp-3) 0;
+  border-top: 1px solid var(--c-line);
+  font-size: var(--fs-body-sm);
+}
+.work-made li:first-child { border-top: 0; padding-top: 0; }
+
+.work-section-head {
+  margin: 0 0 var(--sp-5);
+  font-family: var(--font-heading);
+  font-size: var(--fs-h2);
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+/* --- Gallery -------------------------------------------------------------
+   Not a uniform grid: a contact sheet of phone photographs is what a uniform
+   grid produces. Every so often a cell takes two columns, so the page has some
+   shape and a good picture gets to be big.
+   ------------------------------------------------------------------------- */
+
+.work-gallery {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-3);
+}
+@media (max-width: 52rem) {
+  .work-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.work-gallery__cell {
+  position: relative;
+  overflow: hidden;
+  background: var(--c-placeholder);
+}
+.work-gallery__cell img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  display: block;
+}
+.work-gallery__cell.is-wide { grid-column: span 2; }
+.work-gallery__cell.is-wide img { aspect-ratio: 3 / 2; }
+@media (max-width: 34rem) {
+  /* Two narrow columns make a wide cell narrower than a tall one, which looks
+     like a mistake. On the smallest screens everything is one column. */
+  .work-gallery { grid-template-columns: 1fr; }
+  .work-gallery__cell.is-wide { grid-column: auto; }
+  .work-gallery__cell.is-wide img { aspect-ratio: 3 / 4; }
+}
+
+.work-gallery__caption {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  padding: var(--sp-3);
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.68), transparent);
+  color: var(--c-fg-invert);
+  font-size: var(--fs-body-sm);
+}
+
+/* --- Case tiles ----------------------------------------------------------- */
+
+.case-strip {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: var(--sp-4);
+}
+
+.case-tile { display: block; position: relative; text-decoration: none; }
+.case-tile__media { display: block; overflow: hidden; background: var(--c-placeholder); }
+.case-tile__media img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.6s ease;
+}
+.case-tile:hover .case-tile__media img { transform: scale(1.04); }
+
+/* The name sits over the picture, bottom-left, exactly as the reference site
+   labels its case tiles. */
+.case-tile__label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  gap: 0.15rem;
+  padding: var(--sp-4);
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.86) 0%, rgba(0, 0, 0, 0.45) 45%,
+                              rgba(0, 0, 0, 0) 100%);
+  color: var(--c-fg-invert);
+}
+.case-tile__name {
+  font-family: var(--font-heading);
+  font-size: var(--fs-h3);
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+.case-tile__note {
+  font-size: var(--fs-body-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+/* --- Case study ----------------------------------------------------------- */
+
+.case-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--sp-7);
+  align-items: start;
+}
+@media (max-width: 52rem) {
+  .case-head { grid-template-columns: 1fr; gap: var(--sp-5); }
+}
+.case-head__text { max-width: 46ch; }
+.case-head__text h1 {
+  margin: var(--sp-2) 0 var(--sp-4);
+  font-size: clamp(2.25rem, 1.2rem + 4vw, 4rem);
+  line-height: 1;
+  text-transform: uppercase;
+}
+.case-head__text p { margin: 0 0 var(--sp-4); }
+.case-head__kicker {
+  font-family: var(--font-heading);
+  font-size: var(--fs-body-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--c-fg-muted);
+}
+.case-head__made { list-style: none; margin: var(--sp-5) 0 0; padding: 0; }
+.case-head__made li {
+  padding: var(--sp-3) 0;
+  border-top: 1px solid var(--c-line);
+  font-size: var(--fs-body-sm);
+}
+.case-head__media { overflow: hidden; background: var(--c-placeholder); }
+.case-head__media img { width: 100%; display: block; }
+
+.section--flush-bottom { padding-bottom: 0; }
+
+/* --- Enquiry -------------------------------------------------------------- */
+
+.enquire {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: var(--sp-7);
+  align-items: start;
+}
+@media (max-width: 56rem) {
+  .enquire { grid-template-columns: 1fr; gap: var(--sp-5); }
+}
+.enquire__pitch h2 {
+  margin: 0 0 var(--sp-4);
+  font-family: var(--font-heading);
+  font-size: var(--fs-h2);
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+.enquire__pitch p { margin: 0 0 var(--sp-4); max-width: 40ch; }
+.enquire__aside { font-size: var(--fs-body-sm); opacity: 0.8; }
+
+.enquire__form { display: grid; gap: var(--sp-4); }
+.enquire__form .btn { justify-self: start; }
+/* The form sits on the inverted band, so its fields have to invert with it. */
+.on-invert .enquire__form .field {
+  background: transparent;
+  color: var(--c-fg-invert);
+  border-color: var(--c-line-invert);
+}
+.on-invert .enquire__form .field:focus-visible { outline-color: var(--c-fg-invert); }
+.on-invert .enquire__form .formfield__hint { color: var(--c-fg-invert-muted); }
+.on-invert .enquire__form option { color: var(--c-fg); }
+
+/* The case carousel on the home page reuses the tiles from the events page —
+   one definition, so a change to how a case looks lands in both places. */
+.section--flush-top { padding-top: 0; }
+
+/* --- Shop -> bespoke work ------------------------------------------------- */
+
+.work-crosslink {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+  gap: var(--sp-6);
+  align-items: center;
+}
+@media (max-width: 52rem) {
+  .work-crosslink { grid-template-columns: 1fr; gap: var(--sp-4); }
+}
+.work-crosslink h2 {
+  margin: var(--sp-2) 0 var(--sp-3);
+  font-family: var(--font-heading);
+  font-size: var(--fs-h2);
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+.work-crosslink p { margin: 0 0 var(--sp-4); }
+.work-crosslink__kicker {
+  font-family: var(--font-heading);
+  font-size: var(--fs-body-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--c-fg-muted);
+}
+.work-crosslink__media { display: block; overflow: hidden; background: var(--c-placeholder); }
+.work-crosslink__media img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }

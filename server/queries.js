@@ -227,8 +227,84 @@ function cardTemplateForProduct(productSlug) {
   return row ? cardTemplate(row.slug) : null;
 }
 
+/* --- Event work ----------------------------------------------------------- */
+
+const HERO_SQL = `
+  SELECT srcset, width, height, shape, alt FROM work_images
+  WHERE category = ? ORDER BY featured DESC, sort_order LIMIT 1`;
+
+function hydrateImage(row) {
+  return row ? { ...row, srcset: row.srcset } : null;
+}
+
+/**
+ * Work categories of a kind, each with the image that leads it.
+ *
+ * A case study borrows nothing from its parent: it has its own photographs, so
+ * the hero query is the same either way.
+ */
+function workCategories(kind = null) {
+  const rows = (kind
+    ? db.prepare("SELECT * FROM work_categories WHERE kind = ? AND active = 1 ORDER BY sort_order")
+      .all(kind)
+    : db.prepare("SELECT * FROM work_categories WHERE active = 1 ORDER BY sort_order").all());
+
+  const hero = db.prepare(HERO_SQL);
+  const count = db.prepare("SELECT COUNT(*) AS n FROM work_images WHERE category = ?");
+
+  return rows.map((c) => ({
+    ...c,
+    made: safeList(c.made),
+    hero: hydrateImage(hero.get(c.slug)),
+    image_count: count.get(c.slug).n,
+  }));
+}
+
+/** One category, with every photograph and — for a service — its case studies. */
+function workCategory(slug) {
+  const c = db.prepare("SELECT * FROM work_categories WHERE slug = ? AND active = 1").get(slug);
+  if (!c) return null;
+
+  const images = db.prepare(
+    "SELECT * FROM work_images WHERE category = ? ORDER BY sort_order").all(slug);
+
+  const children = db.prepare(
+    "SELECT * FROM work_categories WHERE parent = ? AND active = 1 ORDER BY sort_order").all(slug);
+
+  const hero = db.prepare(HERO_SQL);
+  const count = db.prepare("SELECT COUNT(*) AS n FROM work_images WHERE category = ?");
+
+  return {
+    ...c,
+    made: safeList(c.made),
+    images,
+    // A service page shows its own photographs; the events page has none of
+    // its own and shows its cases' instead, which is why this is not empty for
+    // a parent with no images.
+    children: children.map((k) => ({
+      ...k,
+      made: safeList(k.made),
+      hero: hydrateImage(hero.get(k.slug)),
+      image_count: count.get(k.slug).n,
+    })),
+    parent_category: c.parent
+      ? db.prepare("SELECT slug, title FROM work_categories WHERE slug = ?").get(c.parent)
+      : null,
+  };
+}
+
+function safeList(raw) {
+  try {
+    const v = JSON.parse(raw || "[]");
+    return Array.isArray(v) ? v : [];
+  } catch {
+    return [];
+  }
+}
+
 module.exports = {
   productsByCollection, allProducts, collections, media, videosByFile,
   productBySlug, variantId, collectionsWithCovers, collectionBySlug,
   cardTemplate, cardLayoutSlugs, cardTemplates, cardTemplateForProduct,
+  workCategories, workCategory,
 };

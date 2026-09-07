@@ -59,7 +59,7 @@ function collectionsIndex({ collections, currency }) {
 
 /* --- Collection ----------------------------------------------------------- */
 
-function collection({ collection: c, products, currency }) {
+function collection({ collection: c, products, currency, related = null }) {
   return html`
   <section class="section section--tight">
     ${pageHead({
@@ -74,6 +74,36 @@ function collection({ collection: c, products, currency }) {
             ${products.map((p) => productCard(p, currency))}
           </div>`
         : html`<p class="measure">Nothing in this collection just yet.</p>`}
+    </div>
+  </section>
+  ${related ? relatedWork(related) : ""}`;
+}
+
+/**
+ * A pointer from a collection to the bespoke work behind it.
+ *
+ * Someone browsing cakes is a plausible wedding-cake enquiry, but the shop
+ * cannot sell them one — it is quoted. Rather than leave that a dead end, the
+ * collection says where the made-to-order version lives.
+ */
+function relatedWork(work) {
+  return html`
+  <section class="section section--tight section--alt">
+    <div class="wrap work-crosslink" data-reveal>
+      <div>
+        <span class="work-crosslink__kicker">${work.kicker}</span>
+        <h2>${work.title}</h2>
+        <p class="measure">${work.lede}</p>
+        <a class="btn-text" href="/occasions/${work.slug}">See the work</a>
+      </div>
+      ${work.hero
+        ? html`<a class="work-crosslink__media" href="/occasions/${work.slug}"
+                  tabindex="-1" aria-hidden="true">
+            ${image({ srcset: work.hero.srcset, alt: "",
+                      sizes: "(min-width: 52rem) 30vw, 100vw",
+                      width: work.hero.width, height: work.hero.height })}
+          </a>`
+        : ""}
     </div>
   </section>`;
 }
@@ -311,4 +341,6 @@ function cart({ summary, currency, notice }) {
   </section>`;
 }
 
-module.exports = { collectionsIndex, collection, product, cart, breadcrumbs, pageHead };
+module.exports = {
+  collectionsIndex, collection, product, cart, breadcrumbs, pageHead, relatedWork,
+};

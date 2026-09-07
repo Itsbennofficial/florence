@@ -32,6 +32,32 @@
       "href": "/collections/cakes"
     },
     {
+      "label": "Occasions",
+      "href": "/occasions",
+      "children": [
+        {
+          "label": "Weddings",
+          "href": "/occasions/weddings"
+        },
+        {
+          "label": "Wedding cakes",
+          "href": "/occasions/wedding-cakes"
+        },
+        {
+          "label": "Birthdays",
+          "href": "/occasions/celebrations"
+        },
+        {
+          "label": "Airport welcomes",
+          "href": "/occasions/airport-welcomes"
+        },
+        {
+          "label": "Events & activations",
+          "href": "/occasions/events"
+        }
+      ]
+    },
+    {
       "label": "Date Night",
       "href": "/collections/date-night-stays"
     },
@@ -117,8 +143,8 @@
       "body": "From brand launches and influencer gifting to pop-ups and press days, Florence builds floral moments that get shared. We work with teams across Nairobi to style spaces and surprise guests.",
       "close": "Planning something? We'd love to hear about it.",
       "cta": {
-        "label": "Enquire about your event",
-        "href": "/contact?topic=events"
+        "label": "See the event work",
+        "href": "/occasions/events"
       },
       "video": "clip-03.mp4"
     },
@@ -178,6 +204,14 @@
           {
             "label": "Personalised cards",
             "href": "/cards"
+          },
+          {
+            "label": "Weddings",
+            "href": "/occasions/weddings"
+          },
+          {
+            "label": "Occasions",
+            "href": "/occasions"
           }
         ]
       },

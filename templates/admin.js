@@ -16,6 +16,7 @@ const NAV = [
   ["/admin", "Overview"],
   ["/admin/orders", "Orders"],
   ["/admin/print", "Print queue"],
+  ["/admin/enquiries", "Enquiries"],
   ["/admin/prices", "Prices"],
   ["/admin/shipping", "Shipping"],
   ["/admin/cards", "Cards"],
@@ -129,6 +130,11 @@ function overview({ data, actions }) {
       ["Products", data.catalog.products],
       ["Variants", data.catalog.variants],
       ["Hand-set prices", data.catalog.manualPrices],
+    ])}
+    ${card("Enquiries", [
+      ["Waiting", data.enquiries.unanswered],
+      ["Total", data.enquiries.total],
+      ["Won", data.enquiries.won],
     ])}
     ${card("Customers", [
       ["Accounts", data.accounts.total],
@@ -469,6 +475,73 @@ function printQueue({ rows, includeDone }) {
     : html`<p class="adm__note">Nothing waiting to print.</p>`}`;
 }
 
+/* --- Enquiries ------------------------------------------------------------ */
+
+const ENQUIRY_FIELDS = [
+  ["event_date", "Date"], ["venue", "Venue / flight"], ["guests", "Guests / name"],
+];
+
+function enquiries({ rows, status, statuses, counts }) {
+  return html`
+  <p class="adm__note">
+    Enquiries about weddings, cakes, birthdays, airport welcomes and events.
+    Every one is emailed as it arrives; this is the copy that cannot be lost to
+    a spam folder.
+  </p>
+
+  <div class="adm__cards">
+    ${card("By status", statuses.map((s) => [
+      s, (counts.find((c) => c.status === s) || { n: 0 }).n,
+    ]))}
+  </div>
+
+  <form class="adm__filters" method="get" action="/admin/enquiries">
+    <label class="visually-hidden" for="status">Status</label>
+    <select id="status" name="status">
+      <option value="">Any status</option>
+      ${statuses.map((s) => html`<option value="${s}" ${s === status ? raw("selected") : ""}>
+        ${s}
+      </option>`)}
+    </select>
+    <button type="submit">Filter</button>
+    ${status ? html`<a class="adm__link" href="/admin/enquiries">Clear</a>` : ""}
+  </form>
+
+  ${rows.length
+    ? html`<table class="adm__table">
+        <thead><tr>
+          <th>Reference</th><th>About</th><th>Who</th><th>Details</th>
+          <th>Message</th><th>Status</th>
+        </tr></thead>
+        <tbody>
+          ${rows.map((e) => html`<tr>
+            <td class="mono">${e.reference}<br>
+                <span class="adm__muted">${String(e.created_at).slice(0, 16)}</span></td>
+            <td>${e.category}</td>
+            <td>${e.name}<br>
+                <a class="adm__link" href="mailto:${e.email}">${e.email}</a>
+                ${e.phone ? html`<br><span class="adm__muted">${e.phone}</span>` : ""}</td>
+            <td class="adm__muted">
+              ${ENQUIRY_FIELDS.filter(([k]) => e[k]).map(([k, label]) =>
+                html`${label}: ${e[k]}<br>`)}
+            </td>
+            <td><div class="adm__clip">${e.message}</div></td>
+            <td>
+              <form class="adm__stack" method="post" action="/admin/enquiries/status">
+                <input type="hidden" name="id" value="${e.id}">
+                <select name="status">
+                  ${statuses.map((s) => html`<option value="${s}"
+                    ${s === e.status ? raw("selected") : ""}>${s}</option>`)}
+                </select>
+                <button type="submit">Set</button>
+              </form>
+            </td>
+          </tr>`)}
+        </tbody>
+      </table>`
+    : html`<p class="adm__note">No enquiries yet.</p>`}`;
+}
+
 /* --- Prices --------------------------------------------------------------- */
 
 function prices({ rows, collections, collection, notice }) {
@@ -662,6 +735,6 @@ function jobs({ rows, kind, kinds }) {
 }
 
 module.exports = {
-  shell, signIn, overview, orders, orderDetail, printQueue,
+  shell, signIn, overview, orders, orderDetail, printQueue, enquiries,
   prices, shippingRates, cards, jobs, NAV,
 };

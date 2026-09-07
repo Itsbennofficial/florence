@@ -626,6 +626,94 @@ const MIGRATIONS = [
       CREATE UNIQUE INDEX idx_card_zones_slot ON card_zones(layout_id, sort_order);
     `,
   },
+  {
+    name: "012-work",
+    up: `
+      -- Florence's event work: weddings, wedding cakes, birthdays, airport
+      -- welcomes, and the floral accessories made for named events.
+      --
+      -- Deliberately not products. None of this has a price on a shelf — a
+      -- wedding is quoted, and a brand activation is scoped — so modelling it
+      -- as variants and prices would force a number where the business does
+      -- not have one, and put an "Add to cart" on a thing you cannot buy that
+      -- way. It is a body of work with an enquiry attached.
+      CREATE TABLE work_categories (
+        slug        TEXT PRIMARY KEY,
+        title       TEXT NOT NULL,
+        -- 'service' has its own page and an enquiry form. 'case' is a named
+        -- job shown as proof, and is what the home page's case carousel and
+        -- the events page draw on.
+        kind        TEXT NOT NULL DEFAULT 'service',
+        kicker      TEXT NOT NULL DEFAULT '',
+        lede        TEXT NOT NULL DEFAULT '',
+        body        TEXT NOT NULL DEFAULT '',
+        client      TEXT NOT NULL DEFAULT '',
+        -- What we actually made, as a JSON array of short lines.
+        made        TEXT NOT NULL DEFAULT '[]',
+        parent      TEXT REFERENCES work_categories(slug),
+        sort_order  INTEGER NOT NULL DEFAULT 0,
+        active      INTEGER NOT NULL DEFAULT 1
+      );
+
+      CREATE TABLE work_images (
+        id          INTEGER PRIMARY KEY,
+        category    TEXT NOT NULL REFERENCES work_categories(slug) ON DELETE CASCADE,
+        srcset      TEXT NOT NULL,          -- JSON: [{w, src}]
+        width       INTEGER NOT NULL,
+        height      INTEGER NOT NULL,
+        shape       TEXT NOT NULL DEFAULT 'portrait',
+        alt         TEXT NOT NULL DEFAULT '',
+        caption     TEXT NOT NULL DEFAULT '',
+        -- A featured image leads its category: the page hero, the tile in a
+        -- carousel, the picture on the hub.
+        featured    INTEGER NOT NULL DEFAULT 0,
+        sort_order  INTEGER NOT NULL DEFAULT 0
+      );
+      -- Position within a category is the natural key: the seed updates in
+      -- place rather than renumbering, because a featured image is named by
+      -- its position and renumbering would quietly move it.
+      CREATE UNIQUE INDEX idx_work_images ON work_images(category, sort_order);
+
+      -- An enquiry about a service. Kept rather than only emailed: an email
+      -- that bounces or is filed wrongly is an enquiry lost, and this is the
+      -- top of the funnel for the most valuable work the business does.
+      CREATE TABLE enquiries (
+        id          INTEGER PRIMARY KEY,
+        reference   TEXT NOT NULL UNIQUE,
+        category    TEXT NOT NULL DEFAULT '',
+        name        TEXT NOT NULL,
+        email       TEXT NOT NULL,
+        phone       TEXT NOT NULL DEFAULT '',
+        event_date  TEXT NOT NULL DEFAULT '',
+        venue       TEXT NOT NULL DEFAULT '',
+        guests      TEXT NOT NULL DEFAULT '',
+        budget      TEXT NOT NULL DEFAULT '',
+        message     TEXT NOT NULL DEFAULT '',
+        status      TEXT NOT NULL DEFAULT 'new',   -- new | answered | won | lost
+        created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+      CREATE INDEX idx_enquiries_new ON enquiries(status, created_at DESC);
+    `,
+  },
+  {
+    name: "013-enquiry-heading",
+    up: `
+      -- The line above the enquiry form, written rather than derived. It used
+      -- to be made by singularising the category title, which turned "Events
+      -- and brand activations" into "...brand activation".
+      ALTER TABLE work_categories ADD COLUMN enquiry_heading TEXT NOT NULL DEFAULT '';
+    `,
+  },
+  {
+    name: "014-gallery-heading",
+    up: `
+      -- The heading over a category's photographs, written rather than
+      -- assembled. "<Title> we've done" works for weddings and reads badly for
+      -- everything else — "Airport welcomes we've done" being the one that
+      -- made the point.
+      ALTER TABLE work_categories ADD COLUMN gallery_heading TEXT NOT NULL DEFAULT '';
+    `,
+  },
 ];
 
 function migrate() {

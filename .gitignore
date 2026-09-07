@@ -3,6 +3,10 @@ data/*.db
 data/*.db-wal
 data/*.db-shm
 data/uploads/
+# Rendered print files and outbound mail: both are generated, both are
+# regenerated on demand, and neither belongs in a repository.
+data/print/
+data/mail/
 
 # Derived media. Regenerate from the client's gallery with:
 #   python3 tools/import_gallery.py && python3 tools/make_hero.py
@@ -11,6 +15,10 @@ public/img/products/
 public/img/gallery/
 public/img/video/
 public/img/hero/
+# Event photography. Regenerate with:
+#   python3 tools/import_work.py && node server/seed_work.js
+public/img/work/
 
 node_modules/
 *.log
+data/.work-src/

@@ -23,6 +23,8 @@ const orders = require("./orders");
 const checkoutTpl = require("../templates/checkout");
 const contentTpl = require("../templates/content");
 const accountTpl = require("../templates/account");
+const workTpl = require("../templates/work");
+const enquiries = require("./enquiries");
 const mailTpl = require("../templates/mail");
 const accounts = require("./accounts");
 const admin = require("./admin");
@@ -179,6 +181,8 @@ function routeHome(req, res, url, ctx) {
       clips: q.videosByFile(),
       hero,
       currency: ctx.currency,
+      // The named jobs, for the case carousel.
+      cases: q.workCategories("case"),
     }),
   }));
 }
@@ -195,6 +199,13 @@ function routeCollectionsIndex(req, res, url, ctx) {
   }));
 }
 
+/** Shop collection -> the bespoke work behind it. */
+const COLLECTION_WORK = {
+  cakes: "wedding-cakes",
+  seasonal: "weddings",
+  "gallery-edit": "events",
+};
+
 function routeCollection(req, res, url, ctx, slug) {
   const c = q.collectionBySlug(slug);
   if (!c) return routeNotFound(req, res, url, ctx);
@@ -207,6 +218,11 @@ function routeCollection(req, res, url, ctx, slug) {
       collection: c,
       products: q.productsByCollection(slug, ctx.currency, 60),
       currency: ctx.currency,
+      // A collection that has a made-to-order counterpart points at it, so
+      // browsing cakes is not a dead end for someone planning a wedding.
+      related: COLLECTION_WORK[slug]
+        ? q.workCategories("service").find((w) => w.slug === COLLECTION_WORK[slug]) || null
+        : null,
     }),
   }));
 }
@@ -1387,6 +1403,31 @@ const routeAdminPrintRerender = guarded(async (req, res, url) => {
   return redirect(res, "/admin/print?notice=print_queued");
 });
 
+const routeAdminEnquiries = guarded((req, res, url) => {
+  const status = url.searchParams.get("status") || null;
+  adminPage(res, {
+    title: "Enquiries",
+    active: "/admin/enquiries",
+    notice: ADMIN_NOTICES[url.searchParams.get("notice")] || null,
+    body: adminTpl.enquiries({
+      rows: enquiries.list({ status }),
+      status,
+      statuses: enquiries.STATUSES,
+      counts: enquiries.counts(),
+    }),
+  });
+});
+
+const routeAdminEnquiryStatus = guarded(async (req, res, url) => {
+  const form = await readForm(req);
+  const id = Number(form?.get("id"));
+  const status = form?.get("status");
+  if (Number.isInteger(id) && enquiries.setStatus(id, status).ok) {
+    admin.logAction("enquiry_status", `enquiry ${id}`, status);
+  }
+  return redirect(res, "/admin/enquiries?notice=status_changed");
+});
+
 const routeAdminPrices = guarded((req, res, url) => {
   const collection = url.searchParams.get("collection") || null;
   adminPage(res, {
@@ -1529,6 +1570,118 @@ const routeAdminFxRefresh = guarded(async (req, res, url) => {
   }
 });
 
+/* --- Event work ----------------------------------------------------------- */
+
+function routeOccasions(req, res, url, ctx) {
+  sendHtml(res, layout({
+    ...shell(ctx, url),
+    title: "Occasions",
+    description: "Weddings, wedding cakes, birthdays, airport welcomes and brand activations — flowers for the days people plan for.",
+    body: workTpl.occasions({ services: q.workCategories("service") }),
+  }));
+}
+
+function renderWork(res, url, ctx, category, extra = {}) {
+  const isCase = category.kind === "case";
+  sendHtml(res, layout({
+    ...shell(ctx, url),
+    title: category.title,
+    description: category.lede,
+    // A service page opens on a full-bleed photograph, so the header sits over
+    // it exactly as it does on the home page's hero.
+    overHero: !isCase && category.images.length > 0,
+    body: isCase
+      ? workTpl.caseStudy({ category, brand: config.brand, ...extra })
+      : workTpl.service({ category, brand: config.brand, ...extra }),
+  }));
+}
+
+function routeWork(req, res, url, ctx, slug) {
+  const category = q.workCategory(slug);
+  if (!category) return routeNotFound(req, res, url, ctx);
+  renderWork(res, url, ctx, category);
+}
+
+/**
+ * An enquiry about a service.
+ *
+ * Stored *and* emailed. The email is how the team hears about it today; the
+ * row is so that an email which bounces, or is filed into the wrong folder, is
+ * not an enquiry lost — and this is the top of the funnel for the most
+ * valuable work the business does.
+ */
+async function routeEnquire(req, res, url, ctx, slug) {
+  const category = q.workCategory(slug);
+  if (!category) return routeNotFound(req, res, url, ctx);
+
+  const form = await readForm(req);
+  if (!form) return redirect(res, `/occasions/${slug}`);
+
+  const clean = (k, max = 200) => String(form.get(k) || "")
+    .replace(/[^\P{C}\n]/gu, " ").trim().slice(0, max);
+
+  const values = {
+    name: clean("name", 120),
+    email: clean("email", 320),
+    phone: clean("phone", 40),
+    event_date: clean("event_date", 40),
+    venue: clean("venue", 200),
+    guests: clean("guests", 120),
+    message: clean("message", 4000),
+  };
+
+  const errors = {};
+  if (values.name.length < 2) errors.name = "Tell us your name.";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(values.email)) {
+    errors.email = "We need a working email to reply to.";
+  }
+  if (values.message.length < 10) errors.message = "A little more detail, please.";
+
+  // Bots fill the hidden field. They get the same thank-you page and nothing
+  // is stored or sent, so the response teaches them nothing.
+  const trapped = String(form.get("company") || "").length > 0;
+
+  if (Object.keys(errors).length && !trapped) {
+    return renderWork(res, url, ctx, category, { values, errors });
+  }
+
+  if (!trapped) {
+    const saved = enquiries.create({ category: slug, ...values });
+    // The form's labels, shortened for the email: a form can afford
+    // "Flight number, if you have it" and a column of colons cannot.
+    const labels = Object.fromEntries(
+      (workTpl.FIELDS[slug] || workTpl.FIELDS.events)
+        .map(([name, label]) => [name, label.split(",")[0]])
+    );
+    const used = ["event_date", "venue", "guests"].filter((k) => values[k]);
+    const pad = Math.max(6, ...used.map((k) => (labels[k] || k).length));
+    const line = (k, fallback) => `${(labels[k] || fallback).padEnd(pad)} : ${values[k]}`;
+    jobs.sendMail({
+      to: config.brand.email,
+      replyTo: { name: values.name, email: values.email },
+      subject: `${category.title} enquiry from ${values.name} (${saved.reference})`,
+      text: [
+        `${category.title} enquiry — ${saved.reference}`,
+        "",
+        `${"From".padEnd(pad)} : ${values.name} <${values.email}>`,
+        values.phone ? `${"Phone".padEnd(pad)} : ${values.phone}` : "",
+        values.event_date ? line("event_date", "Date") : "",
+        values.venue ? line("venue", "Venue") : "",
+        values.guests ? line("guests", "Guests") : "",
+        "",
+        values.message,
+        "",
+        `Saved as ${saved.reference}. Reply to this email to answer them directly.`,
+      ].filter(Boolean).join("\n"),
+      key: `enquiry:${saved.id}`,
+    });
+  }
+
+  // Re-render the page with the form replaced by the thank-you, rather than
+  // redirecting: the customer stays with the photographs they were looking at.
+  return renderWork(res, url, ctx, category, { sent: true });
+}
+
 function routeNotFound(req, res, url, ctx) {
   sendHtml(res, layout({
     ...shell(ctx, url),
@@ -1576,6 +1729,8 @@ const ROUTES = [
   { method: "POST", pattern: /^\/admin\/print\/queue$/,       handler: routeAdminPrintQueueOne },
   { method: "POST", pattern: /^\/admin\/print\/rerender$/,    handler: routeAdminPrintRerender },
   { method: "GET",  pattern: /^\/admin\/print\/([a-f0-9]{32})$/, handler: routeAdminPrintFile },
+  { method: "GET",  pattern: /^\/admin\/enquiries$/,          handler: routeAdminEnquiries },
+  { method: "POST", pattern: /^\/admin\/enquiries\/status$/,   handler: routeAdminEnquiryStatus },
   { method: "GET",  pattern: /^\/admin\/prices$/,             handler: routeAdminPrices },
   { method: "POST", pattern: /^\/admin\/prices$/,             handler: routeAdminPricesSave },
   { method: "GET",  pattern: /^\/admin\/shipping$/,           handler: routeAdminShipping },
@@ -1591,6 +1746,9 @@ const ROUTES = [
   { method: "POST", pattern: /^\/account\/reminder$/,     handler: routeAddReminder },
   { method: "POST", pattern: /^\/account\/reminder\/delete$/, handler: routeDeleteReminder },
   { method: "POST", pattern: /^\/account\/address\/delete$/,  handler: routeDeleteAddress },
+  { method: "GET",  pattern: /^\/occasions$/,                    handler: routeOccasions },
+  { method: "GET",  pattern: /^\/occasions\/([a-z0-9-]+)$/,       handler: routeWork },
+  { method: "POST", pattern: /^\/occasions\/([a-z0-9-]+)$/,       handler: routeEnquire },
   { method: "GET",  pattern: /^\/contact$/,              handler: routeContact },
   { method: "POST", pattern: /^\/contact$/,              handler: routeContactSubmit },
   { method: "GET",  pattern: /^\/pages\/([a-z0-9-]+)$/,  handler: routeContentPage },

@@ -1,7 +1,8 @@
 "use strict";
 
 const { html } = require("../server/render");
-const { image, picture, carousel, productCard, faq, icons } = require("./components");
+const { image, picture, carousel, productCard, faq, icons, sectionHead, mediaPlaceholder } =
+  require("./components");
 
 /** Muted, looping background clip. Below the fold, so nothing preloads. */
 function clipVideo(clip) {
@@ -10,7 +11,7 @@ function clipVideo(clip) {
     autoplay muted loop playsinline preload="none" disablepictureinpicture></video>`;
 }
 
-function home({ content, featured, gallery, clips, hero, currency }) {
+function home({ content, featured, gallery, clips, hero, currency, cases = [] }) {
   const h = content.home;
 
   return html`
@@ -133,6 +134,34 @@ function home({ content, featured, gallery, clips, hero, currency }) {
       <div class="split__media">${clipVideo(clips.get(h.events.video))}</div>
     </div>
   </section>
+
+  <!-- 9b. Case carousel: named jobs, with the name over the picture. This is
+       the one section of the reference layout that had nothing to put in it
+       until the event photography arrived. -->
+  ${cases.length
+    ? html`<section class="section section--tight section--flush-top">
+        <div class="wrap">
+          ${sectionHead({ label: "Recent work", href: "/occasions/events" })}
+        </div>
+        ${carousel({
+          id: "cases",
+          bleed: true,
+          cardWidth: "clamp(16rem, 30vw, 24rem)",
+          items: cases.map((c) => html`<a class="case-tile" href="/occasions/${c.slug}">
+            <span class="case-tile__media">
+              ${c.hero
+                ? image({ srcset: c.hero.srcset, alt: "", sizes: "(min-width: 60rem) 30vw, 80vw",
+                          width: c.hero.width, height: c.hero.height })
+                : mediaPlaceholder(c.title)}
+            </span>
+            <span class="case-tile__label">
+              <span class="case-tile__name">${c.title}</span>
+              <span class="case-tile__note">${c.kicker}</span>
+            </span>
+          </a>`),
+        })}
+      </section>`
+    : ""}
 
   <!-- 10. FAQ. -->
   <section class="section section--tight">
