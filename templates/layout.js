@@ -4,14 +4,40 @@ const { html, raw, cx, toString } = require("../server/render");
 const { icons, currencySwitcher } = require("./components");
 const { config } = require("../server/config");
 
+/**
+ * A full-width dropdown in columns, for a section with more entries than a
+ * single list can hold — the card shop's sixteen occasions and its formats.
+ * Same hover/focus mechanics as the plain submenu; only the layout differs.
+ */
+function megaMenu(item) {
+  return html`<div class="header__mega">
+    <div class="wrap header__mega-inner"
+         style="${raw(`--mega-cols:${item.columns.length + (item.columns.some((c) => c.wide) ? 1 : 0)}`)}">
+      ${item.columns.map((col) => html`<div class="${cx("header__mega-col", col.wide && "header__mega-col--wide")}">
+        <p class="header__mega-title">${col.href
+          ? html`<a href="${col.href}">${col.title}</a>` : col.title}</p>
+        <ul>
+          ${col.items.map((child) => html`<li><a href="${child.href}">${child.label}</a></li>`)}
+        </ul>
+      </div>`)}
+      ${item.promo ? html`<a class="header__mega-promo" href="${item.promo.href}">
+        <span class="header__mega-promo-kicker">${item.promo.kicker}</span>
+        <span class="header__mega-promo-title">${item.promo.title}</span>
+        <span class="header__mega-promo-text">${item.promo.text}</span>
+        <span class="btn-text">${item.promo.cta}</span>
+      </a>` : ""}
+    </div>
+  </div>`;
+}
+
 function header({ nav, overHero, cartCount = 0, currency }) {
   return html`<header class="${cx("header", overHero && "header--over-hero")}" data-header>
     <div class="wrap header__inner">
       <nav class="header__nav" aria-label="Primary">
         <ul class="header__nav-list">
-          ${nav.map((item) => html`<li class="${item.children ? "has-menu" : ""}">
+          ${nav.map((item) => html`<li class="${cx(item.children && "has-menu", item.columns && "has-menu has-mega")}">
             <a class="header__nav-link" href="${item.href}">${item.label}${
-              item.children ? icons.caret : ""
+              item.children || item.columns ? icons.caret : ""
             }</a>
             ${item.children
               ? html`<ul class="header__submenu">
@@ -20,6 +46,7 @@ function header({ nav, overHero, cartCount = 0, currency }) {
                   </li>`)}
                 </ul>`
               : ""}
+            ${item.columns ? megaMenu(item) : ""}
           </li>`)}
         </ul>
       </nav>
@@ -60,6 +87,14 @@ function header({ nav, overHero, cartCount = 0, currency }) {
                   <a class="drawer__sublink" href="${child.href}">${child.label}</a>
                 </li>`)}
               </ul>`
+            : ""}
+          ${item.columns
+            ? item.columns.map((col) => html`<ul class="drawer__sublist">
+                <li class="drawer__subtitle">${col.title}</li>
+                ${col.items.map((child) => html`<li>
+                  <a class="drawer__sublink" href="${child.href}">${child.label}</a>
+                </li>`)}
+              </ul>`)
             : ""}
         </li>`)}
       </ul>

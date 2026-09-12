@@ -171,6 +171,16 @@ function httpStickerResolver(id) {
   return `/img/stickers/${id}.svg`;
 }
 
+/**
+ * Page artwork is stored as its public path (/img/card-art/<slug>/front.svg)
+ * and passes straight through for the browser. A print render running from
+ * file:// supplies its own resolver that inlines the file, exactly as it does
+ * for stickers — the same class of bug, the same fix.
+ */
+function httpArtResolver(src) {
+  return src || null;
+}
+
 /* --- Pages ---------------------------------------------------------------- */
 
 /**
@@ -179,19 +189,49 @@ function httpStickerResolver(id) {
  * print draws nothing but the artwork.
  */
 function renderPage(template, page, doc, {
-  k = 1, resolveUpload, resolveSticker = httpStickerResolver, mode = "preview",
+  k = 1, resolveUpload, resolveSticker = httpStickerResolver,
+  resolveArt = httpArtResolver, mode = "preview",
 } = {}) {
   const items = itemsByZone(doc, page.slug);
   const elements = elementsOn(doc, page.slug);
   const w = (template.width_mm * k).toFixed(3);
   const h = (template.height_mm * k).toFixed(3);
   // The customer's chosen paper wins; failing that the template's own colour.
-  const background = model.paperHex(doc.backgrounds && doc.backgrounds[page.slug])
-    || page.background_color;
+  const chosenPaper = model.paperHex(doc.backgrounds && doc.backgrounds[page.slug]);
+  const background = chosenPaper || page.background_color;
 
-  return html`<div class="card-page ${mode === "print" ? "is-print" : ""}"
+  // The design's artwork sits under everything. It is drawn 3mm past the trim
+  // on every side (see tools/make_card_art.py), so it is positioned at -3mm
+  // and sized to trim + 6mm: the overdraw is clipped by the page on screen and
+  // becomes real bleed in print. When the customer has picked a paper of
+  // their own the artwork is dropped, since it was drawn for its own paper.
+  const artSrc = chosenPaper ? null : resolveArt(page.background);
+  const bleed = template.bleed_mm || 3;
+  const art = artSrc
+    ? html`<img class="card-art" src="${artSrc}" alt="" draggable="false"
+             style="${raw(`left:${(-bleed * k).toFixed(3)}mm;top:${(-bleed * k).toFixed(3)}mm;`
+               + `width:${((template.width_mm + bleed * 2) * k).toFixed(3)}mm;`
+               + `height:${((template.height_mm + bleed * 2) * k).toFixed(3)}mm`)}">`
+    : "";
+
+  // In print the page is wrapped in a sheet the size of trim + bleed, in the
+  // same paper colour, and the page itself stops clipping: the artwork's
+  // overdraw and anything the customer hung off the trim run on into the
+  // bleed and the sheet clips at its edge. That is a real bleed rather than
+  // a trim-sized card sitting on a white border, which is what the printer
+  // used to receive.
+  const sheetOpen = mode === "print"
+    ? html`<div class="card-sheet" style="${raw(
+        `width:${((template.width_mm + bleed * 2) * k).toFixed(3)}mm;`
+        + `height:${((template.height_mm + bleed * 2) * k).toFixed(3)}mm;`
+        + `padding:${(bleed * k).toFixed(3)}mm;background:${background}`)}">`
+    : "";
+  const sheetClose = mode === "print" ? html`</div>` : "";
+
+  return html`${sheetOpen}<div class="card-page ${mode === "print" ? "is-print" : ""}"
     data-page="${page.slug}"
     style="${raw(`width:${w}mm;height:${h}mm;background:${background}`)}">
+    ${art}
     ${page.zones.map((zone) => {
       const item = items.get(zone.id);
       if (!item) return "";
@@ -209,7 +249,7 @@ function renderPage(template, page, doc, {
       </div>`;
     })}
     ${elements.map((element) => renderElement(element, { k, resolveUpload, resolveSticker }))}
-  </div>`;
+  </div>${sheetClose}`;
 }
 
 /**
@@ -237,6 +277,7 @@ function pageCss() {
 function renderDocument(template, doc, {
   resolveUpload = () => null,
   resolveSticker = httpStickerResolver,
+  resolveArt = httpArtResolver,
   target = null,
   mode = "preview",
   pages = null,
@@ -252,11 +293,13 @@ function renderDocument(template, doc, {
   const pw = (template.width_mm * k + bleed * 2).toFixed(3);
   const ph = (template.height_mm * k + bleed * 2).toFixed(3);
 
+  // body{margin:0} in both: the browser's default 8px margin is not part of
+  // the geometry the window or the @page size was computed from, and it
+  // shifted and cropped every preview by that much.
   const printCss = mode === "print"
     ? `@page{size:${pw}mm ${ph}mm;margin:0}
-       body{width:${pw}mm}
-       .card-page{margin:${bleed}mm}`
-    : `body{display:flex;flex-wrap:wrap;gap:${gap_mm}mm;padding:${gap_mm}mm}
+       body{margin:0;width:${pw}mm}`
+    : `body{margin:0;display:flex;flex-wrap:wrap;gap:${gap_mm}mm;padding:${gap_mm}mm}
        .card-page{outline:0.2mm solid rgba(0,0,0,0.15);outline-offset:0}`;
 
   return toString(html`<!doctype html>
@@ -268,12 +311,13 @@ function renderDocument(template, doc, {
 <style>${raw(printCss)}</style>
 </head>
 <body>
-${chosen.map((page) => renderPage(template, page, doc, { k, resolveUpload, resolveSticker, mode }))}
+${chosen.map((page) => renderPage(template, page, doc,
+  { k, resolveUpload, resolveSticker, resolveArt, mode }))}
 </body>
 </html>`);
 }
 
 module.exports = {
   renderPage, renderElement, renderDocument, pageCss, scaleFor, ptToMm, MM_PER_IN,
-  httpStickerResolver,
+  httpStickerResolver, httpArtResolver,
 };

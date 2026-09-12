@@ -714,6 +714,34 @@ const MIGRATIONS = [
       ALTER TABLE work_categories ADD COLUMN gallery_heading TEXT NOT NULL DEFAULT '';
     `,
   },
+  {
+    name: "015-card-categories",
+    up: `
+      -- The card shop's taxonomy. Until now the only grouping was a free-text
+      -- \`occasion\` on the template and the single \`cards\` collection — fine
+      -- for five designs, useless for forty. A category is an occasion
+      -- (Birthday, Sympathy), a format (Large, Postcard) or a trait (Funny,
+      -- Photo upload, Most popular); a template can sit in several.
+      CREATE TABLE card_categories (
+        slug        TEXT PRIMARY KEY,
+        title       TEXT NOT NULL,
+        kind        TEXT NOT NULL DEFAULT 'occasion',   -- occasion | format | trait
+        blurb       TEXT NOT NULL DEFAULT '',
+        sort_order  INTEGER NOT NULL DEFAULT 0,
+        active      INTEGER NOT NULL DEFAULT 1
+      );
+
+      CREATE TABLE card_template_categories (
+        template_slug TEXT NOT NULL REFERENCES card_templates(slug) ON DELETE CASCADE,
+        category_slug TEXT NOT NULL REFERENCES card_categories(slug) ON DELETE CASCADE,
+        PRIMARY KEY (template_slug, category_slug)
+      );
+      CREATE INDEX idx_ctc_category ON card_template_categories(category_slug);
+
+      -- Text colour a design's greeting defaults to: white on a dark paper.
+      ALTER TABLE card_templates ADD COLUMN text_ink TEXT NOT NULL DEFAULT 'ink';
+    `,
+  },
 ];
 
 function migrate() {

@@ -19,6 +19,7 @@ const render = require("./render");
  */
 
 const CHROME = process.env.CHROME_BIN || "/usr/bin/google-chrome";
+const MAGICK = process.env.MAGICK_BIN || "/usr/bin/magick";
 const RENDER_TIMEOUT_MS = 60_000;
 
 /* --- Fonts ---------------------------------------------------------------- */
@@ -72,6 +73,32 @@ function fileUploadResolver(uploads) {
  * self-contained. Cached: the set is small, fixed, and read on every render.
  */
 const stickerCache = new Map();
+
+const artCache = new Map();
+
+/**
+ * Page artwork for a local render, inlined as a data URI.
+ *
+ * The stored value is the public path (/img/card-art/<slug>/front.svg). From
+ * file:// that resolves to nothing and the artwork silently vanishes from the
+ * print — the same failure the fonts and the stickers had. Confined to the
+ * card-art directory: the path comes from the database, but it is still a
+ * path being joined onto a directory.
+ */
+function inlineArtResolver(src) {
+  if (!src) return null;
+  if (artCache.has(src)) return artCache.get(src);
+  const dir = path.join(config.publicDir, "img", "card-art");
+  const rel = String(src).replace(/^\/img\/card-art\//, "");
+  const full = path.resolve(dir, rel);
+  if (!full.startsWith(dir + path.sep) || !full.endsWith(".svg") || !fs.existsSync(full)) {
+    artCache.set(src, null);
+    return null;
+  }
+  const url = "data:image/svg+xml;base64," + fs.readFileSync(full).toString("base64");
+  artCache.set(src, url);
+  return url;
+}
 
 function inlineStickerResolver(id) {
   if (stickerCache.has(id)) return stickerCache.get(id);
@@ -160,6 +187,7 @@ async function toPdf(template, doc, { uploads = [], target = null, pages = null 
     fs.writeFileSync(htmlPath, render.renderDocument(template, doc, {
       resolveUpload: fileUploadResolver(uploads),
       resolveSticker: inlineStickerResolver,
+      resolveArt: inlineArtResolver,
       target, pages, mode: "print", fontCss: fontCss(),
     }));
 
@@ -197,6 +225,7 @@ async function toPng(template, doc, {
     fs.writeFileSync(htmlPath, render.renderDocument(template, doc, {
       resolveUpload: fileUploadResolver(uploads),
       resolveSticker: inlineStickerResolver,
+      resolveArt: inlineArtResolver,
       target, pages, mode: "preview", fontCss: fontCss(), gap_mm,
     }));
 
@@ -210,16 +239,32 @@ async function toPng(template, doc, {
     const width = Math.ceil((wMm * count + gap_mm * (count + 1)) * pxPerMm);
     const height = Math.ceil((hMm + gap_mm * 2) * pxPerMm);
 
+    // New headless keeps ~90px of a window's height for browser chrome it
+    // never draws and clamps the width to 500, so --screenshot at the exact
+    // size returned a viewport 15% shorter than the card and cut its bottom
+    // off. Render into a window with room to spare, then crop to the geometry
+    // computed above: the page is anchored top-left with no body margin, so
+    // the crop origin is exact.
+    const rawPath = path.join(dir, "card-raw.png");
     const run = await runChrome([
       ...baseArgs(dir),
-      `--screenshot=${pngPath}`,
-      `--window-size=${width},${height}`,
+      `--screenshot=${rawPath}`,
+      `--window-size=${Math.max(width, 500) + 40},${height + 160}`,
       `--force-device-scale-factor=${dpr}`,
       "--virtual-time-budget=4000",
       "file://" + htmlPath,
     ]);
+    if (!fs.existsSync(rawPath)) throw new Error(noOutput("png", run));
 
-    if (!fs.existsSync(pngPath)) throw new Error(noOutput("png", run));
+    await new Promise((resolve, reject) => {
+      execFile(MAGICK, [rawPath, "-crop", `${width * dpr}x${height * dpr}+0+0`, "+repage", pngPath],
+        { timeout: 30_000 }, (err, stdout, stderr) => {
+          if (err) {
+            err.message = `magick failed: ${err.message}\n${String(stderr).slice(0, 300)}`;
+            reject(err);
+          } else resolve();
+        });
+    });
     return fs.readFileSync(pngPath);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
@@ -228,4 +273,5 @@ async function toPng(template, doc, {
 
 module.exports = {
   toPdf, toPng, fontCss, fileUploadResolver, httpUploadResolver, inlineStickerResolver,
+  inlineArtResolver,
 };

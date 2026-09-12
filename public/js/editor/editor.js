@@ -586,7 +586,8 @@ function buildPage(page) {
   node.dataset.page = page.slug;
   node.style.width = mm(template.width_mm);
   node.style.height = mm(template.height_mm);
-  node.style.background = paperHexOf(page) || page.background_color;
+  const chosenPaper = paperHexOf(page);
+  node.style.background = chosenPaper || page.background_color;
 
   // The page's *contents* are clipped — an element hanging over the trim must
   // look trimmed, as it will be. The selection frame is a sibling of that clip
@@ -595,6 +596,24 @@ function buildPage(page) {
   const clip = document.createElement("div");
   clip.className = "ed-page__clip";
   node.append(clip);
+
+  // The design's artwork, under everything — positioned and sized exactly as
+  // the print renderer does it (see server/card/render.js renderPage), so what
+  // is drawn here is what prints. Dropped when the customer picks their own
+  // paper: the drawing was made for its own.
+  if (page.background && !chosenPaper) {
+    const bleed = template.bleed_mm || 3;
+    const art = document.createElement("img");
+    art.className = "card-art";
+    art.src = page.background;
+    art.alt = "";
+    art.draggable = false;
+    art.style.left = mm(-bleed);
+    art.style.top = mm(-bleed);
+    art.style.width = mm(template.width_mm + bleed * 2);
+    art.style.height = mm(template.height_mm + bleed * 2);
+    clip.append(art);
+  }
 
   for (const zone of zonesOn(page.slug)) {
     const item = itemFor(zone.id);

@@ -1,0 +1,40 @@
+{
+  "_comment": "The card shop's taxonomy. Occasions are what people search for; formats are how a card is made; traits cut across both. Order here is display order. A template's categories are listed on the template itself (card_designs.json / card_templates.json).",
+
+  "occasions": [
+    { "slug": "birthday",        "title": "Birthday",        "blurb": "For the day itself, and the week around it." },
+    { "slug": "anniversary",     "title": "Anniversary",     "blurb": "Another year of the two of you." },
+    { "slug": "wedding",         "title": "Wedding",         "blurb": "For the couple, from everyone who was there." },
+    { "slug": "engagement",      "title": "Engagement",      "blurb": "They said yes. Say something back." },
+    { "slug": "new-baby",        "title": "New Baby",        "blurb": "Small person, big news." },
+    { "slug": "new-home",        "title": "New Home",        "blurb": "Keys in hand, boxes everywhere." },
+    { "slug": "new-job",         "title": "New Job",         "blurb": "First day, corner office, or just a raise." },
+    { "slug": "congratulations", "title": "Congratulations", "blurb": "Whatever it was, they did it." },
+    { "slug": "graduation",      "title": "Graduation",      "blurb": "Cap, gown and the rest of their life." },
+    { "slug": "thank-you",       "title": "Thank You",       "blurb": "Two words that go further on paper." },
+    { "slug": "thinking-of-you", "title": "Thinking of You", "blurb": "No occasion needed." },
+    { "slug": "sympathy",        "title": "Sympathy",        "blurb": "When there is nothing to say, but it should still be said." },
+    { "slug": "get-well",        "title": "Get Well Soon",   "blurb": "For the bedside table." },
+    { "slug": "good-luck",       "title": "Good Luck",       "blurb": "Exams, interviews, opening nights." },
+    { "slug": "love",            "title": "Love",            "blurb": "Not just in February." },
+    { "slug": "just-a-note",     "title": "Just a Note",     "blurb": "Because a message is better than a text." }
+  ],
+
+  "formats": [
+    { "slug": "standard-cards", "title": "Standard Cards", "blurb": "A6, 105 × 148 mm. The one you know." },
+    { "slug": "large-cards",    "title": "Large Cards",    "blurb": "A5, 148 × 210 mm. Twice the card, room for everyone to sign." },
+    { "slug": "giant-cards",    "title": "Giant Cards",    "blurb": "A3, 297 × 420 mm. For the office, the team, the whole family." },
+    { "slug": "postcards",      "title": "Postcards",      "blurb": "One side to write on, no envelope. Landscape." },
+    { "slug": "ecards",         "title": "eCards",         "blurb": "Emailed on the morning you choose." }
+  ],
+
+  "traits": [
+    { "slug": "most-popular", "title": "Most Popular", "blurb": "The ones people keep sending." },
+    { "slug": "new-designs",  "title": "New Designs",  "blurb": "Fresh off the drawing board." },
+    { "slug": "funny",        "title": "Funny",        "blurb": "Gentle. We're a flower shop." },
+    { "slug": "photo-upload", "title": "Photo Upload Cards", "blurb": "Your photograph on the front, printed properly." },
+    { "slug": "group-cards",  "title": "Group Cards",  "blurb": "One card, everyone signs — from wherever they are." },
+    { "slug": "video-cards",  "title": "Video Message Cards", "blurb": "A printed card with a video inside it. Scan and watch." },
+    { "slug": "blank-canvas", "title": "Design Your Own", "blurb": "A blank card and every tool. Start from nothing." }
+  ]
+}

@@ -11,7 +11,9 @@ lazy loads, waits on every image, then captures. Widths under 500 switch on
 mobile emulation at 2x, which is the only way headless Chrome honours the
 viewport meta tag.
 
-Set SHOT_BASE to point at another origin (the live site, say).
+Set SHOT_BASE to point at another origin (the live site, say). SHOT_JS is
+evaluated on each page after it settles and before the capture — for opening
+a menu or focusing a field that only shows on interaction.
 """
 import asyncio, base64, json, os, shutil, signal, subprocess, sys, tempfile, time, urllib.request
 import websockets
@@ -95,6 +97,9 @@ def main():
                   await new Promise(r => setTimeout(r, 400));
                   return 1;
                 }})()""")
+                if os.environ.get("SHOT_JS"):
+                    await ev(os.environ["SHOT_JS"])
+                    await asyncio.sleep(0.5)
                 full = await ev("document.documentElement.scrollHeight")
                 broken = await ev("[...document.images].filter(i=>i.complete&&!i.naturalWidth).length")
                 h = clip_h or min(full, 8000)

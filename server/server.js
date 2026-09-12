@@ -148,9 +148,52 @@ async function readJson(req, maxBytes = 256 * 1024) {
 /* --- Page shell ----------------------------------------------------------- */
 
 /** Everything the layout needs that is the same on every page. */
+/**
+ * The Cards entry in the primary nav is built from the card taxonomy rather
+ * than written into site.json, so a new occasion appears in the menu the
+ * moment it has a design. Only categories that hold a live design are shown:
+ * a menu link to an empty page is worse than no link.
+ */
+function cardsNavColumns() {
+  const cats = q.cardCategories();
+  const live = (kind) => (cats[kind] || []).filter((c) => c.count > 0)
+    .map((c) => ({ label: c.title, href: `/cards/${c.slug}` }));
+  const pick = (kind, slugs) => slugs
+    .map((slug) => (cats[kind] || []).find((c) => c.slug === slug && c.count > 0))
+    .filter(Boolean)
+    .map((c) => ({ label: c.title, href: `/cards/${c.slug}` }));
+  const columns = [];
+  const occasions = live("occasion");
+  if (occasions.length) columns.push({ title: "Occasions", href: "/cards", items: occasions, wide: true });
+  const formats = live("format");
+  if (formats.length) columns.push({ title: "Formats", items: formats });
+  const create = pick("trait", ["blank-canvas", "photo-upload", "group-cards", "video-cards"]);
+  if (create.length) columns.push({ title: "Create Your Own", items: create });
+  const popular = pick("trait", ["most-popular", "new-designs", "funny"]);
+  if (popular.length) columns.push({ title: "Browse", items: popular });
+  return columns;
+}
+
+function navFor() {
+  return site.nav.map((item) => {
+    if (item.href !== "/cards") return item;
+    return {
+      ...item,
+      columns: cardsNavColumns(),
+      promo: {
+        href: "/cards/blank-canvas",
+        kicker: "Free to design",
+        title: "Make one from scratch",
+        text: "Your words, your photos, your stickers. Pay only if you want it printed.",
+        cta: "Start designing",
+      },
+    };
+  });
+}
+
 function shell(ctx, url, extra = {}) {
   return {
-    nav: site.nav,
+    nav: navFor(),
     footerContent: site.footer,
     state: {
       announcement: site.announcement,
@@ -319,13 +362,39 @@ async function routeSetCurrency(req, res, url, ctx) {
 /* --- Cards ---------------------------------------------------------------- */
 
 function routeCardsIndex(req, res, url, ctx) {
+  const templates = q.cardTemplates(ctx.currency);
+  const categories = q.cardCategories();
+  // Group once in memory rather than one query per rail: 49 templates and a
+  // handful of categories is nothing, and it keeps the hub to two queries.
+  const links = q.cardTemplateCategoryLinks();
+  const bySlug = new Map(templates.map((t) => [t.slug, t]));
+  const byCategory = {};
+  for (const l of links) {
+    const t = bySlug.get(l.template_slug);
+    if (t) (byCategory[l.category_slug] ||= []).push(t);
+  }
   sendHtml(res, layout({
     ...shell(ctx, url),
-    title: "Personalised cards",
-    description: "Design your own card: your words, your photos, previewed exactly as it prints.",
-    body: cardsTpl.cardsIndex({
-      templates: q.cardTemplates(ctx.currency),
+    title: "Personalised cards — free to design",
+    description: "Design your own card for free: your words, your photos, previewed exactly as it prints. Pay only if you want it printed and posted.",
+    body: cardsTpl.cardsIndex({ templates, currency: ctx.currency, categories, byCategory }),
+  }));
+}
+
+function routeCardCategory(req, res, url, ctx, slug) {
+  const category = q.cardCategory(slug);
+  if (!category) return routeNotFound(req, res, url, ctx);
+  sendHtml(res, layout({
+    ...shell(ctx, url),
+    title: `${category.title} cards — free to design`,
+    description: category.blurb
+      ? `${category.title} cards. ${category.blurb} Free to design; pay only if you want it printed and posted.`
+      : `${category.title} cards, free to design.`,
+    body: cardsTpl.cardCategoryPage({
+      category,
+      templates: q.cardTemplates(ctx.currency, { category: slug }),
       currency: ctx.currency,
+      categories: q.cardCategories(),
     }),
   }));
 }
@@ -1754,6 +1823,7 @@ const ROUTES = [
   { method: "GET",  pattern: /^\/pages\/([a-z0-9-]+)$/,  handler: routeContentPage },
   { method: "GET",  pattern: /^\/order\/(FLR-[A-Z0-9]{6})\/([a-f0-9]{32})$/, handler: routeOrder },
   { method: "GET",  pattern: /^\/cards$/,                     handler: routeCardsIndex },
+  { method: "GET",  pattern: /^\/cards\/([a-z0-9-]+)$/,        handler: routeCardCategory },
   { method: "GET",  pattern: /^\/cards\/([a-z0-9-]+)\/design$/, handler: routeCardEditor },
   { method: "POST", pattern: /^\/cards\/([a-z0-9-]+)\/start$/,  handler: routeCardStart },
   { method: "PUT",  pattern: /^\/api\/cards\/([a-z0-9-]+)\/design$/,  handler: routeCardSave },

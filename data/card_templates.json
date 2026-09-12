@@ -169,6 +169,10 @@
           "editable": 0,
           "layouts": []
         }
+      ],
+      "categories": [
+        "birthday",
+        "most-popular"
       ]
     },
     {
@@ -310,6 +314,11 @@
           "editable": 0,
           "layouts": []
         }
+      ],
+      "categories": [
+        "love",
+        "anniversary",
+        "most-popular"
       ]
     },
     {
@@ -458,6 +467,10 @@
           "editable": 0,
           "layouts": []
         }
+      ],
+      "categories": [
+        "congratulations",
+        "graduation"
       ]
     },
     {
@@ -588,6 +601,10 @@
           "editable": 0,
           "layouts": []
         }
+      ],
+      "categories": [
+        "thinking-of-you",
+        "get-well"
       ]
     },
     {
@@ -639,6 +656,10 @@
           "zones": [],
           "layouts": []
         }
+      ],
+      "categories": [
+        "blank-canvas",
+        "most-popular"
       ]
     }
   ],

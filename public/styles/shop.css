@@ -331,6 +331,143 @@
    sitting in the grid looking like a card whose artwork failed to load.
    ------------------------------------------------------------------------- */
 
+/* Occasion navigation: one row of pills that wraps. On a phone it scrolls
+   sideways instead, because sixteen wrapped pills push the cards below the
+   fold. */
+.card-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin: 0 0 var(--sp-6);
+}
+.card-cats a {
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--c-line);
+  font-family: var(--font-heading);
+  font-size: var(--fs-body-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  text-decoration: none;
+  color: inherit;
+  white-space: nowrap;
+}
+.card-cats a:hover { border-color: var(--c-fg); }
+.card-cats a[aria-current="page"] { background: var(--c-fg); color: var(--c-bg); border-color: var(--c-fg); }
+.card-cats__trait { color: var(--c-fg-muted) !important; }
+@media (max-width: 44rem) {
+  .card-cats {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: calc(-1 * var(--gutter, var(--sp-4)));
+    padding: 0 var(--gutter, var(--sp-4)) var(--sp-2);
+    scrollbar-width: none;
+  }
+  .card-cats::-webkit-scrollbar { display: none; }
+}
+
+/* --- Card rails and tiles ------------------------------------------------- */
+
+.card-rail { margin: var(--sp-8) 0 0; }
+.card-rail + .card-rail { margin-top: var(--sp-8); }
+.card-rail__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-2) var(--sp-4);
+  margin-bottom: var(--sp-4);
+}
+.card-rail__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--fs-h3);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.card-rail__title a { text-decoration: none; color: inherit; }
+.card-rail__title a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+.card-rail__blurb { margin: 0; color: var(--c-fg-muted); font-size: var(--fs-body-sm); }
+.card-rail__all { margin-left: auto; }
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-6) var(--sp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (max-width: 60rem) { .card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 44rem) { .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-5) var(--sp-3); } }
+
+/* The tile is the card standing on a table: the rendered front, a hairline so
+   white papers still read as an object on a white page, and a soft shadow
+   that deepens on hover. No frame, no colour block — the artwork is the tile. */
+.card-tile {
+  display: grid;
+  gap: var(--sp-3);
+  text-decoration: none;
+  color: inherit;
+}
+.card-tile__paper {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  background: var(--c-bg-alt);
+  box-shadow: 0 0 0 1px var(--c-line), 0 6px 18px -10px rgba(0, 0, 0, 0.35);
+  transition: transform 0.35s var(--ease-out, ease), box-shadow 0.35s var(--ease-out, ease);
+}
+.card-tile:hover .card-tile__paper {
+  transform: translateY(-3px);
+  box-shadow: 0 0 0 1px var(--c-line), 0 16px 28px -14px rgba(0, 0, 0, 0.4);
+}
+.card-tile__paper img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Fallback when a template has no rendered front yet. */
+.card-tile__drawn {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--sp-2);
+  padding: 12%;
+  background: var(--c-bg);
+  text-align: center;
+}
+.card-tile__occasion {
+  font-family: var(--font-heading);
+  font-size: var(--fs-body-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--c-fg-muted);
+}
+.card-tile__title {
+  font-family: var(--font-heading);
+  font-size: var(--fs-h4, 1.25rem);
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+.card-tile__rule { width: 2rem; height: 1px; background: var(--c-fg); }
+.card-tile__hint { font-size: var(--fs-body-xs); color: var(--c-fg-muted); }
+
+.card-tile__meta { display: grid; gap: 0.15rem; }
+.card-tile__name {
+  font-family: var(--font-heading);
+  font-size: var(--fs-body-sm);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.card-tile__price { font-size: var(--fs-body-xs); color: var(--c-fg-muted); }
+.card-tile__free { color: var(--c-fg); font-weight: 600; }
+
 .cards-index__heading {
   margin: var(--sp-7) 0 var(--sp-4);
   font-family: var(--font-heading);

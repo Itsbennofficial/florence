@@ -3,7 +3,7 @@
 const { html, raw, toString, jsonScript } = require("../server/render");
 const { format } = require("../server/money");
 const { pageHead, breadcrumbs } = require("./shop");
-const { icons } = require("./components");
+const { icons, image } = require("./components");
 
 /* --- Card index ----------------------------------------------------------- */
 
@@ -11,73 +11,139 @@ const { icons } = require("./components");
  * A card is chosen before it is designed, so each tile previews the layout
  * rather than a photograph: the customer is picking a shape to fill in.
  */
-function cardsIndex({ templates, currency }) {
-  // The blank canvas is a different offer from the templates — start with
-  // nothing rather than fill something in — so it leads the page in its own
-  // right instead of sitting in the grid looking like a card with no artwork.
+/**
+ * One card tile. The picture is the card itself, rendered through the same
+ * renderer the print file uses (tools/render_card_thumbs.js), so the tile
+ * cannot drift from what the customer gets. Before that render exists the
+ * tile falls back to a drawn preview, which is what the shop shipped with.
+ *
+ * Price is deliberately not the headline. Designing costs nothing; the number
+ * is what it costs to have it printed and posted, and it says so.
+ */
+function cardTile(t, currency) {
+  return html`<li>
+    <a class="card-tile" href="/products/${t.product_slug}">
+      <span class="card-tile__paper"
+            style="${raw(`aspect-ratio:${t.width_mm} / ${t.height_mm}`)}">
+        ${t.srcset && t.slug !== "blank-canvas"
+          ? image({ srcset: t.srcset, alt: t.alt || t.title,
+                    sizes: "(min-width: 60rem) 22vw, (min-width: 34rem) 45vw, 90vw" })
+          : html`<span class="card-tile__drawn" aria-hidden="true">
+              <span class="card-tile__occasion">${t.occasion}</span>
+              <span class="card-tile__title">${t.title}</span>
+              <span class="card-tile__rule"></span>
+              <span class="card-tile__hint">${t.photo_zones
+                ? `${t.photo_zones} photo ${t.photo_zones === 1 ? "spot" : "spots"}`
+                : "Text and stickers"}</span>
+            </span>`}
+      </span>
+      <span class="card-tile__meta">
+        <span class="card-tile__name">${t.title}</span>
+        <span class="card-tile__price">
+          <span class="card-tile__free">Free to design</span>
+          ${t.from_minor !== null
+            ? html` &middot; printed from ${format(printFrom(t), currency)}`
+            : ""}
+        </span>
+      </span>
+    </a>
+  </li>`;
+}
+
+/**
+ * "Printed from" is the cheapest *printed* size, not the cheapest variant.
+ * The eCard is the cheapest variant and it is not printed, so leading with it
+ * under "printed from" would be wrong on its face.
+ */
+function printFrom(t) {
+  return t.print_from_minor !== undefined && t.print_from_minor !== null
+    ? t.print_from_minor
+    : t.from_minor;
+}
+
+/** A row of tiles under a category heading, with a link to the full list. */
+function categoryRail({ category, templates, currency, showAll = true }) {
+  if (!templates.length) return "";
+  return html`
+  <section class="card-rail" data-reveal>
+    <div class="card-rail__head">
+      <h2 class="card-rail__title">
+        <a href="/cards/${category.slug}">${category.title}</a>
+      </h2>
+      ${category.blurb ? html`<p class="card-rail__blurb">${category.blurb}</p>` : ""}
+      ${showAll && category.count > templates.length
+        ? html`<a class="btn-text card-rail__all" href="/cards/${category.slug}">
+            All ${category.count}</a>`
+        : ""}
+    </div>
+    <ul class="card-grid card-grid--rail">
+      ${templates.map((t) => cardTile(t, currency))}
+    </ul>
+  </section>`;
+}
+
+function blankPitch(blank, currency) {
+  if (!blank) return "";
+  return html`<div class="wrap">
+    <a class="blank-pitch" href="/products/${blank.product_slug}" data-reveal>
+      <span class="blank-pitch__art" aria-hidden="true"
+            style="${raw(`aspect-ratio:${blank.width_mm} / ${blank.height_mm}`)}">
+        <span class="blank-pitch__box blank-pitch__box--a"></span>
+        <span class="blank-pitch__box blank-pitch__box--b"></span>
+        <span class="blank-pitch__box blank-pitch__box--c"></span>
+      </span>
+      <span class="blank-pitch__body">
+        <span class="blank-pitch__kicker">Design it yourself &middot; free</span>
+        <span class="blank-pitch__title">START FROM A BLANK CARD</span>
+        <span class="blank-pitch__text">
+          An empty card and a set of tools. Drop in words, your own photos
+          and stickers, drag them where you want them, turn them, layer
+          them, and pick the paper. Designing costs nothing — you pay only
+          if you want it printed and posted.
+        </span>
+        <span class="blank-pitch__cta">Start designing</span>
+      </span>
+    </a>
+  </div>`;
+}
+
+/**
+ * The cards hub. A row per occasion, Moonpig-style, rather than one flat grid:
+ * with fifty designs a flat grid is a wall, and nobody shopping for a sympathy
+ * card wants to scroll past the balloons to reach it.
+ */
+function cardsIndex({ templates, currency, categories, byCategory }) {
   const blank = templates.find((t) => t.slug === "blank-canvas") || null;
-  const laidOut = templates.filter((t) => t !== blank);
+
+  const featured = (categories.trait || []).filter((c) =>
+    ["most-popular", "new-designs"].includes(c.slug) && byCategory[c.slug]?.length);
+  const occasions = (categories.occasion || []).filter((c) => byCategory[c.slug]?.length);
 
   return html`
   <section class="section section--tight">
     ${pageHead({
       title: "PERSONALISED CARDS",
-      subtitle: "Start from nothing, or from a layout. Either way you see exactly how it prints before you send it.",
+      subtitle: "Free to design, every one of them. Pick a card, make it yours, and see exactly how it prints — you pay only if you want it printed and posted.",
       trail: [{ label: "Home", href: "/" }, { label: "Cards" }],
     })}
-    ${blank
-      ? html`<div class="wrap">
-          <a class="blank-pitch" href="/products/${blank.product_slug}" data-reveal>
-            <span class="blank-pitch__art" aria-hidden="true"
-                  style="${raw(`aspect-ratio:${blank.width_mm} / ${blank.height_mm}`)}">
-              <span class="blank-pitch__box blank-pitch__box--a"></span>
-              <span class="blank-pitch__box blank-pitch__box--b"></span>
-              <span class="blank-pitch__box blank-pitch__box--c"></span>
-            </span>
-            <span class="blank-pitch__body">
-              <span class="blank-pitch__kicker">Design it yourself</span>
-              <span class="blank-pitch__title">START FROM A BLANK CARD</span>
-              <span class="blank-pitch__text">
-                An empty card and a set of tools. Drop in words, your own photos
-                and stickers, drag them where you want them, turn them, layer
-                them, and pick the paper. Nothing is fixed in place.
-              </span>
-              <span class="blank-pitch__cta">
-                ${blank.from_minor !== null
-                  ? `Start designing — from ${format(blank.from_minor, currency)}`
-                  : "Start designing"}
-              </span>
-            </span>
-          </a>
-        </div>`
-      : ""}
+
     <div class="wrap">
-      ${laidOut.length
-        ? html`<h2 class="cards-index__heading">Or start from a layout</h2>`
-        : ""}
-      <ul class="card-grid" data-reveal>
-        ${laidOut.map((t) => html`<li>
-          <a class="card-tile" href="/products/${t.product_slug}">
-            <span class="card-tile__paper" aria-hidden="true"
-                  style="${raw(`aspect-ratio:${t.width_mm} / ${t.height_mm}`)}">
-              <span class="card-tile__occasion">${t.occasion}</span>
-              <span class="card-tile__title">${t.title}</span>
-              <span class="card-tile__rule"></span>
-              <span class="card-tile__hint">
-                ${t.photo_zones
-                  ? `${t.photo_zones} photo ${t.photo_zones === 1 ? "spot" : "spots"}`
-                  : "Text and stickers"}
-              </span>
-            </span>
-            <span class="card-tile__meta">
-              <span class="card-tile__name">${t.title}</span>
-              <span class="card-tile__price">
-                ${t.from_minor !== null ? `From ${format(t.from_minor, currency)}` : ""}
-              </span>
-            </span>
-          </a>
-        </li>`)}
-      </ul>
+      <nav class="card-cats" aria-label="Card occasions">
+        ${occasions.map((c) => html`<a href="/cards/${c.slug}">${c.title}</a>`)}
+        ${(categories.trait || []).filter((c) => c.count && !["most-popular", "new-designs"].includes(c.slug))
+          .map((c) => html`<a class="card-cats__trait" href="/cards/${c.slug}">${c.title}</a>`)}
+      </nav>
+    </div>
+
+    ${blankPitch(blank, currency)}
+
+    <div class="wrap">
+      ${featured.map((c) => categoryRail({
+        category: c, templates: (byCategory[c.slug] || []).slice(0, 8), currency,
+      }))}
+      ${occasions.map((c) => categoryRail({
+        category: c, templates: (byCategory[c.slug] || []).slice(0, 4), currency,
+      }))}
     </div>
   </section>
 
@@ -85,10 +151,35 @@ function cardsIndex({ templates, currency }) {
     <div class="wrap richtext" data-reveal>
       <h2>HOW IT WORKS</h2>
       <ol class="steps">
-        <li><span class="steps__n">1</span><span>Pick a card and a size.</span></li>
+        <li><span class="steps__n">1</span><span>Pick a card. Designing it is free.</span></li>
         <li><span class="steps__n">2</span><span>Write your message, add photos and stickers.</span></li>
-        <li><span class="steps__n">3</span><span>Preview exactly how it prints, then add it to your order.</span></li>
+        <li><span class="steps__n">3</span><span>Preview exactly how it prints. Pay only if you want it printed and posted.</span></li>
       </ol>
+    </div>
+  </section>`;
+}
+
+/** One category's full list. */
+function cardCategoryPage({ category, templates, currency, categories }) {
+  const siblings = (categories[category.kind] || []).filter((c) => c.count);
+  return html`
+  <section class="section section--tight">
+    ${pageHead({
+      title: category.title.toUpperCase(),
+      subtitle: category.blurb || "Free to design. Pay only if you want it printed and posted.",
+      trail: [{ label: "Home", href: "/" }, { label: "Cards", href: "/cards" },
+              { label: category.title }],
+    })}
+    <div class="wrap">
+      <nav class="card-cats" aria-label="Other ${category.kind}s">
+        ${siblings.map((c) => html`<a href="/cards/${c.slug}"
+          ${c.slug === category.slug ? raw('aria-current="page"') : ""}>${c.title}</a>`)}
+      </nav>
+      ${templates.length
+        ? html`<ul class="card-grid" data-reveal>
+            ${templates.map((t) => cardTile(t, currency))}
+          </ul>`
+        : html`<p class="acct__empty">Nothing here yet. <a class="btn-text" href="/cards">See every card</a>.</p>`}
     </div>
   </section>`;
 }
@@ -203,4 +294,4 @@ function editor({ template, design, kit, variants, currency, productSlug }) {
 </html>`);
 }
 
-module.exports = { cardsIndex, editor };
+module.exports = { cardsIndex, cardCategoryPage, cardTile, editor };

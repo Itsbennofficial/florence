@@ -201,11 +201,18 @@ function cardLayoutSlugs(templateSlug) {
 }
 
 /** Every card template, with its cheapest price, for the /cards index. */
-function cardTemplates(currency) {
-  return db.prepare(`
-    SELECT ct.slug, ct.title, ct.occasion, ct.width_mm, ct.height_mm,
+function cardTemplates(currency, { category = null, limit = 200 } = {}) {
+  const rows = db.prepare(`
+    SELECT ct.slug, ct.title, ct.occasion, ct.width_mm, ct.height_mm, ct.text_ink,
            p.slug AS product_slug,
            MIN(pr.amount_minor) AS from_minor,
+           -- The cheapest *printed* size. The eCard is the cheapest variant and
+           -- is not printed, so "printed from" must skip it.
+           MIN(CASE WHEN v.slug <> 'ecard' THEN pr.amount_minor END) AS print_from_minor,
+           (SELECT srcset FROM product_images i WHERE i.product_id = p.id
+              AND i.role = 'photo' ORDER BY i.sort_order LIMIT 1) AS srcset,
+           (SELECT alt FROM product_images i WHERE i.product_id = p.id
+              AND i.role = 'photo' ORDER BY i.sort_order LIMIT 1) AS alt,
            -- Photo slots in the *default* layout only. Counting across every
            -- alternate layout summed the same page several times over and
            -- advertised "12 photo spots" on an A6 card.
@@ -218,9 +225,38 @@ function cardTemplates(currency) {
     LEFT JOIN products p ON p.id = ct.product_id
     LEFT JOIN variants v ON v.product_id = p.id AND v.active = 1
     LEFT JOIN prices pr ON pr.variant_id = v.id AND pr.currency = ?
+    ${category ? `JOIN card_template_categories tc
+       ON tc.template_slug = ct.slug AND tc.category_slug = ?` : ""}
     WHERE ct.active = 1
     GROUP BY ct.id
-    ORDER BY ct.sort_order`).all(currency);
+    ORDER BY ct.sort_order
+    LIMIT ?`).all(...(category ? [currency, category, limit] : [currency, limit]));
+  return rows;
+}
+
+/** The card taxonomy, grouped by kind, each with how many live templates it holds. */
+function cardCategories() {
+  const rows = db.prepare(`
+    SELECT c.*, (SELECT COUNT(*) FROM card_template_categories tc
+                  JOIN card_templates ct ON ct.slug = tc.template_slug AND ct.active = 1
+                 WHERE tc.category_slug = c.slug) AS count
+    FROM card_categories c WHERE c.active = 1 ORDER BY c.sort_order`).all();
+  const out = { occasion: [], format: [], trait: [] };
+  for (const r of rows) (out[r.kind] || (out[r.kind] = [])).push(r);
+  return out;
+}
+
+/** Every template→category link, for grouping the hub in memory. */
+function cardTemplateCategoryLinks() {
+  return db.prepare(`
+    SELECT tc.template_slug, tc.category_slug
+    FROM card_template_categories tc
+    JOIN card_templates ct ON ct.slug = tc.template_slug AND ct.active = 1
+    ORDER BY ct.sort_order`).all();
+}
+
+function cardCategory(slug) {
+  return db.prepare("SELECT * FROM card_categories WHERE slug = ? AND active = 1").get(slug) || null;
 }
 
 /** The template a card product sells, if any. */
@@ -311,5 +347,6 @@ module.exports = {
   productsByCollection, allProducts, collections, media, videosByFile,
   productBySlug, variantId, collectionsWithCovers, collectionBySlug,
   cardTemplate, cardLayoutSlugs, cardTemplates, cardTemplateForProduct,
+  cardCategories, cardCategory, cardTemplateCategoryLinks,
   workCategories, workCategory,
 };

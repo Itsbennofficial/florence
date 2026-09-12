@@ -16,6 +16,19 @@
   break-inside: avoid;
 }
 
+/* Print only. The sheet is trim + bleed on every side and does the clipping;
+   the page inside it clips nothing, so artwork and anything hanging off the
+   trim continue into the bleed. One sheet per PDF page. */
+.card-sheet {
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
+  break-inside: avoid;
+  break-after: page;
+}
+.card-sheet:last-child { break-after: auto; }
+.card-page.is-print { overflow: visible; }
+
 .card-zone {
   position: absolute;
   display: flex;
@@ -90,3 +103,20 @@
 /* A sticker is decorative and often turned; clipping it would shave its
    corners, exactly as for a sticker zone. */
 .card-el.ce-sticker > .card-el__body { overflow: visible; }
+
+/* --- Page artwork ---------------------------------------------------------
+   The design's own drawing, under every zone and element. Positioned by the
+   renderer at -bleed and sized to trim + 2·bleed, so the 3mm of overdraw the
+   artwork carries is clipped by the page on screen and becomes real bleed in
+   print. Never clickable: it is the paper, not a thing on it.
+   ------------------------------------------------------------------------- */
+
+.card-art {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  display: block;
+}
+/* Everything placed on the page stacks above the artwork. */
+.card-zone, .card-el { z-index: 1; }

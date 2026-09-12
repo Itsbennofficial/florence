@@ -21,7 +21,22 @@ function seedCards() {
   const data = JSON.parse(
     fs.readFileSync(path.join(config.dataDir, "card_templates.json"), "utf8")
   );
-  const { reference_mm: ref, sizes, templates, layout_shapes: shapes } = data;
+  const { reference_mm: ref, sizes, layout_shapes: shapes } = data;
+
+  // Two sources of templates. card_templates.json holds the hand-made ones and
+  // the shared layout shapes; card_designs.json is written by
+  // tools/make_card_art.py and carries the generated artwork. Merged here so
+  // the rest of the seed treats them identically — a designed card is not a
+  // different kind of thing from a hand-laid one.
+  const generatedPath = path.join(config.dataDir, "card_designs.json");
+  const generated = fs.existsSync(generatedPath)
+    ? JSON.parse(fs.readFileSync(generatedPath, "utf8")).templates
+    : [];
+  const templates = [...data.templates, ...generated];
+
+  const taxonomy = JSON.parse(
+    fs.readFileSync(path.join(config.dataDir, "card_categories.json"), "utf8")
+  );
 
   const upCollection = db.prepare(`
     INSERT INTO collections (slug, title, subtitle, sort_order)
@@ -54,9 +69,11 @@ function seedCards() {
                                                     updated_at = datetime('now')`);
 
   const upTemplate = db.prepare(`
-    INSERT INTO card_templates (slug, title, occasion, width_mm, height_mm, product_id, sort_order)
-    VALUES (?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO card_templates
+      (slug, title, occasion, width_mm, height_mm, product_id, sort_order, text_ink)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(slug) DO UPDATE SET title = excluded.title,
+                                    text_ink = excluded.text_ink,
                                     occasion = excluded.occasion,
                                     width_mm = excluded.width_mm,
                                     height_mm = excluded.height_mm,
@@ -65,10 +82,12 @@ function seedCards() {
   const getTemplate = db.prepare("SELECT id FROM card_templates WHERE slug = ?");
 
   const upPage = db.prepare(`
-    INSERT INTO card_pages (template_id, slug, label, background_color, editable, sort_order)
-    VALUES (?, ?, ?, ?, ?, ?)
+    INSERT INTO card_pages
+      (template_id, slug, label, background_color, background, editable, sort_order)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(template_id, slug) DO UPDATE SET label = excluded.label,
                                                  background_color = excluded.background_color,
+                                                 background = excluded.background,
                                                  editable = excluded.editable,
                                                  sort_order = excluded.sort_order`);
   const getPage = db.prepare("SELECT id FROM card_pages WHERE template_id = ? AND slug = ?");
@@ -120,9 +139,34 @@ function seedCards() {
     return layoutId;
   }
 
+  const upCategory = db.prepare(`
+    INSERT INTO card_categories (slug, title, kind, blurb, sort_order, active)
+    VALUES (?, ?, ?, ?, ?, 1)
+    ON CONFLICT(slug) DO UPDATE SET title = excluded.title,
+                                    kind = excluded.kind,
+                                    blurb = excluded.blurb,
+                                    sort_order = excluded.sort_order,
+                                    active = 1`);
+  const linkCategory = db.prepare(`
+    INSERT OR IGNORE INTO card_template_categories (template_slug, category_slug)
+    VALUES (?, ?)`);
+  const clearTemplateCategories = db.prepare(
+    "DELETE FROM card_template_categories WHERE template_slug = ?");
+  const knownCategories = new Set();
+
   tx(() => {
     upCollection.run(CARDS_COLLECTION, "Personalised Cards",
                      "Design it yourself, preview it, then send it", 25);
+
+    // Categories first, so a template can be linked to one in the same pass.
+    let order = 0;
+    for (const [kind, key] of [["occasion", "occasions"], ["format", "formats"],
+                               ["trait", "traits"]]) {
+      for (const c of taxonomy[key] || []) {
+        upCategory.run(c.slug, c.title, kind, c.blurb || "", order += 10);
+        knownCategories.add(c.slug);
+      }
+    }
 
     templates.forEach((t, ti) => {
       const productSlug = `card-${t.slug}`;
@@ -140,11 +184,22 @@ function seedCards() {
         upPrice.run(variantId, BASE, s.kes);
       });
 
-      upTemplate.run(t.slug, t.title, t.occasion, ref.w, ref.h, productId, ti * 10);
+      upTemplate.run(t.slug, t.title, t.occasion, ref.w, ref.h, productId, ti * 10,
+                     t.text_ink || "ink");
       const templateId = getTemplate.get(t.slug).id;
 
+      // Which categories this template is listed under. Replaced wholesale:
+      // membership is a fact about the template, not user data.
+      clearTemplateCategories.run(t.slug);
+      for (const c of t.categories || []) {
+        if (knownCategories.has(c)) linkCategory.run(t.slug, c);
+        else console.warn(`[seed-cards] ${t.slug}: unknown category ${c}`);
+      }
+
       t.pages.forEach((p, pi) => {
-        upPage.run(templateId, p.slug, p.label, p.bg || "#ffffff",
+        // `art` is the page's artwork — an SVG path under /img/card-art. The
+        // column is called background for historical reasons.
+        upPage.run(templateId, p.slug, p.label, p.bg || "#ffffff", p.art || "",
                    p.editable === undefined ? 1 : p.editable, pi * 10);
         const pageId = getPage.get(templateId, p.slug).id;
 
@@ -173,9 +228,12 @@ function seedCards() {
       pages: db.prepare("SELECT COUNT(*) c FROM card_pages").get().c,
       layouts: db.prepare("SELECT COUNT(*) c FROM card_layouts").get().c,
       zones: db.prepare("SELECT COUNT(*) c FROM card_zones").get().c,
+      categories: db.prepare("SELECT COUNT(*) c FROM card_categories").get().c,
+      links: db.prepare("SELECT COUNT(*) c FROM card_template_categories").get().c,
     };
     console.log(`[seed-cards] ${counts.templates} templates, ${counts.pages} pages, ` +
                 `${counts.layouts} layouts, ${counts.zones} zones, ` +
+                `${counts.categories} categories (${counts.links} links), ` +
                 `${sizes.length} sizes each`);
   });
 
