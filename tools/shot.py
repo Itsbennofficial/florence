@@ -92,6 +92,9 @@ def main():
                 # of photography and video, and walking all of it just to
                 # capture the header is what timed earlier runs out.
                 limit = (clip_y + clip_h) if clip_h else 8000
+                # A remote origin needs longer than the local one: a page of
+                # photography over TLS from another continent takes seconds.
+                img_wait = int(os.environ.get("SHOT_IMG_WAIT", "4000" if "localhost" in BASE else "20000"))
                 await ev(f"""(async () => {{
                   const h = Math.min(document.documentElement.scrollHeight, {limit});
                   for (let y = 0; y < h; y += window.innerHeight) {{
@@ -101,7 +104,7 @@ def main():
                   const imgs = [...document.images].filter(i => !i.complete
                     && i.getBoundingClientRect().top + scrollY < h + 900);
                   await Promise.all(imgs.map(i => new Promise(r => {{
-                    i.onload = i.onerror = r; setTimeout(r, 4000); }})));
+                    i.onload = i.onerror = r; setTimeout(r, {img_wait}); }})));
                   await new Promise(r => setTimeout(r, 400));
                   return 1;
                 }})()""")
@@ -110,6 +113,8 @@ def main():
                     r = await ev("(async () => {" + os.environ["SHOT_JS"] + "})()")
                     if isinstance(r, dict) and r.get("err"):
                         print("  SHOT_JS:", r["err"])
+                    elif r not in (None, 1, True):
+                        print("  SHOT_JS:", r)
                     await asyncio.sleep(0.5)
                 full = await ev("document.documentElement.scrollHeight")
                 broken = await ev("[...document.images].filter(i=>i.complete&&!i.naturalWidth).length")
