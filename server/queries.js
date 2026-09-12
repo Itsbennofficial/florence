@@ -8,9 +8,12 @@ const { db } = require("./db");
  */
 
 const LIST_SQL = `
-  SELECT p.id, p.slug, p.title, p.tag, p.badge, p.collection,
+  SELECT p.id, p.slug, p.title, p.tag, p.badge, p.collection, p.kind,
          MIN(pr.amount_minor) AS from_minor,
          MAX(pr.amount_minor) AS to_minor,
+         -- Cheapest printed size, for card tiles: the eCard is cheaper and
+         -- is not printed.
+         MIN(CASE WHEN v.slug <> 'ecard' THEN pr.amount_minor END) AS print_from_minor,
          (SELECT srcset FROM product_images i WHERE i.product_id = p.id
             AND i.role = 'photo' ORDER BY i.sort_order LIMIT 1) AS srcset,
          (SELECT alt FROM product_images i WHERE i.product_id = p.id
@@ -140,7 +143,7 @@ function collectionBySlug(slug) {
 function cardTemplate(slug, choices = {}) {
   const t = db.prepare(`
     SELECT ct.id, ct.slug, ct.title, ct.occasion, ct.width_mm, ct.height_mm,
-           ct.bleed_mm, ct.safe_mm, ct.product_id, p.slug AS product_slug
+           ct.bleed_mm, ct.safe_mm, ct.text_ink, ct.product_id, p.slug AS product_slug
     FROM card_templates ct
     LEFT JOIN products p ON p.id = ct.product_id
     WHERE ct.slug = ? AND ct.active = 1`).get(slug);

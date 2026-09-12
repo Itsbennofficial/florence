@@ -5499,6 +5499,625 @@
           "layouts": []
         }
       ]
+    },
+    {
+      "slug": "postcard-wreath",
+      "title": "Wreath Postcard",
+      "occasion": "Any occasion",
+      "categories": [
+        "postcards",
+        "just-a-note",
+        "thinking-of-you"
+      ],
+      "text_ink": "ink",
+      "pages": [
+        {
+          "slug": "front",
+          "label": "Front",
+          "bg": "#fdf6ee",
+          "art": "/img/card-art/postcard-wreath/front.svg",
+          "zones": [
+            {
+              "kind": "text",
+              "x_mm": 50.2,
+              "y_mm": 29.8,
+              "w_mm": 47.6,
+              "h_mm": 17.7,
+              "rotation": 0,
+              "constraints": {
+                "max_chars": 36,
+                "fonts": [
+                  "oswald",
+                  "caveat",
+                  "cabin"
+                ],
+                "size_pt": 22,
+                "align": "center"
+              },
+              "placeholder": "Hello",
+              "required": 1
+            },
+            {
+              "kind": "text",
+              "x_mm": 50.2,
+              "y_mm": 48.5,
+              "w_mm": 47.6,
+              "h_mm": 9.9,
+              "rotation": 0,
+              "constraints": {
+                "max_chars": 48,
+                "fonts": [
+                  "caveat",
+                  "cabin",
+                  "oswald"
+                ],
+                "size_pt": 16,
+                "align": "center"
+              },
+              "placeholder": "from the garden",
+              "required": 0
+            }
+          ],
+          "layouts": [
+            "blank"
+          ]
+        },
+        {
+          "slug": "back",
+          "label": "Back",
+          "bg": "#fdf6ee",
+          "art": "/img/card-art/postcard-wreath/back.svg",
+          "zones": [
+            {
+              "kind": "text",
+              "x_mm": 8,
+              "y_mm": 10,
+              "w_mm": 60.0,
+              "h_mm": 85.0,
+              "rotation": 0,
+              "constraints": {
+                "max_chars": 220,
+                "fonts": [
+                  "caveat",
+                  "cabin",
+                  "oswald"
+                ],
+                "size_pt": 13,
+                "align": "left"
+              },
+              "placeholder": "Write your message",
+              "required": 1
+            },
+            {
+              "kind": "text",
+              "x_mm": 84.0,
+              "y_mm": 44,
+              "w_mm": 54.0,
+              "h_mm": 40,
+              "rotation": 0,
+              "constraints": {
+                "max_chars": 120,
+                "fonts": [
+                  "cabin",
+                  "caveat",
+                  "oswald"
+                ],
+                "size_pt": 11,
+                "align": "left"
+              },
+              "placeholder": "Name and address",
+              "required": 0
+            }
+          ],
+          "layouts": [
+            "blank"
+          ]
+        }
+      ],
+      "w_mm": 148.0,
+      "h_mm": 105.0,
+      "format": "postcard"
+    },
+    {
+      "slug": "postcard-confetti",
+      "title": "Confetti Postcard",
+      "occasion": "Birthday",
+      "categories": [
+        "postcards",
+        "birthday"
+      ],
+      "text_ink": "ink",
+      "pages": [
+        {
+          "slug": "front",
+          "label": "Front",
+          "bg": "#ffffff",
+          "art": "/img/card-art/postcard-confetti/front.svg",
+          "zones": [
+            {
+              "kind": "text",
+              "x_mm": 10,
+              "y_mm": 37.8,
+              "w_mm": 128.0,
+              "h_mm": 20.2,
+              "rotation": 0,
+              "constraints": {
+                "max_chars": 36,
+                "fonts": [
+                  "oswald",
+                  "caveat",
+                  "cabin"
+                ],
+                "size_pt": 26,
+                "align": "center"
+              },
+              "placeholder": "Happy Birthday",
+              "required": 1
+            }
+          ],
+          "layouts": [
+            "blank"
+          ]
+        },
+        {
+          "slug": "back",
+          "label": "Back",
+          "bg": "#ffffff",
+          "art": "/img/card-art/postcard-confetti/back.svg",
+          "zones": [
+            {
+              "kind": "text",
+              "x_mm": 8,
+              "y_mm": 10,
+              "w_mm": 60.0,
+              "h_mm": 85.0,
+              "rotation": 0,
+              "constraints": {
+                "max_chars": 220,
+                "fonts": [
+                  "caveat",
+                  "cabin",
+                  "oswald"
+                ],
+                "size_pt": 13,
+                "align": "left"
+              },
+              "placeholder": "Write your message",
+              "required": 1
+            },
+            {
+              "kind": "text",
+              "x_mm": 84.0,
+              "y_mm": 44,
+              "w_mm": 54.0,
+              "h_mm": 40,
+              "rotation": 0,
+              "constraints": {
+                "max_chars": 120,
+                "fonts": [
+                  "cabin",
+                  "caveat",
+                  "oswald"
+                ],
+                "size_pt": 11,
+                "align": "left"
+              },
+              "placeholder": "Name and address",
+              "required": 0
+            }
+          ],
+          "layouts": [
+            "blank"
+          ]
+        }
+      ],
+      "w_mm": 148.0,
+      "h_mm": 105.0,
+      "format": "postcard"
+    },
+    {
+      "slug": "postcard-stars",
+      "title": "Night Sky Postcard",
+      "occasion": "Any occasion",
+      "categories": [
+        "postcards",
+        "thinking-of-you",
+        "love"
+      ],
+      "text_ink": "white",
+      "pages": [
+        {
+          "slug": "front",
+          "label": "Front",
+          "bg": "#23252a",
+          "art": "/img/card-art/postcard-stars/front.svg",
+          "zones": [
+            {
+              "kind": "text",
+              "x_mm": 10,
+              "y_mm": 39.9,
+              "w_mm": 128.0,
+              "h_mm": 20.2,
+              "rotation": 0,
+              "constraints": {
+                "max_chars": 36,
+                "fonts": [
+                  "oswald",
+                  "caveat",
+                  "cabin"
+                ],
+                "size_pt": 26,
+                "align": "center"
+              },
+              "placeholder": "Thinking of you",
+              "required": 1
+            }
+          ],
+          "layouts": [
+            "blank"
+          ]
+        },
+        {
+          "slug": "back",
+          "label": "Back",
+          "bg": "#23252a",
+          "art": "/img/card-art/postcard-stars/back.svg",
+          "zones": [
+            {
+              "kind": "text",
+              "x_mm": 8,
+              "y_mm": 10,
+              "w_mm": 60.0,
+              "h_mm": 85.0,
+              "rotation": 0,
+              "constraints": {
+                "max_chars": 220,
+                "fonts": [
+                  "caveat",
+                  "cabin",
+                  "oswald"
+                ],
+                "size_pt": 13,
+                "align": "left"
+              },
+              "placeholder": "Write your message",
+              "required": 1
+            },
+            {
+              "kind": "text",
+              "x_mm": 84.0,
+              "y_mm": 44,
+              "w_mm": 54.0,
+              "h_mm": 40,
+              "rotation": 0,
+              "constraints": {
+                "max_chars": 120,
+                "fonts": [
+                  "cabin",
+                  "caveat",
+                  "oswald"
+                ],
+                "size_pt": 11,
+                "align": "left"
+              },
+              "placeholder": "Name and address",
+              "required": 0
+            }
+          ],
+          "layouts": [
+            "blank"
+          ]
+        }
+      ],
+      "w_mm": 148.0,
+      "h_mm": 105.0,
+      "format": "postcard"
+    },
+    {
+      "slug": "postcard-terrazzo",
+      "title": "Terrazzo Postcard",
+      "occasion": "Thank You",
+      "categories": [
+        "postcards",
+        "thank-you"
+      ],
+      "text_ink": "ink",
+      "pages": [
+        {
+          "slug": "front",
+          "label": "Front",
+          "bg": "#f4f1ea",
+          "art": "/img/card-art/postcard-terrazzo/front.svg",
+          "zones": [
+            {
+              "kind": "text",
+              "x_mm": 10,
+              "y_mm": 38.9,
+              "w_mm": 128.0,
+              "h_mm": 21.8,
+              "rotation": 0,
+              "constraints": {
+                "max_chars": 36,
+                "fonts": [
+                  "oswald",
+                  "caveat",
+                  "cabin"
+                ],
+                "size_pt": 26,
+                "align": "center"
+              },
+              "placeholder": "Thank you",
+              "required": 1
+            }
+          ],
+          "layouts": [
+            "blank"
+          ]
+        },
+        {
+          "slug": "back",
+          "label": "Back",
+          "bg": "#f4f1ea",
+          "art": "/img/card-art/postcard-terrazzo/back.svg",
+          "zones": [
+            {
+              "kind": "text",
+              "x_mm": 8,
+              "y_mm": 10,
+              "w_mm": 60.0,
+              "h_mm": 85.0,
+              "rotation": 0,
+              "constraints": {
+                "max_chars": 220,
+                "fonts": [
+                  "caveat",
+                  "cabin",
+                  "oswald"
+                ],
+                "size_pt": 13,
+                "align": "left"
+              },
+              "placeholder": "Write your message",
+              "required": 1
+            },
+            {
+              "kind": "text",
+              "x_mm": 84.0,
+              "y_mm": 44,
+              "w_mm": 54.0,
+              "h_mm": 40,
+              "rotation": 0,
+              "constraints": {
+                "max_chars": 120,
+                "fonts": [
+                  "cabin",
+                  "caveat",
+                  "oswald"
+                ],
+                "size_pt": 11,
+                "align": "left"
+              },
+              "placeholder": "Name and address",
+              "required": 0
+            }
+          ],
+          "layouts": [
+            "blank"
+          ]
+        }
+      ],
+      "w_mm": 148.0,
+      "h_mm": 105.0,
+      "format": "postcard"
+    },
+    {
+      "slug": "postcard-leaves",
+      "title": "Falling Leaves Postcard",
+      "occasion": "Any occasion",
+      "categories": [
+        "postcards",
+        "just-a-note",
+        "get-well"
+      ],
+      "text_ink": "ink",
+      "pages": [
+        {
+          "slug": "front",
+          "label": "Front",
+          "bg": "#fdf3d8",
+          "art": "/img/card-art/postcard-leaves/front.svg",
+          "zones": [
+            {
+              "kind": "text",
+              "x_mm": 12,
+              "y_mm": 67.2,
+              "w_mm": 124.0,
+              "h_mm": 24.8,
+              "rotation": 0,
+              "constraints": {
+                "max_chars": 36,
+                "fonts": [
+                  "oswald",
+                  "caveat",
+                  "cabin"
+                ],
+                "size_pt": 26,
+                "align": "center"
+              },
+              "placeholder": "Just a note",
+              "required": 1
+            },
+            {
+              "kind": "text",
+              "x_mm": 12,
+              "y_mm": 93.0,
+              "w_mm": 124.0,
+              "h_mm": 14.2,
+              "rotation": 0,
+              "constraints": {
+                "max_chars": 48,
+                "fonts": [
+                  "caveat",
+                  "cabin",
+                  "oswald"
+                ],
+                "size_pt": 16,
+                "align": "center"
+              },
+              "placeholder": "to say hello",
+              "required": 0
+            }
+          ],
+          "layouts": [
+            "blank"
+          ]
+        },
+        {
+          "slug": "back",
+          "label": "Back",
+          "bg": "#fdf3d8",
+          "art": "/img/card-art/postcard-leaves/back.svg",
+          "zones": [
+            {
+              "kind": "text",
+              "x_mm": 8,
+              "y_mm": 10,
+              "w_mm": 60.0,
+              "h_mm": 85.0,
+              "rotation": 0,
+              "constraints": {
+                "max_chars": 220,
+                "fonts": [
+                  "caveat",
+                  "cabin",
+                  "oswald"
+                ],
+                "size_pt": 13,
+                "align": "left"
+              },
+              "placeholder": "Write your message",
+              "required": 1
+            },
+            {
+              "kind": "text",
+              "x_mm": 84.0,
+              "y_mm": 44,
+              "w_mm": 54.0,
+              "h_mm": 40,
+              "rotation": 0,
+              "constraints": {
+                "max_chars": 120,
+                "fonts": [
+                  "cabin",
+                  "caveat",
+                  "oswald"
+                ],
+                "size_pt": 11,
+                "align": "left"
+              },
+              "placeholder": "Name and address",
+              "required": 0
+            }
+          ],
+          "layouts": [
+            "blank"
+          ]
+        }
+      ],
+      "w_mm": 148.0,
+      "h_mm": 105.0,
+      "format": "postcard"
+    },
+    {
+      "slug": "postcard-photo",
+      "title": "Photo Postcard",
+      "occasion": "Any occasion",
+      "categories": [
+        "postcards",
+        "photo-upload"
+      ],
+      "text_ink": "ink",
+      "pages": [
+        {
+          "slug": "front",
+          "label": "Front",
+          "bg": "#ffffff",
+          "art": "/img/card-art/postcard-photo/front.svg",
+          "zones": [
+            {
+              "kind": "photo",
+              "x_mm": 10,
+              "y_mm": 10,
+              "w_mm": 128.0,
+              "h_mm": 85.0,
+              "rotation": 0,
+              "constraints": {
+                "min_px": 900,
+                "fit": "cover"
+              },
+              "placeholder": "Your photo",
+              "required": 1
+            }
+          ],
+          "layouts": [
+            "blank"
+          ]
+        },
+        {
+          "slug": "back",
+          "label": "Back",
+          "bg": "#ffffff",
+          "art": "/img/card-art/postcard-photo/back.svg",
+          "zones": [
+            {
+              "kind": "text",
+              "x_mm": 8,
+              "y_mm": 10,
+              "w_mm": 60.0,
+              "h_mm": 85.0,
+              "rotation": 0,
+              "constraints": {
+                "max_chars": 220,
+                "fonts": [
+                  "caveat",
+                  "cabin",
+                  "oswald"
+                ],
+                "size_pt": 13,
+                "align": "left"
+              },
+              "placeholder": "Write your message",
+              "required": 1
+            },
+            {
+              "kind": "text",
+              "x_mm": 84.0,
+              "y_mm": 44,
+              "w_mm": 54.0,
+              "h_mm": 40,
+              "rotation": 0,
+              "constraints": {
+                "max_chars": 120,
+                "fonts": [
+                  "cabin",
+                  "caveat",
+                  "oswald"
+                ],
+                "size_pt": 11,
+                "align": "left"
+              },
+              "placeholder": "Name and address",
+              "required": 0
+            }
+          ],
+          "layouts": [
+            "blank"
+          ]
+        }
+      ],
+      "w_mm": 148.0,
+      "h_mm": 105.0,
+      "format": "postcard"
     }
   ]
 }

@@ -113,7 +113,11 @@ function productCard(p, currency) {
   const price = p.from_minor === p.to_minor
     ? format(p.from_minor, currency)
     : `From ${format(p.from_minor, currency)}`;
-  return html`<a class="card" href="/products/${p.slug}">
+  // A card product's image is the card itself, rendered at its true aspect,
+  // so it is shown whole on its own paper rather than cropped to the photo
+  // tile's 3:4 — a postcard is landscape and would lose half of itself.
+  const isCard = p.kind === "card";
+  return html`<a class="${cx("card", isCard && "card--paper")}" href="/products/${p.slug}">
     <div class="card__media">
       ${p.srcset
         ? image({ srcset: p.srcset, alt: p.alt, sizes: "(max-width: 48rem) 72vw, 21rem" })
@@ -122,7 +126,10 @@ function productCard(p, currency) {
     </div>
     <div>
       <h3 class="card__title">${p.title}</h3>
-      <p class="card__price">${price}</p>
+      <p class="card__price">${isCard
+        ? html`<span class="card__free">Free to design</span> &middot; printed from
+               ${format(p.print_from_minor ?? p.from_minor, currency)}`
+        : price}</p>
     </div>
   </a>`;
 }

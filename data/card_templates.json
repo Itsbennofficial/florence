@@ -9,21 +9,45 @@
       "label": "Standard card (A6)",
       "kes": 350,
       "w_mm": 105.0,
-      "h_mm": 148.0
+      "h_mm": 148.0,
+      "aspect": "portrait",
+      "category": "standard-cards"
     },
     {
       "slug": "large",
       "label": "Large card (A5)",
       "kes": 550,
       "w_mm": 148.0,
-      "h_mm": 210.0
+      "h_mm": 210.0,
+      "aspect": "portrait",
+      "category": "large-cards"
+    },
+    {
+      "slug": "giant",
+      "label": "Giant card (A3)",
+      "kes": 1500,
+      "w_mm": 297.0,
+      "h_mm": 420.0,
+      "aspect": "portrait",
+      "category": "giant-cards"
+    },
+    {
+      "slug": "postcard",
+      "label": "Postcard (A6, landscape)",
+      "kes": 250,
+      "w_mm": 148.0,
+      "h_mm": 105.0,
+      "aspect": "landscape",
+      "category": "postcards"
     },
     {
       "slug": "ecard",
       "label": "eCard (emailed)",
       "kes": 150,
       "w_mm": 105.0,
-      "h_mm": 148.0
+      "h_mm": 148.0,
+      "aspect": "portrait",
+      "category": "ecards"
     }
   ],
   "templates": [
@@ -1060,5 +1084,6 @@
       "zones": []
     }
   },
-  "_layouts_comment": "Every page offers 'as-designed' (its own `zones`, the default) plus the shapes named in its `layouts` list. Shapes hold geometry and constraints only; a template's colours and its own placeholder wording stay on the page."
+  "_layouts_comment": "Every page offers 'as-designed' (its own `zones`, the default) plus the shapes named in its `layouts` list. Shapes hold geometry and constraints only; a template's colours and its own placeholder wording stay on the page.",
+  "_sizes_comment": "Trim sizes a card can be ordered at. A template gets every size whose aspect matches its own (portrait templates: A6/A5/A3 and the eCard; landscape ones: the postcard), and is listed under the matching format category. kes is the KES price; other currencies are converted."
 }

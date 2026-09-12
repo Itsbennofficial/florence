@@ -111,8 +111,20 @@ queue.register("print", async ({ orderItemId }) => {
 
   assertRenderable(doc, template, orderItemId);
 
+  // The ordered trim, from the variant that was paid for. Without it the PDF
+  // is the template's own size — every Large and Giant card would print as a
+  // Standard one. A variant with no trim (an old order line, an eCard) falls
+  // back to the template's size, which is what it always got.
+  const variant = item.variant_id
+    ? db.prepare("SELECT width_mm, height_mm FROM variants WHERE id = ?").get(item.variant_id)
+    : null;
+  const target = variant && variant.width_mm && variant.height_mm
+    ? { width_mm: variant.width_mm, height_mm: variant.height_mm }
+    : null;
+
   const pdf = await raster.toPdf(template, doc, {
     uploads: designs.uploadsForDoc(doc),
+    target,
   });
 
   fs.mkdirSync(PRINT_DIR, { recursive: true });
@@ -124,7 +136,8 @@ queue.register("print", async ({ orderItemId }) => {
     INSERT INTO print_files (order_item_id, design_id, token, filename, bytes, width_mm, height_mm)
     VALUES (?, ?, ?, ?, ?, ?, ?)`
   ).run(orderItemId, item.design_id, token, filename, pdf.length,
-        template.width_mm, template.height_mm);
+        target ? target.width_mm : template.width_mm,
+        target ? target.height_mm : template.height_mm);
 
   return { token, bytes: pdf.length };
 });

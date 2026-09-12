@@ -276,6 +276,12 @@
   transition: transform var(--dur-slow) var(--ease);
 }
 .card:hover .card__media img { transform: scale(1.03); }
+.card--paper .card__media { background: var(--c-bg-alt); padding: 8%; }
+.card--paper .card__media img {
+  object-fit: contain;
+  box-shadow: 0 0 0 1px var(--c-line), 0 8px 20px -12px rgba(0, 0, 0, 0.4);
+}
+.card__free { color: var(--c-fg); font-weight: 600; }
 
 .card__badge {
   position: absolute;

@@ -100,8 +100,11 @@ def group(children, transform=None, opacity=None):
     return f"<g{t}{o}>{''.join(children)}</g>"
 
 
-def svg(children, w=W, h=H):
-    """A page-sized SVG with 3mm of overdraw on every side."""
+def svg(children, w=None, h=None):
+    """A page-sized SVG with 3mm of overdraw on every side. The size is read
+    when called, not when defined: the postcard pass swaps W and H."""
+    w = W if w is None else w
+    h = H if h is None else h
     return (f'<svg xmlns="http://www.w3.org/2000/svg" '
             f'viewBox="{f(-BLEED)} {f(-BLEED)} {f(w + 2 * BLEED)} {f(h + 2 * BLEED)}" '
             f'width="{f(w + 2 * BLEED)}mm" height="{f(h + 2 * BLEED)}mm">'
@@ -649,6 +652,27 @@ DESIGNS = [
 
 PHOTO_LED = {"photo-frame-cream", "photo-frame-white", "photo-dark"}
 
+# Postcards. Landscape, 148 x 105: one printed face and a back split between
+# the message and the address, no envelope. Built with W/H swapped, so the
+# motifs that scatter or tile across the page simply fill the wider shape;
+# the motifs with a fixed portrait composition (the arch, the house) are not
+# offered here because they would not.
+POSTCARD_W, POSTCARD_H = 148.0, 105.0
+POSTCARDS = [
+    D("postcard-wreath", "Wreath Postcard", "Any occasion", "wreath", "cream", "ink", "gold",
+      "Hello", ["postcards", "just-a-note", "thinking-of-you"], "from the garden"),
+    D("postcard-confetti", "Confetti Postcard", "Birthday", "confetti", "white", "ink", "rose",
+      "Happy Birthday", ["postcards", "birthday"], None),
+    D("postcard-stars", "Night Sky Postcard", "Any occasion", "stars", "charcoal", "white", "gold",
+      "Thinking of you", ["postcards", "thinking-of-you", "love"], None),
+    D("postcard-terrazzo", "Terrazzo Postcard", "Thank You", "terrazzo", "stone", "ink", "rose",
+      "Thank you", ["postcards", "thank-you"], None),
+    D("postcard-leaves", "Falling Leaves Postcard", "Any occasion", "leaf-fall", "butter", "ink", "gold",
+      "Just a note", ["postcards", "just-a-note", "get-well"], "to say hello"),
+    D("postcard-photo", "Photo Postcard", "Any occasion", "frame", "white", "ink", "ink",
+      "", ["postcards", "photo-upload"], None),
+]
+
 
 # --------------------------------------------------------------------------
 # Building a design: artwork per page, and the template entry.
@@ -747,9 +771,86 @@ def build(design):
                 categories=design["cats"], text_ink=text_ink, pages=pages)
 
 
+def postcard_back(paper_hex, ink):
+    """The back of a postcard: a rule down the middle, a stamp box and three
+    address lines on the right. The message goes on the left."""
+    kids = [rect(-BLEED, -BLEED, W + 2 * BLEED, H + 2 * BLEED, paper_hex),
+            path(f"M{f(W/2)} 10 L{f(W/2)} {f(H-10)}", ink, "none", 0.35),
+            path(f"M{f(W-30)} 7 h20 v24 h-20 Z", ink, "none", 0.35)]
+    for i in range(3):
+        y = 56 + i * 12
+        kids.append(path(f"M{f(W/2+10)} {f(y)} L{f(W-10)} {f(y)}", ink, "none", 0.3))
+    kids.append(rose_line(W / 2 + 30, H - 12, 4, ink, 0.4))
+    kids.append(f'<text x="{f(W/2+30)}" y="{f(H-4)}" text-anchor="middle" '
+                f'font-family="Cabin, sans-serif" font-size="2.2" letter-spacing="0.6" '
+                f'fill="{ink}" opacity="0.75">FLORENCE</text>')
+    return svg(kids)
+
+
+def build_postcard(design):
+    slug = design["slug"]
+    paper_hex = PAPERS[design["paper"]]
+    ink = INKS[design["ink"]]
+    accent = INKS[design["accent"]]
+    dark = design["paper"] in DARK_PAPERS
+    kids, (tx, ty, tw, th) = MOTIFS[design["motif"]](ink, accent, design["seed"])
+
+    d = ART / slug
+    d.mkdir(parents=True, exist_ok=True)
+    front = svg([rect(-BLEED, -BLEED, W + 2 * BLEED, H + 2 * BLEED, paper_hex)] + kids)
+    (d / "front.svg").write_text(front, encoding="utf-8")
+    (d / "back.svg").write_text(postcard_back(paper_hex, ink), encoding="utf-8")
+
+    text_ink = "white" if dark else "ink"
+    fonts = ["oswald", "caveat", "cabin"]
+    if design["motif"] == "frame":
+        front_zones = [
+            dict(kind="photo", x_mm=10, y_mm=10, w_mm=W - 20, h_mm=H - 20, rotation=0,
+                 constraints=dict(min_px=900, fit="cover"), placeholder="Your photo", required=1),
+        ]
+    else:
+        head_h = th * (0.62 if design["sub"] else 0.8)
+        front_zones = [
+            dict(kind="text", x_mm=round(tx, 1), y_mm=round(ty, 1), w_mm=round(tw, 1),
+                 h_mm=round(head_h, 1), rotation=0,
+                 constraints=dict(max_chars=36, fonts=fonts, size_pt=26 if tw > 70 else 22,
+                                  align="center"),
+                 placeholder=design["greeting"], required=1),
+        ]
+        if design["sub"]:
+            front_zones.append(dict(
+                kind="text", x_mm=round(tx, 1), y_mm=round(ty + head_h + 1, 1), w_mm=round(tw, 1),
+                h_mm=round(th - head_h - 1, 1), rotation=0,
+                constraints=dict(max_chars=48, fonts=["caveat", "cabin", "oswald"], size_pt=16,
+                                 align="center"),
+                placeholder=design["sub"], required=0))
+
+    pages = [
+        dict(slug="front", label="Front", bg=paper_hex,
+             art=f"/img/card-art/{slug}/front.svg", zones=front_zones, layouts=["blank"]),
+        dict(slug="back", label="Back", bg=paper_hex,
+             art=f"/img/card-art/{slug}/back.svg",
+             zones=[dict(kind="text", x_mm=8, y_mm=10, w_mm=W / 2 - 14, h_mm=H - 20, rotation=0,
+                         constraints=dict(max_chars=220, fonts=["caveat", "cabin", "oswald"],
+                                          size_pt=13, align="left"),
+                         placeholder="Write your message", required=1),
+                    dict(kind="text", x_mm=W / 2 + 10, y_mm=44, w_mm=W / 2 - 20, h_mm=40, rotation=0,
+                         constraints=dict(max_chars=120, fonts=["cabin", "caveat", "oswald"],
+                                          size_pt=11, align="left"),
+                         placeholder="Name and address", required=0)],
+             layouts=["blank"]),
+    ]
+    return dict(slug=slug, title=design["title"], occasion=design["occasion"],
+                categories=design["cats"], text_ink=text_ink, pages=pages,
+                w_mm=W, h_mm=H, format="postcard")
+
+
 def main():
+    global W, H
     ART.mkdir(parents=True, exist_ok=True)
     templates = [build(d) for d in DESIGNS]
+    W, H = POSTCARD_W, POSTCARD_H
+    templates += [build_postcard(d) for d in POSTCARDS]
     OUT.write_text(json.dumps({"_comment": "Generated by tools/make_card_art.py — edit that, not this.",
                                "templates": templates}, indent=2), encoding="utf-8")
     cats = {}

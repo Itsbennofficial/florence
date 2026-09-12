@@ -57,10 +57,18 @@ function seedCards() {
   const getProduct = db.prepare("SELECT id FROM products WHERE slug = ?");
 
   const upVariant = db.prepare(`
-    INSERT INTO variants (product_id, slug, label, sort_order)
-    VALUES (?, ?, ?, ?)
+    INSERT INTO variants (product_id, slug, label, sort_order, width_mm, height_mm, active)
+    VALUES (?, ?, ?, ?, ?, ?, 1)
     ON CONFLICT(product_id, slug) DO UPDATE SET label = excluded.label,
-                                                sort_order = excluded.sort_order`);
+                                                sort_order = excluded.sort_order,
+                                                width_mm = excluded.width_mm,
+                                                height_mm = excluded.height_mm,
+                                                active = 1`);
+  // A size that no longer applies to a template is switched off, not deleted:
+  // an order line still points at it.
+  const retireVariants = db.prepare(`
+    UPDATE variants SET active = 0 WHERE product_id = ? AND slug NOT IN (
+      SELECT value FROM json_each(?))`);
   const getVariant = db.prepare("SELECT id FROM variants WHERE product_id = ? AND slug = ?");
   const upPrice = db.prepare(`
     INSERT INTO prices (variant_id, currency, amount_minor, source)
@@ -177,21 +185,30 @@ function seedCards() {
       upProduct.run(productSlug, t.title, t.occasion, description, CARDS_COLLECTION, ti * 10);
       const productId = getProduct.get(productSlug).id;
 
-      sizes.forEach((s, si) => {
-        upVariant.run(productId, s.slug, s.label, si * 10);
+      // The template's own trim: the shared reference unless it says otherwise
+      // (postcards are landscape). It is offered at every size of the same
+      // aspect, and listed under each of those sizes' format categories.
+      const w = t.w_mm || ref.w;
+      const h = t.h_mm || ref.h;
+      const aspect = w > h ? "landscape" : "portrait";
+      const offered = sizes.filter((s) => s.aspect === aspect);
+      offered.forEach((s, si) => {
+        upVariant.run(productId, s.slug, s.label, si * 10, s.w_mm, s.h_mm);
         const variantId = getVariant.get(productId, s.slug).id;
         // KES has no minor unit, so the major-unit price is already minor units.
         upPrice.run(variantId, BASE, s.kes);
       });
+      retireVariants.run(productId, JSON.stringify(offered.map((s) => s.slug)));
 
-      upTemplate.run(t.slug, t.title, t.occasion, ref.w, ref.h, productId, ti * 10,
+      upTemplate.run(t.slug, t.title, t.occasion, w, h, productId, ti * 10,
                      t.text_ink || "ink");
       const templateId = getTemplate.get(t.slug).id;
 
       // Which categories this template is listed under. Replaced wholesale:
       // membership is a fact about the template, not user data.
       clearTemplateCategories.run(t.slug);
-      for (const c of t.categories || []) {
+      const formatCats = offered.map((s) => s.category).filter(Boolean);
+      for (const c of [...(t.categories || []), ...formatCats]) {
         if (knownCategories.has(c)) linkCategory.run(t.slug, c);
         else console.warn(`[seed-cards] ${t.slug}: unknown category ${c}`);
       }

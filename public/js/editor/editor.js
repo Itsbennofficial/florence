@@ -330,7 +330,7 @@ function addElement(kind, extra = {}) {
 
   const defaults = {
     text: { text: "", font: kit.fonts[0].id, size_pt: kit.fonts[0].default_pt,
-            color: "ink", align: "center" },
+            color: template.text_ink || "ink", align: "center" },
     photo: { upload: null, scale: 1, offset_x: 0, offset_y: 0 },
     sticker: { sticker: kit.stickers[0].id },
   };
@@ -1197,7 +1197,9 @@ function textFields(target) {
         text: ta.value,
         font: item.font || allowedFonts[0].id,
         size_pt: item.size_pt || target.constraints.size_pt || allowedFonts[0].default_pt,
-        color: item.color || "ink",
+        // A dark design defaults its words to white, or the first thing
+        // typed onto it would be black on charcoal.
+        color: item.color || template.text_ink || "ink",
         align: item.align || target.constraints.align || "center",
       });
       // Keep focus and caret where the customer left them.

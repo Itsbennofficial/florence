@@ -742,6 +742,17 @@ const MIGRATIONS = [
       ALTER TABLE card_templates ADD COLUMN text_ink TEXT NOT NULL DEFAULT 'ink';
     `,
   },
+  {
+    name: "016-variant-trim",
+    up: `
+      -- The ordered trim. Card sizes were variants in name only: nothing
+      -- recorded what size "Large card (A5)" was, so the print job rendered
+      -- every card at the template's own 105x148 whatever was paid for. NULL
+      -- for anything that is not printed (flowers, cakes).
+      ALTER TABLE variants ADD COLUMN width_mm REAL;
+      ALTER TABLE variants ADD COLUMN height_mm REAL;
+    `,
+  },
 ];
 
 function migrate() {

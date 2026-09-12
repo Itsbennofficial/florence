@@ -162,6 +162,15 @@
 .pdp__tag { color: var(--c-fg-muted); }
 .pdp__title { margin: var(--sp-2) 0 var(--sp-3); font-size: var(--fs-h1); }
 .pdp__price { font-family: var(--font-heading); font-size: var(--fs-h3); }
+.pdp__free {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--fs-h3);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.pdp__price--card { font-size: var(--fs-body); color: var(--c-fg-muted); margin-top: 0.15rem; }
+.pdp__price--card span { color: var(--c-fg); font-weight: 600; }
 .pdp__desc { margin-top: var(--sp-4); color: var(--c-fg-muted); max-width: 42ch; }
 
 .pdp__form { margin-top: var(--sp-6); }

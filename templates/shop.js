@@ -155,9 +155,14 @@ function product({ product: p, related, currency, content, cardTemplate = null }
         <div class="pdp__info">
           <p class="pdp__tag label">${p.tag}</p>
           <h1 class="pdp__title">${p.title}</h1>
-          <p class="pdp__price" data-pdp-price>
-            ${priced.length ? format(priced[0].amount_minor, currency) : "Price on request"}
-          </p>
+          ${isCard
+            ? html`<p class="pdp__free">Free to design</p>
+                   <p class="pdp__price pdp__price--card">Printed and posted from
+                     <span data-pdp-price>${priced.length ? format(priced[0].amount_minor, currency) : "—"}</span>
+                   </p>`
+            : html`<p class="pdp__price" data-pdp-price>
+                ${priced.length ? format(priced[0].amount_minor, currency) : "Price on request"}
+              </p>`}
           ${p.description ? html`<p class="pdp__desc">${p.description}</p>` : ""}
 
           ${priced.length
@@ -196,7 +201,8 @@ function product({ product: p, related, currency, content, cardTemplate = null }
 
               <ul class="pdp__notes">
                 ${isCard
-                  ? html`<li>${cardTemplate.pages.filter((pg) => pg.editable).length} pages
+                  ? html`<li>Designing is free. You pay only if you want it printed and posted.</li>
+                         <li>${cardTemplate.pages.filter((pg) => pg.editable).length} pages
                            you can change: your words, your photos, stickers.</li>
                          <li>See exactly how it prints before you order it.</li>
                          <li>Send it on its own, or tuck it in with flowers.</li>`
