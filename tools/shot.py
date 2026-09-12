@@ -13,7 +13,8 @@ viewport meta tag.
 
 Set SHOT_BASE to point at another origin (the live site, say). SHOT_JS is
 evaluated on each page after it settles and before the capture — for opening
-a menu or focusing a field that only shows on interaction.
+a menu or focusing a field that only shows on interaction. SHOT_COOKIE sets
+cookies ("name=value;name2=value2") for pages behind a session.
 """
 import asyncio, base64, json, os, shutil, signal, subprocess, sys, tempfile, time, urllib.request
 import websockets
@@ -68,6 +69,13 @@ def main():
 
             await send("Page.enable"); await send("Runtime.enable"); await send("Network.enable")
             await send("Network.setCacheDisabled", {"cacheDisabled": True})
+            # SHOT_COOKIE="name=value;name2=value2" — for pages behind a session
+            # or a design cookie.
+            for pair in filter(None, os.environ.get("SHOT_COOKIE", "").split(";")):
+                name, _, value = pair.strip().partition("=")
+                from urllib.parse import urlparse
+                await send("Network.setCookie", {"name": name, "value": value,
+                                                 "url": BASE, "domain": urlparse(BASE).hostname})
             mobile = width < 500
             await send("Emulation.setDeviceMetricsOverride",
                        {"width": width, "height": 900,
@@ -98,7 +106,10 @@ def main():
                   return 1;
                 }})()""")
                 if os.environ.get("SHOT_JS"):
-                    await ev(os.environ["SHOT_JS"])
+                    # Wrapped so the snippet can await (a panel opening, a fetch).
+                    r = await ev("(async () => {" + os.environ["SHOT_JS"] + "})()")
+                    if isinstance(r, dict) and r.get("err"):
+                        print("  SHOT_JS:", r["err"])
                     await asyncio.sleep(0.5)
                 full = await ev("document.documentElement.scrollHeight")
                 broken = await ev("[...document.images].filter(i=>i.complete&&!i.naturalWidth).length")

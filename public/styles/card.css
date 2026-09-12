@@ -53,6 +53,10 @@
   overflow: hidden;
   word-break: break-word;
   overflow-wrap: break-word;
+  /* The editor sets the text as a text node and the print renderer emits
+     <br>s; pre-line makes a typed line break show on screen exactly where it
+     will print, instead of appearing only in the print file. */
+  white-space: pre-line;
 }
 
 .cz-item--photo {

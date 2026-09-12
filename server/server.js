@@ -35,6 +35,7 @@ const email = require("./providers/email");
 const queue = require("./queue");
 const jobs = require("./jobs");
 const designs = require("./card/designs");
+const group = require("./card/group");
 const raster = require("./card/raster");
 
 const site = JSON.parse(fs.readFileSync(path.join(config.dataDir, "site.json"), "utf8"));
@@ -486,6 +487,7 @@ function routeCardEditor(req, res, url, ctx, slug) {
     })),
     currency: ctx.currency,
     productSlug: template.product_slug,
+    groupable: group.supports(template),
   }));
 }
 
@@ -558,6 +560,100 @@ function routeCardUploadFile(req, res, url, ctx, token) {
     "Content-Disposition": "inline",
   });
   fs.createReadStream(full).pipe(res);
+}
+
+/* --- Group cards ---------------------------------------------------------- */
+
+function groupState(design, template) {
+  const shared = design.share_token;
+  return {
+    supported: group.supports(template),
+    open: Boolean(design.signing_open),
+    share_url: shared ? `${config.siteOrigin}/cards/sign/${shared}` : null,
+    page: group.signingPage(template)?.slug || null,
+    max: group.MAX_SIGNATURES,
+    signatures: group.signatures(design.id),
+  };
+}
+
+function routeCardGroupGet(req, res, url, ctx, slug) {
+  const design = designFor(ctx, slug);
+  if (!design) return sendJson(res, { error: "no_design" }, 404);
+  const template = q.cardTemplate(slug, cardModel.layoutChoices(design.doc));
+  if (!template) return sendJson(res, { error: "no_design" }, 404);
+  return sendJson(res, groupState(design, template));
+}
+
+/**
+ * The owner's controls: open or close signing, drop a signature, and lay the
+ * signatures onto the card. Only the design cookie's holder gets here; the
+ * signing link never does.
+ */
+async function routeCardGroupPost(req, res, url, ctx, slug) {
+  let design = designFor(ctx, slug);
+  if (!design) return sendJson(res, { error: "no_design" }, 404);
+  const template = q.cardTemplate(slug, cardModel.layoutChoices(design.doc));
+  if (!template) return sendJson(res, { error: "no_design" }, 404);
+  if (!group.supports(template)) return sendJson(res, { error: "unsupported" }, 400);
+
+  const body = (await readJson(req)) || {};
+  try {
+    let placed = null;
+    if (body.action === "open") design = group.openSigning(design);
+    else if (body.action === "close") design = group.closeSigning(design);
+    else if (body.action === "remove") group.removeSignature(design, body.id);
+    else if (body.action === "place") placed = group.place(design, template);
+    else return sendJson(res, { error: "bad_action" }, 400);
+    return sendJson(res, { ok: true, ...groupState(design, template),
+                           doc: placed ? placed.doc : undefined,
+                           warnings: placed ? placed.warnings : undefined });
+  } catch (err) {
+    if (err.name === "DesignError") {
+      return sendJson(res, { error: "invalid_design", message: err.message }, 422);
+    }
+    throw err;
+  }
+}
+
+/** The public signing page. Anyone with the link; nothing but a name and a message. */
+function signingView(res, ctx, url, shared, { error = null, values = {}, done = null } = {}) {
+  const product = shared.product_slug ? q.productBySlug(shared.product_slug, ctx.currency) : null;
+  return sendHtml(res, layout({
+    ...shell(ctx, url),
+    title: `Sign the card — ${shared.template_title}`,
+    description: "Add your name and a message to a group card.",
+    noindex: true,
+    body: cardsTpl.signPage({
+      shared,
+      image: product && product.images[0] ? product.images[0] : null,
+      names: group.signatures(shared.id).map((s) => s.name),
+      max: group.MAX_SIGNATURES,
+      nameMax: group.NAME_MAX,
+      messageMax: group.MESSAGE_MAX,
+      error, values, done,
+    }),
+  }), error ? 422 : 200);
+}
+
+function routeCardSign(req, res, url, ctx, token) {
+  const shared = group.byShareToken(token);
+  if (!shared) return routeNotFound(req, res, url, ctx);
+  const done = url.searchParams.get("signed") ? { name: url.searchParams.get("signed") } : null;
+  return signingView(res, ctx, url, shared, { done });
+}
+
+async function routeCardSignPost(req, res, url, ctx, token) {
+  const shared = group.byShareToken(token);
+  if (!shared) return routeNotFound(req, res, url, ctx);
+  const form = await readForm(req);
+  const values = { name: form?.get("name") || "", message: form?.get("message") || "" };
+  try {
+    const added = group.sign(shared, values);
+    return redirect(res, `/cards/sign/${token}?signed=${encodeURIComponent(added.name)}`);
+  } catch (err) {
+    if (err.name === "SignError") return signingView(res, ctx, url, shared, { error: err, values });
+    throw err;
+  }
 }
 
 /**
@@ -1829,6 +1925,10 @@ const ROUTES = [
   { method: "PUT",  pattern: /^\/api\/cards\/([a-z0-9-]+)\/design$/,  handler: routeCardSave },
   { method: "POST", pattern: /^\/api\/cards\/([a-z0-9-]+)\/upload$/,  handler: routeCardUpload },
   { method: "POST", pattern: /^\/api\/cards\/([a-z0-9-]+)\/preview$/, handler: routeCardPreview },
+  { method: "GET",  pattern: /^\/api\/cards\/([a-z0-9-]+)\/group$/,   handler: routeCardGroupGet },
+  { method: "POST", pattern: /^\/api\/cards\/([a-z0-9-]+)\/group$/,   handler: routeCardGroupPost },
+  { method: "GET",  pattern: /^\/cards\/sign\/([A-Za-z0-9_-]{16,64})$/, handler: routeCardSign },
+  { method: "POST", pattern: /^\/cards\/sign\/([A-Za-z0-9_-]{16,64})$/, handler: routeCardSignPost },
   { method: "GET",  pattern: /^\/cards\/upload\/([A-Za-z0-9_-]{16,64})$/, handler: routeCardUploadFile },
   {
     method: "GET",

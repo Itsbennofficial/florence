@@ -614,3 +614,24 @@ body.is-dragging .ed-el { cursor: grabbing; }
 .ed-preview-warnings ul { margin: 0; padding-left: 1.1rem; }
 .ed-preview-warnings li { margin-bottom: 0.4rem; }
 .ed-preview-warnings .btn-text { font-size: 0.8125rem; }
+
+/* --- Group card panel ------------------------------------------------------ */
+.ed-group__intro { font-size: var(--fs-body-sm); color: var(--c-fg-muted); margin: 0; }
+.ed-group__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-2); }
+.ed-group__row .field { min-width: 0; font-size: var(--fs-body-xs); }
+.ed-group__copy { padding-inline: var(--sp-4); }
+.ed-group__btn { justify-self: start; }
+.ed-group__count { margin: 0; font-family: var(--font-heading); font-size: var(--fs-body-sm); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+.ed-group__list { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--sp-2); }
+.ed-group__list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--c-bg-alt);
+  font-size: var(--fs-body-sm);
+}
+.ed-group__list strong { grid-column: 1; }
+.ed-group__list span { grid-column: 1; color: var(--c-fg-muted); white-space: pre-wrap; }
+.ed-group__rm { grid-column: 2; grid-row: 1 / span 2; align-self: start; font-size: 1.2rem; line-height: 1; color: var(--c-fg-muted); }
+.ed-group__rm:hover { color: var(--c-error); }

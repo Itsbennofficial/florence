@@ -4,6 +4,7 @@ const { html, raw, toString, jsonScript } = require("../server/render");
 const { format } = require("../server/money");
 const { pageHead, breadcrumbs } = require("./shop");
 const { icons, image } = require("./components");
+const { field } = require("./checkout");
 
 /* --- Card index ----------------------------------------------------------- */
 
@@ -184,6 +185,74 @@ function cardCategoryPage({ category, templates, currency, categories }) {
   </section>`;
 }
 
+/**
+ * The public signing page for a group card. Whoever holds the link sees the
+ * card's front, adds a name and a message, and sees who else has signed —
+ * names only; the messages stay a surprise for the person it's for.
+ */
+function signPage({ shared, image: img, names, max, nameMax, messageMax, error, values, done }) {
+  const closed = !shared.signing_open || shared.status !== "draft";
+  const full = names.length >= max;
+  return html`
+  <section class="section">
+    <div class="wrap sign">
+      <div class="sign__card" aria-hidden="true">
+        ${img
+          ? html`<span class="card-tile__paper sign__paper">
+              ${image({ srcset: img.srcset, alt: "", sizes: "(min-width: 48rem) 22rem, 60vw" })}
+            </span>`
+          : ""}
+      </div>
+      <div class="sign__body">
+        <p class="label">Group card</p>
+        <h1 class="sign__title">SIGN THE CARD</h1>
+        <p class="sign__lead">
+          Someone is putting together <strong>${shared.template_title}</strong> and wants
+          your name in it. Write a few words below — that's all it takes. Your message
+          is printed inside the card.
+        </p>
+
+        ${done
+          ? html`<div class="notice sign__done">
+              <strong>Thanks, ${done.name}.</strong> You're in the card.
+              ${names.length > 1
+                ? html` Signed so far: ${names.join(", ")}.`
+                : ""}
+            </div>`
+          : closed
+            ? html`<div class="notice">Signing on this card has closed.
+                ${names.length ? html` ${names.length} people signed it.` : ""}</div>`
+            : full
+              ? html`<div class="notice">This card is full — ${max} people have signed it.</div>`
+              : html`<form class="sign__form" method="post" action="/cards/sign/${shared.share_token}">
+                  ${error && error.field !== "name" && error.field !== "message"
+                    ? html`<div class="notice notice--bad">${error.message}</div>` : ""}
+                  ${field({
+                    id: "sign-name", name: "name", label: "Your name", value: values.name || "",
+                    required: true, autocomplete: "name",
+                    error: error && error.field === "name" ? error.message : null,
+                  })}
+                  ${field({
+                    id: "sign-message", name: "message", label: "Your message", rows: 4,
+                    value: values.message || "",
+                    hint: `Up to ${messageMax} characters. Handwritten style, printed inside.`,
+                    error: error && error.field === "message" ? error.message : null,
+                  })}
+                  <button class="btn" type="submit">Add my message</button>
+                </form>`}
+
+        ${!done && names.length
+          ? html`<p class="sign__names">Already signed: ${names.join(", ")}.</p>`
+          : ""}
+
+        <p class="sign__foot">
+          Want one of your own? <a class="btn-text" href="/cards">Every card is free to design</a>.
+        </p>
+      </div>
+    </div>
+  </section>`;
+}
+
 /* --- Editor shell --------------------------------------------------------- */
 
 /**
@@ -196,7 +265,7 @@ function cardCategoryPage({ category, templates, currency, categories }) {
  * built by /js/editor/editor.js from the template and document handed over in
  * the boot payload.
  */
-function editor({ template, design, kit, variants, currency, productSlug }) {
+function editor({ template, design, kit, variants, currency, productSlug, groupable = false }) {
   return toString(html`<!doctype html>
 <html lang="en" class="editor-html">
 <head>
@@ -249,6 +318,10 @@ function editor({ template, design, kit, variants, currency, productSlug }) {
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M8.5 14.5a4.5 4.5 0 0 0 7 0"/></svg>
       <span>Stickers</span>
     </button>
+    ${groupable ? html`<button class="ed-tool" type="button" data-tool="group" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.4"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M15 18.5c0-2.3 1.7-4 4-4 1 0 1.9.3 2 .5"/></svg>
+      <span>Group</span>
+    </button>` : ""}
   </nav>
 
   <div class="ed-stage" data-stage>
@@ -294,4 +367,4 @@ function editor({ template, design, kit, variants, currency, productSlug }) {
 </html>`);
 }
 
-module.exports = { cardsIndex, cardCategoryPage, cardTile, editor };
+module.exports = { cardsIndex, cardCategoryPage, cardTile, signPage, editor };

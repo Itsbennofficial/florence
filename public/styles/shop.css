@@ -546,3 +546,23 @@
   letter-spacing: var(--tracking-label);
   text-transform: uppercase;
 }
+
+/* --- Group card signing page ---------------------------------------------- */
+
+.sign {
+  display: grid;
+  grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+  gap: var(--sp-8);
+  align-items: start;
+}
+@media (max-width: 48rem) {
+  .sign { grid-template-columns: 1fr; gap: var(--sp-6); }
+  .sign__card { max-width: 14rem; }
+}
+.sign__paper { aspect-ratio: 105 / 148; }
+.sign__paper img { position: static; width: 100%; height: auto; }
+.sign__title { margin: var(--sp-2) 0 var(--sp-4); }
+.sign__lead { max-width: 46ch; margin-bottom: var(--sp-6); }
+.sign__form { display: grid; gap: var(--sp-4); max-width: 30rem; }
+.sign__form .btn { justify-self: start; }
+.sign__names, .sign__foot { margin-top: var(--sp-5); color: var(--c-fg-muted); font-size: var(--fs-body-sm); }

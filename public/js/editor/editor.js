@@ -904,7 +904,7 @@ function render() {
  */
 function renderRail() {
   for (const button of document.querySelectorAll(".ed-rail [data-tool]")) {
-    const on = button.dataset.tool === "layouts" && state.tool === "layouts";
+    const on = ["layouts", "group"].includes(button.dataset.tool) && state.tool === button.dataset.tool;
     button.setAttribute("aria-pressed", String(on));
     button.classList.toggle("is-on", on);
   }
@@ -951,6 +951,199 @@ function renderFilm() {
     strip.append(b);
   }
   el.film.replaceChildren(strip);
+}
+
+/* --- Group card panel ------------------------------------------------------
+   One card, signed by many. The panel mints a signing link, shows who has
+   signed, and lays the signatures onto the card. The server owns all of that
+   state; this only asks for it and shows it.
+   ------------------------------------------------------------------------- */
+
+let groupState = null;   // last response from /group, or null before the first fetch
+let groupBusy = false;
+
+async function groupApi(body) {
+  const url = `/api/cards/${template.slug}/group`;
+  const res = body
+    ? await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" },
+                         body: JSON.stringify(body) })
+    : await fetch(url);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.message || "That didn't work. Try again.");
+  return data;
+}
+
+async function refreshGroup() {
+  try {
+    groupState = await groupApi(null);
+  } catch (err) {
+    toast(err.message);
+  }
+  if (state.tool === "group") renderPanel();
+}
+
+async function groupAction(action, extra = {}) {
+  if (groupBusy) return;
+  groupBusy = true;
+  renderPanel();
+  try {
+    const data = await groupApi({ action, ...extra });
+    groupState = data;
+    if (data.doc) {
+      // Placing wrote the document server-side; adopt it exactly as a save
+      // would, and show the page the signatures landed on.
+      state.history.push(clone(state.doc));
+      state.future.length = 0;
+      state.doc = data.doc;
+      state.warnings = Array.isArray(data.warnings) ? data.warnings : [];
+      state.dirty = false;
+      setSavedState("saved");
+      if (data.page) state.page = data.page;
+      updateHistoryButtons();
+      toast(`${data.signatures.length} ${data.signatures.length === 1 ? "signature" : "signatures"} placed on ${pageOf(data.page)?.label || "the card"}.`);
+    }
+  } catch (err) {
+    toast(err.message);
+  } finally {
+    groupBusy = false;
+    render();
+  }
+}
+
+function renderGroupPanel() {
+  el.panel.hidden = false;
+  el.panelTitle.textContent = "Group card";
+  const body = document.createElement("div");
+  body.className = "ed-fields ed-group";
+
+  const intro = document.createElement("p");
+  intro.className = "ed-group__intro";
+  intro.textContent = "One card, everyone signs — from wherever they are. Share a link; "
+    + "each person adds their name and a few words; then place them all inside the card.";
+  body.append(intro);
+
+  if (!groupState) {
+    const p = document.createElement("p");
+    p.className = "ed-layouts__note";
+    p.textContent = "Loading…";
+    body.append(p);
+    el.panelBody.replaceChildren(body);
+    return;
+  }
+
+  const g = groupState;
+  if (!g.share_url) {
+    const start = document.createElement("button");
+    start.type = "button";
+    start.className = "btn ed-group__btn";
+    start.textContent = groupBusy ? "One moment…" : "Get a signing link";
+    start.disabled = groupBusy;
+    start.addEventListener("click", () => groupAction("open"));
+    body.append(start);
+  } else {
+    const linkWrap = document.createElement("div");
+    linkWrap.className = "ed-field";
+    const label = document.createElement("label");
+    label.textContent = g.open ? "Signing link — send it to everyone" : "Signing link (closed)";
+    label.htmlFor = "ed-share-url";
+    const row = document.createElement("div");
+    row.className = "ed-group__row";
+    const input = document.createElement("input");
+    input.className = "field";
+    input.id = "ed-share-url";
+    input.readOnly = true;
+    input.value = g.share_url;
+    input.addEventListener("focus", () => input.select());
+    const copy = document.createElement("button");
+    copy.type = "button";
+    copy.className = "btn ed-group__copy";
+    copy.textContent = "Copy";
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(g.share_url);
+        toast("Link copied.");
+      } catch {
+        input.select();
+        toast("Select the link and copy it.");
+      }
+    });
+    row.append(input, copy);
+    linkWrap.append(label, row);
+    body.append(linkWrap);
+
+    const share = document.createElement("a");
+    share.className = "btn-text";
+    share.href = `https://wa.me/?text=${encodeURIComponent(`Sign our card: ${g.share_url}`)}`;
+    share.target = "_blank";
+    share.rel = "noopener";
+    share.textContent = "Share on WhatsApp";
+    body.append(share);
+
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "btn-text";
+    toggle.textContent = g.open ? "Close signing" : "Reopen signing";
+    toggle.disabled = groupBusy;
+    toggle.addEventListener("click", () => groupAction(g.open ? "close" : "open"));
+    body.append(toggle);
+  }
+
+  const head = document.createElement("p");
+  head.className = "ed-group__count";
+  head.textContent = g.signatures.length
+    ? `${g.signatures.length} of ${g.max} signed`
+    : "Nobody has signed yet.";
+  body.append(head);
+
+  if (g.signatures.length) {
+    const list = document.createElement("ul");
+    list.className = "ed-group__list";
+    for (const sig of g.signatures) {
+      const li = document.createElement("li");
+      const who = document.createElement("strong");
+      who.textContent = sig.name;
+      const what = document.createElement("span");
+      what.textContent = sig.message;
+      const rm = document.createElement("button");
+      rm.type = "button";
+      rm.className = "ed-group__rm";
+      rm.setAttribute("aria-label", `Remove ${sig.name}`);
+      rm.textContent = "×";
+      rm.addEventListener("click", () => groupAction("remove", { id: sig.id }));
+      li.append(who, what, rm);
+      list.append(li);
+    }
+    body.append(list);
+
+    const refresh = document.createElement("button");
+    refresh.type = "button";
+    refresh.className = "btn-text";
+    refresh.textContent = "Check for new signatures";
+    refresh.addEventListener("click", refreshGroup);
+    body.append(refresh);
+
+    const place = document.createElement("button");
+    place.type = "button";
+    place.className = "btn ed-group__btn";
+    place.textContent = groupBusy ? "Placing…" : `Place ${g.signatures.length === 1 ? "it" : "them"} on ${pageOf(g.page)?.label || "the inside"}`;
+    place.disabled = groupBusy;
+    place.addEventListener("click", () => groupAction("place"));
+    body.append(place);
+
+    const note = document.createElement("p");
+    note.className = "ed-layouts__note";
+    note.textContent = "Placed signatures are ordinary text boxes: move them, restyle them, or place again after more people sign.";
+    body.append(note);
+  } else if (g.share_url) {
+    const refresh = document.createElement("button");
+    refresh.type = "button";
+    refresh.className = "btn-text";
+    refresh.textContent = "Check for new signatures";
+    refresh.addEventListener("click", refreshGroup);
+    body.append(refresh);
+  }
+
+  el.panelBody.replaceChildren(body);
 }
 
 /* --- Panel ---------------------------------------------------------------- */
@@ -1031,6 +1224,7 @@ function renderLayoutPanel() {
 
 function renderPanel() {
   if (state.tool === "layouts") { renderLayoutPanel(); return; }
+  if (state.tool === "group") { renderGroupPanel(); return; }
   const target = targetFor(state.sel);
   if (!target) {
     el.panel.hidden = true;
@@ -1864,9 +2058,10 @@ document.querySelector(".ed-rail").addEventListener("click", (e) => {
   if (!b) return;
   const kind = b.dataset.tool;
 
-  if (kind === "layouts") {
-    state.tool = state.tool === "layouts" ? null : "layouts";
+  if (kind === "layouts" || kind === "group") {
+    state.tool = state.tool === kind ? null : kind;
     state.sel = null;
+    if (kind === "group" && state.tool === "group") refreshGroup();
     render();
     el.panelBody.querySelector("button:not([disabled])")?.focus();
     return;

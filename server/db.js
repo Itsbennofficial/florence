@@ -753,6 +753,28 @@ const MIGRATIONS = [
       ALTER TABLE variants ADD COLUMN height_mm REAL;
     `,
   },
+  {
+    name: "017-group-cards",
+    up: `
+      -- Group cards: one card, signed by many people from wherever they are.
+      -- The owner opens signing, which mints a second opaque token for a
+      -- public page anyone with the link can sign on. It is deliberately not
+      -- the design token: that one edits the card, this one only adds a name.
+      ALTER TABLE card_designs ADD COLUMN share_token TEXT;
+      ALTER TABLE card_designs ADD COLUMN signing_open INTEGER NOT NULL DEFAULT 0;
+      CREATE UNIQUE INDEX idx_card_designs_share ON card_designs(share_token)
+        WHERE share_token IS NOT NULL;
+
+      CREATE TABLE card_signatures (
+        id         INTEGER PRIMARY KEY,
+        design_id  INTEGER NOT NULL REFERENCES card_designs(id) ON DELETE CASCADE,
+        name       TEXT NOT NULL,
+        message    TEXT NOT NULL,
+        created_at TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+      CREATE INDEX idx_card_signatures_design ON card_signatures(design_id, id);
+    `,
+  },
 ];
 
 function migrate() {

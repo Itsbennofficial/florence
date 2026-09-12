@@ -29,7 +29,7 @@ function newToken() {
 const insDesign = db.prepare(`
   INSERT INTO card_designs (token, template_id, doc) VALUES (?, ?, ?)`);
 const selByToken = db.prepare(`
-  SELECT d.id, d.token, d.doc, d.status, d.updated_at,
+  SELECT d.id, d.token, d.doc, d.status, d.updated_at, d.share_token, d.signing_open,
          t.slug AS template_slug
   FROM card_designs d JOIN card_templates t ON t.id = d.template_id
   WHERE d.token = ?`);
