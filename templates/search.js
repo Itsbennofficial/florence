@@ -53,7 +53,7 @@ function group(g, currency) {
   } else {
     body = html`<ul class="search-pages">
       ${g.items.map((p) => html`<li>
-        <a href="/${p.slug}"><strong>${p.title}</strong><span>${p.subtitle || ""}</span></a>
+        <a href="/pages/${p.slug}"><strong>${p.title}</strong><span>${p.subtitle || ""}</span></a>
       </li>`)}
     </ul>`;
   }

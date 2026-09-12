@@ -149,7 +149,9 @@ async function accept(tmp, { designId, filename = "video", enqueue }) {
   insVideo.run(token, designId, String(filename).slice(0, 120), meta.duration,
                meta.width, meta.height, stat.size, qrSvg(publicUrl(token)));
   const row = selByToken.get(token);
-  enqueue("video", { videoId: row.id }, { key: `video:${row.id}`, maxAttempts: 2 });
+  // Keyed by token, not row id: SQLite reuses a deleted row's id, and the
+  // queue's dedupe key would then silently drop the job for a replacement.
+  enqueue("video", { videoId: row.id }, { key: `video:${row.token}`, maxAttempts: 2 });
   return row;
 }
 

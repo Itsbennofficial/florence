@@ -220,7 +220,7 @@ function renderVideoBlock(template, page, video, k) {
 
 function renderPage(template, page, doc, {
   k = 1, resolveUpload, resolveSticker = httpStickerResolver,
-  resolveArt = httpArtResolver, mode = "preview", video = null,
+  resolveArt = httpArtResolver, mode = "preview", video = null, target = null,
 } = {}) {
   const items = itemsByZone(doc, page.slug);
   const elements = elementsOn(doc, page.slug);
@@ -250,11 +250,20 @@ function renderPage(template, page, doc, {
   // bleed and the sheet clips at its edge. That is a real bleed rather than
   // a trim-sized card sitting on a white border, which is what the printer
   // used to receive.
+  //
+  // The sheet is the *ordered* trim, not the template's scaled by k: A6 and
+  // A5 are not quite the same shape (ISO sizes are rounded to the mm), so a
+  // 105x148 layout scaled to 148 wide is 208.6 tall, not 210. The printer
+  // gets a true A5 sheet and the layout sits centred on it; the 0.7mm either
+  // side is inside the bleed the artwork already covers.
+  const sheetW = (target ? target.width_mm : template.width_mm * k) + bleed * 2;
+  const sheetH = (target ? target.height_mm : template.height_mm * k) + bleed * 2;
+  const padX = (sheetW - template.width_mm * k) / 2;
+  const padY = (sheetH - template.height_mm * k) / 2;
   const sheetOpen = mode === "print"
     ? html`<div class="card-sheet" style="${raw(
-        `width:${((template.width_mm + bleed * 2) * k).toFixed(3)}mm;`
-        + `height:${((template.height_mm + bleed * 2) * k).toFixed(3)}mm;`
-        + `padding:${(bleed * k).toFixed(3)}mm;background:${background}`)}">`
+        `width:${sheetW.toFixed(3)}mm;height:${sheetH.toFixed(3)}mm;`
+        + `padding:${padY.toFixed(3)}mm ${padX.toFixed(3)}mm;background:${background}`)}">`
     : "";
   const sheetClose = mode === "print" ? html`</div>` : "";
 
@@ -322,8 +331,9 @@ function renderDocument(template, doc, {
     : template.pages;
 
   const bleed = mode === "print" ? template.bleed_mm : 0;
-  const pw = (template.width_mm * k + bleed * 2).toFixed(3);
-  const ph = (template.height_mm * k + bleed * 2).toFixed(3);
+  // The ordered trim when there is one, for the reason given in renderPage.
+  const pw = ((target ? target.width_mm : template.width_mm * k) + bleed * 2).toFixed(3);
+  const ph = ((target ? target.height_mm : template.height_mm * k) + bleed * 2).toFixed(3);
 
   // body{margin:0} in both: the browser's default 8px margin is not part of
   // the geometry the window or the @page size was computed from, and it
@@ -344,7 +354,7 @@ function renderDocument(template, doc, {
 </head>
 <body>
 ${chosen.map((page) => renderPage(template, page, doc,
-  { k, resolveUpload, resolveSticker, resolveArt, mode, video }))}
+  { k, resolveUpload, resolveSticker, resolveArt, mode, video, target }))}
 </body>
 </html>`);
 }

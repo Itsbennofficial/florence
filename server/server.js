@@ -1291,7 +1291,7 @@ function routeSearch(req, res, url, ctx) {
         { label: "Birthday cards", href: "/cards/birthday" },
         { label: "Design your own card", href: "/cards/blank-canvas" },
         { label: "Weddings", href: "/occasions/weddings" },
-        { label: "Delivery", href: "/delivery" },
+        { label: "Delivery", href: "/pages/delivery" },
       ],
     }),
   }));
