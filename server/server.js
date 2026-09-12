@@ -25,6 +25,8 @@ const checkoutTpl = require("../templates/checkout");
 const contentTpl = require("../templates/content");
 const accountTpl = require("../templates/account");
 const workTpl = require("../templates/work");
+const searchTpl = require("../templates/search");
+const siteSearch = require("./search");
 const enquiries = require("./enquiries");
 const mailTpl = require("../templates/mail");
 const accounts = require("./accounts");
@@ -1271,6 +1273,30 @@ function routeContentPage(req, res, url, ctx, slug) {
   }));
 }
 
+/* --- Search --------------------------------------------------------------- */
+
+function routeSearch(req, res, url, ctx) {
+  const q = String(url.searchParams.get("q") || "").slice(0, 120);
+  const result = siteSearch.search(q, ctx.currency);
+  sendHtml(res, layout({
+    ...shell(ctx, url),
+    title: q ? `Search: ${q}` : "Search",
+    description: "Search flowers, cakes, cards and occasions.",
+    body: searchTpl.searchPage({
+      result,
+      currency: ctx.currency,
+      suggestions: [
+        { label: "Flowers", href: "/collections/seasonal" },
+        { label: "Cakes", href: "/collections/cakes" },
+        { label: "Birthday cards", href: "/cards/birthday" },
+        { label: "Design your own card", href: "/cards/blank-canvas" },
+        { label: "Weddings", href: "/occasions/weddings" },
+        { label: "Delivery", href: "/delivery" },
+      ],
+    }),
+  }));
+}
+
 /* --- Contact -------------------------------------------------------------- */
 
 const EMPTY_CONTACT = { name: "", email: "", order: "", message: "" };
@@ -2048,6 +2074,7 @@ const ROUTES = [
   { method: "POST", pattern: /^\/contact$/,              handler: routeContactSubmit },
   { method: "GET",  pattern: /^\/pages\/([a-z0-9-]+)$/,  handler: routeContentPage },
   { method: "GET",  pattern: /^\/order\/(FLR-[A-Z0-9]{6})\/([a-f0-9]{32})$/, handler: routeOrder },
+  { method: "GET",  pattern: /^\/search$/,                    handler: routeSearch },
   { method: "GET",  pattern: /^\/cards$/,                     handler: routeCardsIndex },
   { method: "GET",  pattern: /^\/cards\/([a-z0-9-]+)$/,        handler: routeCardCategory },
   { method: "GET",  pattern: /^\/cards\/([a-z0-9-]+)\/design$/, handler: routeCardEditor },

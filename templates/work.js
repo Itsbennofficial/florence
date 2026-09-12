@@ -298,7 +298,9 @@ function enquiry({ category: c, brand, heading = null, values = {}, errors = {},
           that turns into a different number later.
         </p>
         <p class="enquire__aside">
-          Prefer to talk? <a href="mailto:${brand.email}">${brand.email}</a>.
+          Prefer to talk?
+          ${brand.whatsapp ? html`<a href="${brand.whatsapp}" target="_blank" rel="noopener">WhatsApp us</a> or ` : ""}
+          <a href="mailto:${brand.email}">${brand.email}</a>.
         </p>
       </div>
 

@@ -125,6 +125,9 @@ function contact({ values, errors, sent, brand }) {
         <aside class="contact__aside">
           <h2>Other ways</h2>
           <dl class="prose__dl">
+            ${brand.whatsapp ? html`<dt>WhatsApp</dt>
+            <dd><a href="${brand.whatsapp}" target="_blank" rel="noopener">${brand.whatsappNumber || "Message us"}</a>
+              — the quickest way to reach us.</dd>` : ""}
             <dt>Email</dt>
             <dd><a href="mailto:${brand.email}">${brand.email}</a></dd>
             <dt>Where we are</dt>

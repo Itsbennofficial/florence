@@ -59,6 +59,8 @@ function seed() {
                                                     updated_at = datetime('now')
     WHERE prices.source != 'manual' OR prices.currency = ?`);
   const clearImages = db.prepare("DELETE FROM product_images WHERE product_id = ?");
+  const getWorkImage = db.prepare(
+    "SELECT srcset, width, height FROM work_images WHERE category = ? AND srcset LIKE ? LIMIT 1");
   const insImage = db.prepare(`
     INSERT INTO product_images (product_id, srcset, width, height, alt, sort_order, role)
     VALUES (?, ?, ?, ?, ?, ?, ?)`);
@@ -97,13 +99,26 @@ function seed() {
       if (Number.isInteger(override.first) && images[override.first]) {
         images.unshift(images.splice(override.first, 1)[0]);
       }
+      // Photographs borrowed from the client's event work, for a product whose
+      // only imported asset is a price list. They go first: a photo is the
+      // picture of the product; the price list is information beside it.
+      const borrowed = (override.borrow || []).map((b) => {
+        const row = getWorkImage.get(b.work, `%/${b.file}-600.webp%`);
+        if (!row) {
+          console.warn(`[seed] ${p.slug}: no work image ${b.work}/${b.file} to borrow (seed work first)`);
+          return null;
+        }
+        return { widths: JSON.parse(row.srcset), natural: { w: row.width, h: row.height },
+                 role: "photo", alt: b.alt };
+      }).filter(Boolean);
+      images.unshift(...borrowed);
       images.forEach((img, i) => {
         insImage.run(
           productId,
           JSON.stringify(img.widths),
           img.natural.w,
           img.natural.h,
-          `${p.title} — ${p.tag}`,
+          img.alt || `${p.title} — ${p.tag}`,
           i * 10,
           img.role
         );

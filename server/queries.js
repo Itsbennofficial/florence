@@ -273,9 +273,14 @@ function cardTemplateForProduct(productSlug) {
 
 /* --- Event work ----------------------------------------------------------- */
 
+// A parent with no photographs of its own (events, which is only the sum of
+// its cases) leads with its first child's featured picture rather than a grey
+// box: own images first, then the children's, featured first in each.
 const HERO_SQL = `
-  SELECT srcset, width, height, shape, alt FROM work_images
-  WHERE category = ? ORDER BY featured DESC, sort_order LIMIT 1`;
+  SELECT i.srcset, i.width, i.height, i.shape, i.alt FROM work_images i
+  LEFT JOIN work_categories c ON c.slug = i.category
+  WHERE i.category = ? OR c.parent = ?
+  ORDER BY (i.category = ?) DESC, i.featured DESC, c.sort_order, i.sort_order LIMIT 1`;
 
 function hydrateImage(row) {
   return row ? { ...row, srcset: row.srcset } : null;
@@ -299,7 +304,7 @@ function workCategories(kind = null) {
   return rows.map((c) => ({
     ...c,
     made: safeList(c.made),
-    hero: hydrateImage(hero.get(c.slug)),
+    hero: hydrateImage(hero.get(c.slug, c.slug, c.slug)),
     image_count: count.get(c.slug).n,
   }));
 }
@@ -328,7 +333,7 @@ function workCategory(slug) {
     children: children.map((k) => ({
       ...k,
       made: safeList(k.made),
-      hero: hydrateImage(hero.get(k.slug)),
+      hero: hydrateImage(hero.get(k.slug, k.slug, k.slug)),
       image_count: count.get(k.slug).n,
     })),
     parent_category: c.parent

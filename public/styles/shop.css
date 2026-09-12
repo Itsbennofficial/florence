@@ -574,3 +574,27 @@
 .vmsg__player video { display: block; width: 100%; max-height: 80vh; margin-inline: auto; }
 .vmsg__lead { margin-top: var(--sp-5); }
 .vmsg__foot { margin-top: var(--sp-6); color: var(--c-fg-muted); font-size: var(--fs-body-sm); }
+
+/* --- Search ---------------------------------------------------------------- */
+.search-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--sp-3);
+  max-width: 40rem;
+  margin-bottom: var(--sp-7);
+}
+.search-form__field { font-size: var(--fs-body); }
+.search-empty { color: var(--c-fg-muted); margin-bottom: var(--sp-4); }
+.search-group { margin-top: var(--sp-7); }
+.search-group .card-rail__title { margin-bottom: var(--sp-4); }
+.search-pages { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--sp-2); max-width: 40rem; }
+.search-pages a {
+  display: grid;
+  gap: 0.15rem;
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--c-bg-alt);
+  text-decoration: none;
+  color: inherit;
+}
+.search-pages a:hover { background: var(--c-placeholder); }
+.search-pages span { color: var(--c-fg-muted); font-size: var(--fs-body-sm); }

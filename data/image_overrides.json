@@ -1,5 +1,5 @@
 {
-  "_comment": "Per-product image handling. `first` names the 0-based index of the imported image to show first. `info` lists indexes that are information graphics (price lists, menu cards) rather than photographs — those are never used as a shop card or collection cover, because they carry printed KSH figures that would contradict the converted price shown beside them. Applied by server/seed.js, so it survives a re-import of the client's gallery.",
+  "_comment": "Per-product image handling. `first` names the 0-based index of the imported image to show first. `info` lists indexes that are information graphics (price lists, menu cards) rather than photographs — those are never used as a shop card or collection cover, because they carry printed KSH figures that would contradict the converted price shown beside them. Applied by server/seed.js, so it survives a re-import of the client's gallery. `borrow` lists photographs to take from the client's own event work (a work category and the image's file number) when the product's only imported asset is a price list — the photo is inserted ahead of it as the product's picture.",
   "florence-luxe-box": {
     "first": 2,
     "why": "#0/#1 are a tight crop of the closed lid; #2 shows the box open with the arrangement inside"
@@ -16,12 +16,36 @@
     "info": [
       0
     ],
-    "why": "the only asset is the KSH bento price list, not a photo of the cake"
+    "borrow": [
+      {
+        "work": "wedding-cakes",
+        "file": "06",
+        "alt": "A bento cake in its box, topped with a single rose"
+      }
+    ],
+    "why": "The only imported asset is the KSH price list, so the tile was grey. The boxed single-tier cake from the wedding-cakes set is the same product photographed at a real event."
   },
   "celebration-cake": {
     "info": [
       0
     ],
-    "why": "the only asset is the KSH cake price list, not a photo of a cake"
+    "borrow": [
+      {
+        "work": "wedding-cakes",
+        "file": "13",
+        "alt": "A tiered celebration cake cascading with red roses"
+      },
+      {
+        "work": "wedding-cakes",
+        "file": "04",
+        "alt": "A two-tier cake with fresh roses and a monogram topper"
+      },
+      {
+        "work": "wedding-cakes",
+        "file": "20",
+        "alt": "A celebration cake with red roses on a dressed table"
+      }
+    ],
+    "why": "Same: price list only. These are the client's own celebration cakes from the wedding-cakes set."
   }
 }
