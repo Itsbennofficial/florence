@@ -2110,8 +2110,11 @@ const server = http.createServer(async (req, res) => {
       if (pathname !== "/" && serveStatic(req, res, pathname)) return;
     }
 
+    // HEAD is answered by the GET handler; Node drops the body for a HEAD
+    // response itself. Uptime checks and link crawlers HEAD the home page.
+    const method = req.method === "HEAD" ? "GET" : req.method;
     for (const route of ROUTES) {
-      if (route.method !== req.method) continue;
+      if (route.method !== method) continue;
       const m = route.pattern.exec(pathname);
       if (!m) continue;
       const ctx = context.build(req, res);
