@@ -9,6 +9,7 @@ const { config } = require("./config");
 const queue = require("./queue");
 const orders = require("./orders");
 const designs = require("./card/designs");
+const video = require("./card/video");
 const raster = require("./card/raster");
 const q = require("./queries");
 const cardModel = require("./card/model");
@@ -122,9 +123,13 @@ queue.register("print", async ({ orderItemId }) => {
     ? { width_mm: variant.width_mm, height_mm: variant.height_mm }
     : null;
 
+  const clip = video.forDesign(design.id);
+  // A clip still transcoding is not a reason to hold the print: the QR was
+  // minted at upload and points at a page that will play it when it is done.
   const pdf = await raster.toPdf(template, doc, {
     uploads: designs.uploadsForDoc(doc),
     target,
+    video: video.renderInfo(clip),
   });
 
   fs.mkdirSync(PRINT_DIR, { recursive: true });
@@ -152,6 +157,13 @@ function printPath(token) {
 function printFileFor(orderItemId) {
   return db.prepare("SELECT * FROM print_files WHERE order_item_id = ?").get(orderItemId) || null;
 }
+
+/* --- video ---------------------------------------------------------------- */
+
+// Transcoding a minute of phone video takes tens of seconds; it happens here
+// rather than in the upload request. Two attempts only: a file ffmpeg cannot
+// read the first time will not read the second, and the customer is told.
+queue.register("video", async ({ videoId }) => video.transcode(videoId));
 
 /* --- ecard ---------------------------------------------------------------- */
 

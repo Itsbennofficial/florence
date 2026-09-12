@@ -124,3 +124,19 @@
 }
 /* Everything placed on the page stacks above the artwork. */
 .card-zone, .card-el { z-index: 1; }
+
+/* --- Video message QR ------------------------------------------------------
+   Drawn on the back page above the artwork, positioned by the renderer in mm.
+   The caption is set in Cabin at a fixed millimetre size so it prints legibly
+   on a Standard card and does not balloon on a Giant one.
+   ------------------------------------------------------------------------- */
+.card-video__qr { position: absolute; z-index: 2; display: block; background: #fff; box-sizing: border-box; }
+.card-video__caption {
+  position: absolute;
+  z-index: 2;
+  font-family: Cabin, system-ui, sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #111;
+  line-height: 1.2;
+}

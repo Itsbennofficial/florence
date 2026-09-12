@@ -18,6 +18,7 @@ const { template, kit, productSlug } = boot;
 const PX_PER_MM = 96 / 25.4;
 
 const state = {
+  video: boot.video || null,   // the design's video message, if any (see renderVideoPanel)
   doc: boot.design.doc,
   uploads: new Map(boot.design.uploads.map((u) => [u.token, u])),
   page: template.pages.find((p) => p.editable)?.slug || template.pages[0].slug,
@@ -644,6 +645,36 @@ function buildPage(page) {
     clip.append(buildElement(element, page));
   }
 
+  // The video message QR on the back, placed by the same rule as the print
+  // renderer (server/card/render.js renderVideoBlock): what is drawn here is
+  // what prints. Shown while the clip is still transcoding too — the code
+  // itself is fixed at upload and does not change when the video is ready.
+  if (page.slug === "back" && state.video && state.video.qr) {
+    const W = template.width_mm, H = template.height_mm;
+    const size = 20;
+    const landscape = W > H;
+    const x = landscape ? W / 2 + 8 : (W - size) / 2;
+    const y = landscape ? 8 : H - 58;
+    const captionW = landscape ? 40 : Math.min(W - 10, 60);
+    const qr = document.createElement("img");
+    qr.className = "card-video__qr";
+    qr.src = state.video.qr;
+    qr.alt = "";
+    qr.draggable = false;
+    qr.style.left = mm(x); qr.style.top = mm(y);
+    qr.style.width = mm(size); qr.style.height = mm(size); qr.style.padding = mm(1);
+    const cap = document.createElement("div");
+    cap.className = "card-video__caption";
+    cap.textContent = "Scan for a video message";
+    cap.style.left = mm(landscape ? x + size + 3 : (W - captionW) / 2);
+    cap.style.top = mm(landscape ? y + 4 : y + size + 2.5);
+    cap.style.width = mm(captionW);
+    cap.style.fontSize = mm(2.4);
+    cap.style.textAlign = landscape ? "left" : "center";
+    cap.style.color = template.text_ink === "white" ? "#ffffff" : "#111111";
+    clip.append(qr, cap);
+  }
+
   if (page.editable && state.sel && state.sel.kind === "el") {
     const { element } = elementFor(state.sel.id);
     if (element) node.append(buildFrame(element));
@@ -904,7 +935,7 @@ function render() {
  */
 function renderRail() {
   for (const button of document.querySelectorAll(".ed-rail [data-tool]")) {
-    const on = ["layouts", "group"].includes(button.dataset.tool) && state.tool === button.dataset.tool;
+    const on = ["layouts", "group", "video"].includes(button.dataset.tool) && state.tool === button.dataset.tool;
     button.setAttribute("aria-pressed", String(on));
     button.classList.toggle("is-on", on);
   }
@@ -1146,6 +1177,190 @@ function renderGroupPanel() {
   el.panelBody.replaceChildren(body);
 }
 
+/* --- Video message panel ---------------------------------------------------
+   A short clip, uploaded here, transcoded by the server, played from a page
+   the printed QR opens. The panel uploads, shows progress and status, and
+   offers to remove it. The QR on the back page comes from state.video.
+   ------------------------------------------------------------------------- */
+
+let videoUploading = null;   // { pct } while an upload is in flight
+let videoPollTimer = null;
+
+function setVideo(v) {
+  const wasQr = state.video && state.video.qr;
+  state.video = v;
+  // The back page only changes when the QR appears or goes.
+  if (Boolean(wasQr) !== Boolean(v && v.qr) && state.page === "back") render();
+  else if (state.tool === "video") renderPanel();
+  renderFilm();
+}
+
+async function pollVideo() {
+  clearTimeout(videoPollTimer);
+  try {
+    const res = await fetch(`/api/cards/${template.slug}/video`);
+    const data = await res.json();
+    if (res.ok) setVideo(data.video);
+  } catch { /* next poll */ }
+  if (state.video && state.video.status === "processing") {
+    videoPollTimer = setTimeout(pollVideo, 3000);
+  }
+}
+
+function uploadVideo(file) {
+  const limits = boot.videoLimits || { max_bytes: 100 * 1024 * 1024, max_seconds: 60 };
+  if (file.size > limits.max_bytes) {
+    toast(`Videos must be under ${Math.round(limits.max_bytes / 1024 / 1024)}MB.`);
+    return;
+  }
+  const xhr = new XMLHttpRequest();
+  videoUploading = { pct: 0 };
+  renderPanel();
+  xhr.upload.addEventListener("progress", (e) => {
+    if (e.lengthComputable) {
+      videoUploading = { pct: Math.round((e.loaded / e.total) * 100) };
+      const bar = el.panelBody.querySelector("[data-video-pct]");
+      if (bar) { bar.style.width = `${videoUploading.pct}%`; bar.parentElement.setAttribute("aria-valuenow", videoUploading.pct); }
+    }
+  });
+  xhr.addEventListener("load", () => {
+    videoUploading = null;
+    let data = {};
+    try { data = JSON.parse(xhr.responseText); } catch { /* fallthrough */ }
+    if (xhr.status >= 200 && xhr.status < 300) {
+      setVideo(data.video);
+      toast("Video received. Preparing it now — you can carry on designing.");
+      pollVideo();
+    } else {
+      toast(data.message || "That video could not be uploaded.");
+      renderPanel();
+    }
+  });
+  xhr.addEventListener("error", () => {
+    videoUploading = null;
+    toast("Could not reach the server. Try again.");
+    renderPanel();
+  });
+  xhr.open("POST", `/api/cards/${template.slug}/video`);
+  xhr.setRequestHeader("Content-Type", file.type || "application/octet-stream");
+  xhr.setRequestHeader("X-Filename", encodeURIComponent(file.name || "video"));
+  xhr.send(file);
+}
+
+async function removeVideo() {
+  try {
+    const res = await fetch(`/api/cards/${template.slug}/video`, { method: "DELETE" });
+    if (res.ok) { setVideo(null); toast("Video removed."); }
+  } catch {
+    toast("Could not reach the server. Try again.");
+  }
+}
+
+function renderVideoPanel() {
+  el.panel.hidden = false;
+  el.panelTitle.textContent = "Video message";
+  const body = document.createElement("div");
+  body.className = "ed-fields ed-video";
+  const limits = boot.videoLimits || { max_seconds: 60, max_bytes: 100 * 1024 * 1024 };
+
+  const intro = document.createElement("p");
+  intro.className = "ed-group__intro";
+  intro.textContent = `Record up to ${limits.max_seconds} seconds and add it here. A small QR code `
+    + "is printed on the back of the card; whoever gets it scans the code and watches. "
+    + "No app, no account, no extra charge.";
+  body.append(intro);
+
+  const v = state.video;
+
+  if (videoUploading) {
+    const wrap = document.createElement("div");
+    wrap.className = "ed-video__progress";
+    wrap.setAttribute("role", "progressbar");
+    wrap.setAttribute("aria-valuemin", "0");
+    wrap.setAttribute("aria-valuemax", "100");
+    wrap.setAttribute("aria-valuenow", String(videoUploading.pct));
+    const bar = document.createElement("span");
+    bar.dataset.videoPct = "";
+    bar.style.width = `${videoUploading.pct}%`;
+    wrap.append(bar);
+    const p = document.createElement("p");
+    p.className = "ed-layouts__note";
+    p.textContent = "Uploading…";
+    body.append(wrap, p);
+    el.panelBody.replaceChildren(body);
+    return;
+  }
+
+  if (v) {
+    const status = document.createElement("p");
+    status.className = "ed-group__count";
+    status.textContent = v.status === "ready" ? "Video ready"
+      : v.status === "failed" ? "Video failed" : "Preparing video…";
+    body.append(status);
+
+    if (v.status === "ready" && v.poster) {
+      const player = document.createElement("video");
+      player.className = "ed-video__player";
+      player.controls = true;
+      player.playsInline = true;
+      player.preload = "metadata";
+      player.poster = v.poster;
+      player.src = v.src;
+      body.append(player);
+    } else if (v.status === "failed") {
+      const p = document.createElement("p");
+      p.className = "ed-layouts__note";
+      p.textContent = v.error || "That file could not be prepared. Try a different one.";
+      body.append(p);
+    } else {
+      const p = document.createElement("p");
+      p.className = "ed-layouts__note";
+      p.textContent = `${v.filename} — ${Math.round(v.duration_s || 0)}s. This takes about a minute; the card can be ordered meanwhile.`;
+      body.append(p);
+    }
+
+    const meta = document.createElement("p");
+    meta.className = "ed-layouts__note";
+    meta.textContent = "The QR code is on the back of the card. Tap Back below to see it.";
+    body.append(meta);
+
+    const row = document.createElement("div");
+    row.className = "ed-video__actions";
+    const replace = document.createElement("label");
+    replace.className = "btn-text";
+    replace.textContent = "Replace";
+    const rin = document.createElement("input");
+    rin.type = "file"; rin.accept = "video/*"; rin.hidden = true;
+    rin.addEventListener("change", () => { if (rin.files[0]) uploadVideo(rin.files[0]); });
+    replace.append(rin);
+    const rm = document.createElement("button");
+    rm.type = "button";
+    rm.className = "btn-text ed-remove";
+    rm.textContent = "Remove video";
+    rm.addEventListener("click", removeVideo);
+    row.append(replace, rm);
+    body.append(row);
+  } else {
+    const pick = document.createElement("label");
+    pick.className = "btn ed-group__btn ed-video__pick";
+    pick.textContent = "Choose a video";
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = "video/*";
+    input.hidden = true;
+    input.addEventListener("change", () => { if (input.files[0]) uploadVideo(input.files[0]); });
+    pick.append(input);
+    body.append(pick);
+
+    const note = document.createElement("p");
+    note.className = "ed-layouts__note";
+    note.textContent = `MP4, MOV or WebM, under ${Math.round(limits.max_bytes / 1024 / 1024)}MB. Filmed on a phone is perfect.`;
+    body.append(note);
+  }
+
+  el.panelBody.replaceChildren(body);
+}
+
 /* --- Panel ---------------------------------------------------------------- */
 
 /**
@@ -1225,6 +1440,7 @@ function renderLayoutPanel() {
 function renderPanel() {
   if (state.tool === "layouts") { renderLayoutPanel(); return; }
   if (state.tool === "group") { renderGroupPanel(); return; }
+  if (state.tool === "video") { renderVideoPanel(); return; }
   const target = targetFor(state.sel);
   if (!target) {
     el.panel.hidden = true;
@@ -2058,10 +2274,11 @@ document.querySelector(".ed-rail").addEventListener("click", (e) => {
   if (!b) return;
   const kind = b.dataset.tool;
 
-  if (kind === "layouts" || kind === "group") {
+  if (kind === "layouts" || kind === "group" || kind === "video") {
     state.tool = state.tool === kind ? null : kind;
     state.sel = null;
     if (kind === "group" && state.tool === "group") refreshGroup();
+    if (kind === "video" && state.tool === "video") pollVideo();
     render();
     el.panelBody.querySelector("button:not([disabled])")?.focus();
     return;

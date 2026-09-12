@@ -188,9 +188,39 @@ function httpArtResolver(src) {
  * preview keeps a hairline edge so a white card is visible against white,
  * print draws nothing but the artwork.
  */
+/**
+ * The QR block for a video message card: the code and a one-line caption,
+ * on the back page. Geometry in mm like everything else, so the printed code
+ * is a scannable 20mm whatever the trim. A portrait back puts it centred
+ * above the maker's mark; a postcard back tucks it into the address half,
+ * clear of the stamp box and the address lines.
+ */
+function renderVideoBlock(template, page, video, k) {
+  if (!video || !video.qr || page.slug !== "back") return "";
+  const W = template.width_mm, H = template.height_mm;
+  const size = 20;
+  const landscape = W > H;
+  const x = landscape ? W / 2 + 8 : (W - size) / 2;
+  const y = landscape ? 8 : H - 58;
+  const captionW = landscape ? 40 : Math.min(W - 10, 60);
+  const captionX = landscape ? x + size + 3 : (W - captionW) / 2;
+  const captionY = landscape ? y + 4 : y + size + 2.5;
+  const mm = (v) => `${(v * k).toFixed(3)}mm`;
+  return html`<div class="card-video" aria-hidden="true">
+    <img class="card-video__qr" src="${video.qr}" alt=""
+         style="${raw(`left:${mm(x)};top:${mm(y)};width:${mm(size)};height:${mm(size)};padding:${mm(1)}`)}">
+    <div class="card-video__caption"
+         style="${raw(`left:${mm(captionX)};top:${mm(captionY)};width:${mm(captionW)};`
+           + `font-size:${mm(2.4)};text-align:${landscape ? "left" : "center"};`
+           + `color:${template.text_ink === "white" ? "#ffffff" : "#111111"}`)}">
+      Scan for a video message
+    </div>
+  </div>`;
+}
+
 function renderPage(template, page, doc, {
   k = 1, resolveUpload, resolveSticker = httpStickerResolver,
-  resolveArt = httpArtResolver, mode = "preview",
+  resolveArt = httpArtResolver, mode = "preview", video = null,
 } = {}) {
   const items = itemsByZone(doc, page.slug);
   const elements = elementsOn(doc, page.slug);
@@ -249,6 +279,7 @@ function renderPage(template, page, doc, {
       </div>`;
     })}
     ${elements.map((element) => renderElement(element, { k, resolveUpload, resolveSticker }))}
+    ${renderVideoBlock(template, page, video, k)}
   </div>${sheetClose}`;
 }
 
@@ -283,6 +314,7 @@ function renderDocument(template, doc, {
   pages = null,
   fontCss = "",
   gap_mm = 6,
+  video = null,
 } = {}) {
   const k = scaleFor(template, target);
   const chosen = pages
@@ -312,7 +344,7 @@ function renderDocument(template, doc, {
 </head>
 <body>
 ${chosen.map((page) => renderPage(template, page, doc,
-  { k, resolveUpload, resolveSticker, resolveArt, mode }))}
+  { k, resolveUpload, resolveSticker, resolveArt, mode, video }))}
 </body>
 </html>`);
 }

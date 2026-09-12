@@ -635,3 +635,10 @@ body.is-dragging .ed-el { cursor: grabbing; }
 .ed-group__list span { grid-column: 1; color: var(--c-fg-muted); white-space: pre-wrap; }
 .ed-group__rm { grid-column: 2; grid-row: 1 / span 2; align-self: start; font-size: 1.2rem; line-height: 1; color: var(--c-fg-muted); }
 .ed-group__rm:hover { color: var(--c-error); }
+
+/* --- Video message panel --------------------------------------------------- */
+.ed-video__progress { display: block; height: 0.5rem; background: var(--c-bg-alt); overflow: hidden; }
+.ed-video__progress span { display: block; height: 100%; width: 0; background: var(--c-fg); transition: width 0.2s linear; }
+.ed-video__player { display: block; width: 100%; max-height: 14rem; background: #000; }
+.ed-video__actions { display: flex; gap: var(--sp-4); align-items: center; }
+.ed-video__pick { cursor: pointer; }

@@ -5,6 +5,7 @@ const { format } = require("../server/money");
 const { pageHead, breadcrumbs } = require("./shop");
 const { icons, image } = require("./components");
 const { field } = require("./checkout");
+const { config } = require("../server/config");
 
 /* --- Card index ----------------------------------------------------------- */
 
@@ -253,6 +254,33 @@ function signPage({ shared, image: img, names, max, nameMax, messageMax, error, 
   </section>`;
 }
 
+/** The page a printed QR opens: the video, and nothing in the way of it. */
+function videoPage({ video }) {
+  const ready = video && video.status === "ready";
+  return html`
+  <section class="section">
+    <div class="wrap vmsg">
+      <p class="label">A video message</p>
+      <h1 class="vmsg__title">${ready ? "PRESS PLAY" : "ALMOST READY"}</h1>
+      ${ready
+        ? html`<div class="vmsg__player">
+            <video controls playsinline preload="metadata" poster="${video.poster}">
+              <source src="${video.src}" type="video/mp4">
+              Your browser can't play this video. <a href="${video.src}">Download it instead</a>.
+            </video>
+          </div>
+          <p class="vmsg__lead">Someone sent you a card with this inside it. Turn the sound up.</p>`
+        : video && video.status === "failed"
+          ? html`<p class="vmsg__lead">This video couldn't be prepared. The sender has been told.</p>`
+          : html`<p class="vmsg__lead">The video is still being prepared. Try again in a minute.</p>`}
+      <p class="vmsg__foot">
+        Sent with a card from <a href="/">${config.brand.name}</a>.
+        <a class="btn-text" href="/cards">Make one of your own — free to design</a>.
+      </p>
+    </div>
+  </section>`;
+}
+
 /* --- Editor shell --------------------------------------------------------- */
 
 /**
@@ -265,7 +293,9 @@ function signPage({ shared, image: img, names, max, nameMax, messageMax, error, 
  * built by /js/editor/editor.js from the template and document handed over in
  * the boot payload.
  */
-function editor({ template, design, kit, variants, currency, productSlug, groupable = false }) {
+function editor({ template, design, kit, variants, currency, productSlug, groupable = false,
+                  video = null, videoLimits = null }) {
+  const videoable = template.pages.some((p) => p.slug === "back");
   return toString(html`<!doctype html>
 <html lang="en" class="editor-html">
 <head>
@@ -322,6 +352,10 @@ function editor({ template, design, kit, variants, currency, productSlug, groupa
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.4"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M15 18.5c0-2.3 1.7-4 4-4 1 0 1.9.3 2 .5"/></svg>
       <span>Group</span>
     </button>` : ""}
+    ${videoable ? html`<button class="ed-tool" type="button" data-tool="video" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="1.5"/><path d="m16 10 5-3v10l-5-3z"/></svg>
+      <span>Video</span>
+    </button>` : ""}
   </nav>
 
   <div class="ed-stage" data-stage>
@@ -360,11 +394,11 @@ function editor({ template, design, kit, variants, currency, productSlug, groupa
 <p class="ed-toast" data-toast hidden role="status"></p>
 
 <script id="ed-boot" type="application/json">${jsonScript({
-  template, design, kit, variants, currency, productSlug,
+  template, design, kit, variants, currency, productSlug, video, videoLimits,
 })}</script>
 <script type="module" src="/js/editor/editor.js"></script>
 </body>
 </html>`);
 }
 
-module.exports = { cardsIndex, cardCategoryPage, cardTile, signPage, editor };
+module.exports = { cardsIndex, cardCategoryPage, cardTile, signPage, videoPage, editor };

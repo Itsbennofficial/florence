@@ -775,6 +775,32 @@ const MIGRATIONS = [
       CREATE INDEX idx_card_signatures_design ON card_signatures(design_id, id);
     `,
   },
+  {
+    name: "018-video-cards",
+    up: `
+      -- Video message cards: a clip the customer uploads, transcoded in the
+      -- background, played from a public page that a QR code printed on the
+      -- back of the card points at. Files live in data/video, outside the
+      -- docroot, and are served by token like customer photos.
+      CREATE TABLE card_videos (
+        id          INTEGER PRIMARY KEY,
+        token       TEXT NOT NULL UNIQUE,
+        design_id   INTEGER NOT NULL REFERENCES card_designs(id) ON DELETE CASCADE,
+        filename    TEXT NOT NULL,                 -- as uploaded, for the owner's benefit
+        status      TEXT NOT NULL DEFAULT 'processing',   -- processing | ready | failed
+        error       TEXT NOT NULL DEFAULT '',
+        duration_s  REAL,
+        width       INTEGER,
+        height      INTEGER,
+        bytes       INTEGER,
+        qr_svg      TEXT NOT NULL DEFAULT '',
+        views       INTEGER NOT NULL DEFAULT 0,
+        created_at  TEXT NOT NULL DEFAULT (datetime('now')),
+        updated_at  TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+      CREATE INDEX idx_card_videos_design ON card_videos(design_id, id);
+    `,
+  },
 ];
 
 function migrate() {

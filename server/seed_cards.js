@@ -208,7 +208,13 @@ function seedCards() {
       // membership is a fact about the template, not user data.
       clearTemplateCategories.run(t.slug);
       const formatCats = offered.map((s) => s.category).filter(Boolean);
-      for (const c of [...(t.categories || []), ...formatCats]) {
+      // Group signing needs an inside page to lay signatures on; a video
+      // message needs a back to print the QR on. Any card that has them
+      // can be one, so the traits are derived rather than hand-listed.
+      const featureCats = [];
+      if (t.pages.some((p) => p.slug === "inside-left")) featureCats.push("group-cards");
+      if (t.pages.some((p) => p.slug === "back")) featureCats.push("video-cards");
+      for (const c of [...(t.categories || []), ...formatCats, ...featureCats]) {
         if (knownCategories.has(c)) linkCategory.run(t.slug, c);
         else console.warn(`[seed-cards] ${t.slug}: unknown category ${c}`);
       }

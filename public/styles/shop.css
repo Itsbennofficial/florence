@@ -566,3 +566,11 @@
 .sign__form { display: grid; gap: var(--sp-4); max-width: 30rem; }
 .sign__form .btn { justify-self: start; }
 .sign__names, .sign__foot { margin-top: var(--sp-5); color: var(--c-fg-muted); font-size: var(--fs-body-sm); }
+
+/* --- Video message page ----------------------------------------------------- */
+.vmsg { max-width: 52rem; margin-inline: auto; text-align: center; }
+.vmsg__title { margin: var(--sp-2) 0 var(--sp-5); }
+.vmsg__player { background: #000; }
+.vmsg__player video { display: block; width: 100%; max-height: 80vh; margin-inline: auto; }
+.vmsg__lead { margin-top: var(--sp-5); }
+.vmsg__foot { margin-top: var(--sp-6); color: var(--c-fg-muted); font-size: var(--fs-body-sm); }

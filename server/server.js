@@ -3,6 +3,7 @@
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
+const crypto = require("node:crypto");
 
 const { config } = require("./config");
 const { serveStatic } = require("./static");
@@ -36,6 +37,7 @@ const queue = require("./queue");
 const jobs = require("./jobs");
 const designs = require("./card/designs");
 const group = require("./card/group");
+const video = require("./card/video");
 const raster = require("./card/raster");
 
 const site = JSON.parse(fs.readFileSync(path.join(config.dataDir, "site.json"), "utf8"));
@@ -488,6 +490,8 @@ function routeCardEditor(req, res, url, ctx, slug) {
     currency: ctx.currency,
     productSlug: template.product_slug,
     groupable: group.supports(template),
+    video: videoState(video.forDesign(design.id)),
+    videoLimits: video.LIMITS,
   }));
 }
 
@@ -560,6 +564,131 @@ function routeCardUploadFile(req, res, url, ctx, token) {
     "Content-Disposition": "inline",
   });
   fs.createReadStream(full).pipe(res);
+}
+
+/* --- Video message cards -------------------------------------------------- */
+
+function videoState(row) {
+  if (!row) return null;
+  return {
+    token: row.token,
+    status: row.status,
+    error: row.error || "",
+    filename: row.filename,
+    duration_s: row.duration_s,
+    qr: video.renderInfo(row).qr,
+    url: video.publicUrl(row.token),
+    poster: row.status === "ready" ? `/cards/video/${row.token}/poster.jpg` : null,
+    src: row.status === "ready" ? `/cards/video/${row.token}/video.mp4` : null,
+  };
+}
+
+/** Stream a request body to a file, capped. Videos are too big to buffer. */
+function readBodyToFile(req, file, maxBytes) {
+  return new Promise((resolve, reject) => {
+    let size = 0;
+    const out = fs.createWriteStream(file);
+    req.on("data", (chunk) => {
+      size += chunk.length;
+      if (size > maxBytes) {
+        reject(Object.assign(new Error("body too large"), { statusCode: 413 }));
+        req.destroy();
+        out.destroy();
+        return;
+      }
+      if (!out.write(chunk)) { req.pause(); out.once("drain", () => req.resume()); }
+    });
+    req.on("end", () => out.end(() => resolve(size)));
+    req.on("error", reject);
+    out.on("error", reject);
+  });
+}
+
+function routeCardVideoGet(req, res, url, ctx, slug) {
+  const design = designFor(ctx, slug);
+  if (!design) return sendJson(res, { error: "no_design" }, 404);
+  return sendJson(res, { video: videoState(video.forDesign(design.id)) });
+}
+
+async function routeCardVideoPost(req, res, url, ctx, slug) {
+  const design = designFor(ctx, slug);
+  if (!design) return sendJson(res, { error: "no_design" }, 404);
+  if (design.status !== "draft") return sendJson(res, { error: "submitted" }, 409);
+
+  fs.mkdirSync(video.DIR, { recursive: true });
+  const tmp = path.join(video.DIR, `.up-${crypto.randomBytes(8).toString("hex")}`);
+  try {
+    await readBodyToFile(req, tmp, video.LIMITS.max_bytes + 1024);
+    const row = await video.accept(tmp, {
+      designId: design.id,
+      filename: String(req.headers["x-filename"] || "video"),
+      enqueue: (kind, payload, opts) => queue.enqueue(kind, payload, opts),
+    });
+    // Start on it now rather than at the worker's next tick.
+    queue.drain(1).catch(() => {});
+    return sendJson(res, { ok: true, video: videoState(row) });
+  } catch (err) {
+    fs.rmSync(tmp, { force: true });
+    if (err.name === "VideoError") return sendJson(res, { error: "bad_video", message: err.message }, 422);
+    if (err.statusCode === 413) {
+      return sendJson(res, { error: "too_large",
+        message: `Videos must be under ${video.LIMITS.max_bytes / 1024 / 1024}MB.` }, 413);
+    }
+    throw err;
+  }
+}
+
+function routeCardVideoDelete(req, res, url, ctx, slug) {
+  const design = designFor(ctx, slug);
+  if (!design) return sendJson(res, { error: "no_design" }, 404);
+  const row = video.forDesign(design.id);
+  if (row) video.remove(row);
+  return sendJson(res, { ok: true, video: null });
+}
+
+/** The clip and its poster, by token, with Range so the player can seek. */
+function routeCardVideoFile(req, res, url, ctx, token, kind) {
+  const row = video.byToken(token);
+  if (!row || row.status !== "ready") return routeNotFound(req, res, url, ctx);
+  const full = video.filePath(row, kind === "poster.jpg" ? "poster" : "mp4");
+  if (!fs.existsSync(full)) return routeNotFound(req, res, url, ctx);
+  const stat = fs.statSync(full);
+  const type = kind === "poster.jpg" ? "image/jpeg" : "video/mp4";
+  const base = {
+    "Content-Type": type,
+    "Accept-Ranges": "bytes",
+    "Cache-Control": "private, max-age=86400",
+    "X-Content-Type-Options": "nosniff",
+  };
+  const range = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range || ""));
+  if (range && type === "video/mp4") {
+    let start = range[1] ? Number(range[1]) : 0;
+    let end = range[2] ? Number(range[2]) : stat.size - 1;
+    if (!range[1] && range[2]) { start = Math.max(0, stat.size - Number(range[2])); end = stat.size - 1; }
+    if (start >= stat.size || end >= stat.size || start > end) {
+      res.writeHead(416, { "Content-Range": `bytes */${stat.size}` });
+      return res.end();
+    }
+    res.writeHead(206, { ...base, "Content-Length": end - start + 1,
+                         "Content-Range": `bytes ${start}-${end}/${stat.size}` });
+    return fs.createReadStream(full, { start, end }).pipe(res);
+  }
+  res.writeHead(200, { ...base, "Content-Length": stat.size });
+  if (req.method === "HEAD") return res.end();
+  fs.createReadStream(full).pipe(res);
+}
+
+/** The public playback page the printed QR points at. */
+function routeVideoPage(req, res, url, ctx, token) {
+  const row = video.byToken(token);
+  if (!row) return routeNotFound(req, res, url, ctx);
+  video.countView(row);
+  return sendHtml(res, layout({
+    ...shell(ctx, url),
+    title: "A video message for you",
+    description: "Someone sent you a card with a video message inside.",
+    body: cardsTpl.videoPage({ video: videoState(row) }),
+  }));
 }
 
 /* --- Group cards ---------------------------------------------------------- */
@@ -687,6 +816,7 @@ async function routeCardPreview(req, res, url, ctx, slug) {
     uploads: designs.uploadsForDoc(doc),
     target: { width_mm: template.width_mm, height_mm: template.height_mm },
     dpr: 2,
+    video: video.renderInfo(video.forDesign(design.id)),
   });
   res.writeHead(200, {
     "Content-Type": "image/png",
@@ -1694,7 +1824,7 @@ const routeAdminJobs = guarded((req, res, url) => {
     body: adminTpl.jobs({
       rows: queue.recent(kind, 120),
       kind,
-      kinds: ["email", "print", "ecard", "daily"],
+      kinds: ["email", "print", "ecard", "video", "daily"],
     }),
   });
 });
@@ -1927,6 +2057,11 @@ const ROUTES = [
   { method: "POST", pattern: /^\/api\/cards\/([a-z0-9-]+)\/preview$/, handler: routeCardPreview },
   { method: "GET",  pattern: /^\/api\/cards\/([a-z0-9-]+)\/group$/,   handler: routeCardGroupGet },
   { method: "POST", pattern: /^\/api\/cards\/([a-z0-9-]+)\/group$/,   handler: routeCardGroupPost },
+  { method: "GET",  pattern: /^\/api\/cards\/([a-z0-9-]+)\/video$/,   handler: routeCardVideoGet },
+  { method: "POST", pattern: /^\/api\/cards\/([a-z0-9-]+)\/video$/,   handler: routeCardVideoPost },
+  { method: "DELETE", pattern: /^\/api\/cards\/([a-z0-9-]+)\/video$/, handler: routeCardVideoDelete },
+  { method: "GET",  pattern: /^\/cards\/video\/([A-Za-z0-9_-]{16,64})\/(video\.mp4|poster\.jpg)$/, handler: routeCardVideoFile },
+  { method: "GET",  pattern: /^\/v\/([A-Za-z0-9_-]{16,64})$/,          handler: routeVideoPage },
   { method: "GET",  pattern: /^\/cards\/sign\/([A-Za-z0-9_-]{16,64})$/, handler: routeCardSign },
   { method: "POST", pattern: /^\/cards\/sign\/([A-Za-z0-9_-]{16,64})$/, handler: routeCardSignPost },
   { method: "GET",  pattern: /^\/cards\/upload\/([A-Za-z0-9_-]{16,64})$/, handler: routeCardUploadFile },

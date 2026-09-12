@@ -179,7 +179,7 @@ function tempDir() {
  * `target` is the ordered trim, so a Large card prints larger rather than a
  * Standard card scaled up by the printer.
  */
-async function toPdf(template, doc, { uploads = [], target = null, pages = null } = {}) {
+async function toPdf(template, doc, { uploads = [], target = null, pages = null, video = null } = {}) {
   const dir = tempDir();
   try {
     const htmlPath = path.join(dir, "card.html");
@@ -188,7 +188,7 @@ async function toPdf(template, doc, { uploads = [], target = null, pages = null 
       resolveUpload: fileUploadResolver(uploads),
       resolveSticker: inlineStickerResolver,
       resolveArt: inlineArtResolver,
-      target, pages, mode: "print", fontCss: fontCss(),
+      target, pages, mode: "print", fontCss: fontCss(), video,
     }));
 
     const run = await runChrome([
@@ -216,7 +216,7 @@ async function toPdf(template, doc, { uploads = [], target = null, pages = null 
  * the print file rather than from the editor's own canvas.
  */
 async function toPng(template, doc, {
-  uploads = [], target = null, pages = null, dpr = 2, gap_mm = 6,
+  uploads = [], target = null, pages = null, dpr = 2, gap_mm = 6, video = null,
 } = {}) {
   const dir = tempDir();
   try {
@@ -226,7 +226,7 @@ async function toPng(template, doc, {
       resolveUpload: fileUploadResolver(uploads),
       resolveSticker: inlineStickerResolver,
       resolveArt: inlineArtResolver,
-      target, pages, mode: "preview", fontCss: fontCss(), gap_mm,
+      target, pages, mode: "preview", fontCss: fontCss(), gap_mm, video,
     }));
 
     // CSS px per mm is fixed at 96dpi, so the window can be sized from the
