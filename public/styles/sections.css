@@ -83,7 +83,12 @@
   letter-spacing: 0.02em;
   white-space: nowrap;
 }
-.header__logo img { height: 2.25rem; width: auto; }
+/* The lockup is drawn in hairlines and carries a strapline under the wordmark,
+   so it needs real height: at 2.5rem it read as a grey smudge. The header is
+   5.25rem tall, which leaves room for 3.75rem with breathing space. */
+.header__logo img { height: clamp(3rem, 4.2vw, 3.75rem); width: auto; display: block; }
+.header--over-hero:not(.is-stuck) .header__logo img,
+.on-invert .header__logo img { filter: invert(1) brightness(2); }
 
 .header__actions {
   justify-self: end;
@@ -641,4 +646,16 @@ body.is-drawer-open { overflow: hidden; }
   color: var(--c-fg);
   padding-bottom: var(--sp-2);
   border-bottom: 2px solid currentColor;
+}
+
+/* The lockup in the footer's black band. It sits first in the base row, so the
+   copyright and the city flow after it. */
+.footer__logo {
+  height: 2.6rem;
+  width: auto;
+  display: block;
+  margin-right: auto;
+}
+@media (max-width: 44rem) {
+  .footer__logo { margin-right: 0; }
 }

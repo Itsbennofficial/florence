@@ -27,7 +27,9 @@ function header({ nav, overHero, cartCount = 0, currency }) {
       <button class="header__burger" type="button" data-menu-open aria-label="Open menu"
               aria-expanded="false" aria-controls="menu-drawer">${icons.burger}</button>
 
-      <a class="header__logo" href="/">${config.brand.name}</a>
+      <a class="header__logo" href="/">
+        <img src="/img/brand/logo-ink.svg" alt="${config.brand.name}" width="125" height="100">
+      </a>
 
       <div class="header__actions">
         ${currency ? html`<div class="header__currency">${currencySwitcher(currency)}</div>` : ""}
@@ -97,13 +99,18 @@ function footer({ content }) {
             <button type="submit">Subscribe</button>
           </form>
           <div class="footer__social">
-            <a href="${config.brand.instagram}" aria-label="Instagram" rel="noopener">${icons.instagram}</a>
-            <a href="${config.brand.tiktok}" aria-label="TikTok" rel="noopener">${icons.tiktok}</a>
+            ${[["instagram", "Instagram"], ["tiktok", "TikTok"], ["x", "X"],
+               ["whatsapp", "WhatsApp"]]
+              .filter(([key]) => config.brand[key])
+              .map(([key, label]) => html`<a href="${config.brand[key]}" aria-label="${label}"
+                    rel="noopener" target="_blank">${icons[key]}</a>`)}
           </div>
         </div>
       </div>
 
       <div class="footer__base">
+        <img class="footer__logo" src="/img/brand/logo-paper.svg"
+             alt="${config.brand.name}" width="125" height="100" loading="lazy">
         <p>© ${year} ${config.brand.legalName}. All rights reserved.</p>
         <p>Nairobi, Kenya</p>
       </div>
@@ -128,6 +135,16 @@ ${canonical ? html`<link rel="canonical" href="${canonical}">` : ""}
 <meta property="og:title" content="${fullTitle}">
 <meta property="og:description" content="${description || config.brand.tagline}">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="${config.brand.name}">
+${canonical ? html`<meta property="og:url" content="${canonical}">` : ""}
+<meta property="og:image" content="${config.siteOrigin}/img/brand/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/img/brand/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/brand/apple-touch-icon.png">
+<meta name="theme-color" content="#111111">
 <link rel="preconnect" href="/">
 <link rel="preload" href="/fonts/oswald-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/cabin-latin.woff2" as="font" type="font/woff2" crossorigin>

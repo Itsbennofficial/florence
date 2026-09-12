@@ -21,11 +21,22 @@ const config = {
   brand: {
     name: "Florence",
     legalName: "Florence Flowers",
+    strapline: "Blossom in the garden of life",
     tagline: "Flowers, cakes and moments — delivered across Nairobi.",
-    email: "hello@florence.co.ke",
-    instagram: "https://www.instagram.com/",
-    tiktok: "https://www.tiktok.com/",
+    email: "From7lorence@gmail.com",
+    // WhatsApp is how a Nairobi flower business actually gets contacted, so it
+    // is a first-class channel here rather than a footer afterthought.
+    whatsapp: "https://wa.me/254738142235",
+    whatsappNumber: "+254 738 142 235",
+    instagram: "https://www.instagram.com/7lorence",
+    tiktok: "https://www.tiktok.com/@71orence",
+    x: "https://x.com/71orence",
   },
+
+  // Absolute origin, needed wherever a URL has to survive leaving the site —
+  // og:image, canonical, and the links in outbound mail.
+  siteOrigin: (process.env.SITE_ORIGIN || "").replace(/\/+$/, "")
+    || `http://localhost:${Number(process.env.PORT || 8091)}`,
 };
 
 module.exports = { config, ROOT };

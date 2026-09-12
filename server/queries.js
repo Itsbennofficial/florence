@@ -206,9 +206,14 @@ function cardTemplates(currency) {
     SELECT ct.slug, ct.title, ct.occasion, ct.width_mm, ct.height_mm,
            p.slug AS product_slug,
            MIN(pr.amount_minor) AS from_minor,
+           -- Photo slots in the *default* layout only. Counting across every
+           -- alternate layout summed the same page several times over and
+           -- advertised "12 photo spots" on an A6 card.
            (SELECT COUNT(*) FROM card_zones z
-              JOIN card_pages cp ON cp.id = z.page_id
-             WHERE cp.template_id = ct.id AND z.kind = 'photo') AS photo_zones
+              JOIN card_layouts cl ON cl.id = z.layout_id
+              JOIN card_pages cp ON cp.id = cl.page_id
+             WHERE cp.template_id = ct.id AND cl.is_default = 1
+               AND z.kind = 'photo') AS photo_zones
     FROM card_templates ct
     LEFT JOIN products p ON p.id = ct.product_id
     LEFT JOIN variants v ON v.product_id = p.id AND v.active = 1
