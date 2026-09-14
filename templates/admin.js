@@ -1,5 +1,7 @@
 "use strict";
 
+const { config } = require("../server/config");
+
 const { html, raw } = require("../server/render");
 const { format, CURRENCIES, SUPPORTED } = require("../server/money");
 
@@ -32,7 +34,7 @@ function shell({ title, active, body, provider, mail, notice, problem }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title} · Florence admin</title>
 <meta name="robots" content="noindex, nofollow">
-<link rel="stylesheet" href="/styles/admin.css">
+<link rel="stylesheet" href="/styles/admin.css?v=${config.assetVersion}">
 </head>
 <body class="adm">
 <header class="adm__bar">
@@ -81,7 +83,7 @@ function signIn({ error, configured, reason }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Florence admin</title>
 <meta name="robots" content="noindex, nofollow">
-<link rel="stylesheet" href="/styles/admin.css">
+<link rel="stylesheet" href="/styles/admin.css?v=${config.assetVersion}">
 </head>
 <body class="adm adm--signin">
 <main class="adm__signin">

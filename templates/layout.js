@@ -183,13 +183,13 @@ ${canonical ? html`<meta property="og:url" content="${canonical}">` : ""}
 <link rel="preconnect" href="/">
 <link rel="preload" href="/fonts/oswald-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/cabin-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/fonts/fonts.css">
-<link rel="stylesheet" href="/styles/tokens.css">
-<link rel="stylesheet" href="/styles/base.css">
-<link rel="stylesheet" href="/styles/sections.css">
-<link rel="stylesheet" href="/styles/shop.css">
-<link rel="stylesheet" href="/styles/checkout.css">
-<link rel="stylesheet" href="/styles/work.css">
+<link rel="stylesheet" href="/fonts/fonts.css?v=${config.assetVersion}">
+<link rel="stylesheet" href="/styles/tokens.css?v=${config.assetVersion}">
+<link rel="stylesheet" href="/styles/base.css?v=${config.assetVersion}">
+<link rel="stylesheet" href="/styles/sections.css?v=${config.assetVersion}">
+<link rel="stylesheet" href="/styles/shop.css?v=${config.assetVersion}">
+<link rel="stylesheet" href="/styles/checkout.css?v=${config.assetVersion}">
+<link rel="stylesheet" href="/styles/work.css?v=${config.assetVersion}">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -197,7 +197,7 @@ ${canonical ? html`<meta property="og:url" content="${canonical}">` : ""}
 ${header({ nav, overHero, cartCount: state.cartCount || 0, currency: state.currency })}
 <main id="main">${body}</main>
 ${footer({ content: footerContent })}
-<script type="module" src="/js/main.js"></script>
+<script type="module" src="/js/main.js?v=${config.assetVersion}"></script>
 </body>
 </html>`);
 }

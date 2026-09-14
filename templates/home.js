@@ -1,7 +1,7 @@
 "use strict";
 
 const { html } = require("../server/render");
-const { image, picture, carousel, productCard, faq, sectionHead, mediaPlaceholder } =
+const { image, picture, carousel, productCard, faq, mediaPlaceholder } =
   require("./components");
 const { reviewList, reviewForm, stars } = require("./content");
 
@@ -149,12 +149,12 @@ function home({ content, featured, mustHaves = [], gallery, clips, hero, currenc
   ${cases.length
     ? html`<section class="section section--tight section--flush-top">
         <div class="wrap">
-          ${sectionHead({ label: "Recent work", href: "/work-with-us/partnerships" })}
-        </div>
         ${carousel({
           id: "cases",
+          label: "Recent work",
+          href: "/work-with-us/partnerships",
           bleed: true,
-          cardWidth: "clamp(16rem, 30vw, 24rem)",
+          cardWidth: "clamp(16rem, 24vw, 22rem)",
           items: cases.map((c) => html`<a class="case-tile" href="${c.href}">
             <span class="case-tile__media">
               ${c.hero
@@ -168,6 +168,7 @@ function home({ content, featured, mustHaves = [], gallery, clips, hero, currenc
             </span>
           </a>`),
         })}
+        </div>
       </section>`
     : ""}
 

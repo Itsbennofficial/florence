@@ -304,12 +304,12 @@ function editor({ template, design, kit, variants, currency, productSlug, groupa
 <title>Design your ${template.title} card | Florence</title>
 <meta name="robots" content="noindex">
 <link rel="preload" href="/fonts/caveat-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/fonts/fonts.css">
-<link rel="stylesheet" href="/fonts/fonts-cards.css">
-<link rel="stylesheet" href="/styles/tokens.css">
-<link rel="stylesheet" href="/styles/base.css">
-<link rel="stylesheet" href="/styles/card.css">
-<link rel="stylesheet" href="/styles/editor.css">
+<link rel="stylesheet" href="/fonts/fonts.css?v=${config.assetVersion}">
+<link rel="stylesheet" href="/fonts/fonts-cards.css?v=${config.assetVersion}">
+<link rel="stylesheet" href="/styles/tokens.css?v=${config.assetVersion}">
+<link rel="stylesheet" href="/styles/base.css?v=${config.assetVersion}">
+<link rel="stylesheet" href="/styles/card.css?v=${config.assetVersion}">
+<link rel="stylesheet" href="/styles/editor.css?v=${config.assetVersion}">
 </head>
 <body class="editor-body">
 
@@ -417,7 +417,7 @@ function editor({ template, design, kit, variants, currency, productSlug, groupa
 <script id="ed-boot" type="application/json">${jsonScript({
   template, design, kit, variants, currency, productSlug, video, videoLimits, ideas,
 })}</script>
-<script type="module" src="/js/editor/editor.js"></script>
+<script type="module" src="/js/editor/editor.js?v=${config.assetVersion}"></script>
 </body>
 </html>`);
 }

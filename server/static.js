@@ -53,7 +53,9 @@ function serveStatic(req, res, pathname) {
     "Content-Type": MIME[ext] || "application/octet-stream",
     "Content-Length": stat.size,
     ETag: etag,
-    "Cache-Control": IMMUTABLE.has(ext)
+    // A ?v= stamped URL changes whenever the file does, so it can be kept
+    // for a year; a bare URL must be revalidated on every load.
+    "Cache-Control": IMMUTABLE.has(ext) || /[?&]v=/.test(req.url || "")
       ? "public, max-age=31536000, immutable"
       : "public, max-age=0, must-revalidate",
   });

@@ -43,7 +43,11 @@
 .header--over-hero {
   background: transparent;
   color: var(--c-fg-invert);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
 }
+.header--over-hero:not(.is-stuck) .header__logo img { filter: invert(1) brightness(2) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5)); }
+.header--over-hero:not(.is-stuck) svg { filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.5)); }
+.header--over-hero.is-stuck { text-shadow: none; }
 .header--over-hero.is-stuck {
   background: var(--c-bg);
   color: var(--c-fg);
@@ -157,7 +161,11 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.05) 45%, transparent 70%);
+  /* Two scrims: one under the copy at the foot, one under the header at the
+     top, so white navigation holds up over a bright photograph. */
+  background:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.25) 9rem, transparent 16rem),
+    linear-gradient(to top, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.05) 45%, transparent 70%);
 }
 
 .hero__content {

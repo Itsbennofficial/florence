@@ -37,6 +37,30 @@ const config = {
   // og:image, canonical, and the links in outbound mail.
   siteOrigin: (process.env.SITE_ORIGIN || "").replace(/\/+$/, "")
     || `http://localhost:${Number(process.env.PORT || 8091)}`,
+
+  // Stamped onto every stylesheet and script URL (?v=...), so a deploy is a
+  // new URL and no browser or proxy can keep serving the old file. Taken from
+  // the newest stylesheet or script on disk, so it changes exactly when they do.
+  assetVersion: null,
 };
+config.assetVersion = assetVersion();
+
+function assetVersion() {
+  const fs = require("node:fs");
+  let newest = 0;
+  const walk = (dir) => {
+    for (const name of fs.readdirSync(dir)) {
+      const full = path.join(dir, name);
+      const st = fs.statSync(full);
+      if (st.isDirectory()) walk(full);
+      else if (/\.(css|js)$/.test(name)) newest = Math.max(newest, st.mtimeMs);
+    }
+  };
+  for (const sub of ["styles", "js", "fonts"]) {
+    const dir = path.join(config.publicDir, sub);
+    if (fs.existsSync(dir)) walk(dir);
+  }
+  return Math.round(newest / 1000).toString(36);
+}
 
 module.exports = { config, ROOT };

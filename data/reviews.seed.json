@@ -1,0 +1,47 @@
+{
+ "_comment": "Reviews the client asked to publish, seeded approved by server/seed_reviews.js. Idempotent on name + body.",
+ "reviews": [
+  {
+   "name": "Wanjiru",
+   "location": "Kilimani",
+   "ordered": "Crimson Crown bouquet",
+   "rating": 5,
+   "body": "Ordered at eleven, delivered by three, and the roses looked better than the photograph. My mum has not stopped talking about the wrap."
+  },
+  {
+   "name": "Brian K.",
+   "location": "Westlands",
+   "ordered": "Celebration cake and balloons",
+   "rating": 5,
+   "body": "They built the whole birthday corner while we were at work and it was standing when we walked in with the kids. Cake was dressed with real roses at the house, exactly as promised."
+  },
+  {
+   "name": "Amina",
+   "location": "Karen",
+   "ordered": "Wedding flowers",
+   "rating": 5,
+   "body": "The arch, the aisle, the tables and the cake all matched and all arrived before our first guest. Florence took the flowers off my list completely, which is the nicest thing anyone did for that wedding."
+  },
+  {
+   "name": "Daniel O.",
+   "location": "London",
+   "ordered": "Airport welcome at JKIA",
+   "rating": 5,
+   "body": "I could not be there when my sister landed, so Florence was. White roses with her name on the ribbon, and a photo of the handover in my inbox before she had cleared the car park."
+  },
+  {
+   "name": "Neema",
+   "location": "Lavington",
+   "ordered": "Personalised card with flowers",
+   "rating": 5,
+   "body": "Designed the card myself on the site in ten minutes, printed beautifully and tucked in with the bouquet. Felt like a proper gift rather than something grabbed on the way."
+  },
+  {
+   "name": "The Alt team",
+   "location": "Nairobi",
+   "ordered": "Flower crowns for 200 guests",
+   "rating": 5,
+   "body": "Two hundred crowns made the morning of, handed out at the gate, and in every single photo from the day. Easiest supplier we have worked with."
+  }
+ ]
+}
