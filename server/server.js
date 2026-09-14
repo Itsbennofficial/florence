@@ -44,6 +44,8 @@ const video = require("./card/video");
 const raster = require("./card/raster");
 
 const site = JSON.parse(fs.readFileSync(path.join(config.dataDir, "site.json"), "utf8"));
+const cardIdeas = JSON.parse(fs.readFileSync(path.join(config.dataDir, "card_messages.json"), "utf8"));
+const qrCodes = require("./card/qr");
 const hero = JSON.parse(fs.readFileSync(path.join(config.dataDir, "hero.json"), "utf8"));
 
 /* --- Responses ------------------------------------------------------------ */
@@ -584,6 +586,7 @@ function routeCardEditor(req, res, url, ctx, slug) {
     })),
     currency: ctx.currency,
     productSlug: template.product_slug,
+    ideas: cardIdeas.groups,
     groupable: group.supports(template),
     video: videoState(video.forDesign(design.id)),
     videoLimits: video.LIMITS,
@@ -2268,6 +2271,30 @@ function routeNotFound(req, res, url, ctx) {
   }), 404);
 }
 
+/**
+ * A QR code for the editor's canvas, so a link element shows the code it will
+ * print. Same generator as the print file; the browser only ever sees an SVG.
+ */
+function routeQr(req, res, url) {
+  const raw = String(url.searchParams.get("u") || "").slice(0, cardModel.kit.limits.qr_url_max || 300);
+  let target = "";
+  try {
+    const u = new URL(raw);
+    if (u.protocol === "https:" || u.protocol === "http:") target = u.href;
+  } catch { /* fall through to 400 */ }
+  const color = /^#[0-9a-f]{6}$/i.test(url.searchParams.get("c") || "")
+    ? url.searchParams.get("c").toLowerCase() : "#111111";
+  if (!target) { res.writeHead(400, { "Content-Type": "text/plain" }); return res.end("bad url"); }
+  const svg = qrCodes.svg(target, color);
+  if (!svg) { res.writeHead(500, { "Content-Type": "text/plain" }); return res.end("qr failed"); }
+  res.writeHead(200, {
+    "Content-Type": "image/svg+xml; charset=utf-8",
+    "Cache-Control": "public, max-age=86400",
+    "X-Content-Type-Options": "nosniff",
+  });
+  res.end(svg);
+}
+
 /* --- Routing table -------------------------------------------------------- */
 
 const ROUTES = [
@@ -2354,6 +2381,7 @@ const ROUTES = [
   { method: "GET",  pattern: /^\/cards\/sign\/([A-Za-z0-9_-]{16,64})$/, handler: routeCardSign },
   { method: "POST", pattern: /^\/cards\/sign\/([A-Za-z0-9_-]{16,64})$/, handler: routeCardSignPost },
   { method: "GET",  pattern: /^\/cards\/upload\/([A-Za-z0-9_-]{16,64})$/, handler: routeCardUploadFile },
+  { method: "GET",  pattern: /^\/api\/qr$/,                     handler: routeQr },
   {
     method: "GET",
     pattern: /^\/api\/health$/,

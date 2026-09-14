@@ -12,8 +12,11 @@
    never changes the layout - only how large it is drawn.
    --------------------------------------------------------------------------- */
 
+import * as paint from "/js/card-paint.js";
+
 const boot = JSON.parse(document.getElementById("ed-boot").textContent);
 const { template, kit, productSlug } = boot;
+const ideas = boot.ideas || [];
 
 const PX_PER_MM = 96 / 25.4;
 
@@ -31,6 +34,12 @@ const state = {
   // Selecting something clears it, and vice versa — the panel shows one thing.
   tool: null,
   selected: null,
+  // Pen mode: pointer gestures on the selected drawing add strokes instead of
+  // moving it. On by default when a drawing is created or selected.
+  pen: false,
+  // Which sticker group and ideas group the panels are showing.
+  stickerGroup: null,
+  ideaGroup: null,
   size: boot.variants.find((v) => v.selected)?.slug || boot.variants[0]?.slug || null,
   history: [],
   future: [],
@@ -296,6 +305,9 @@ const DEFAULT_SIZE_MM = {
   text: { w: 70, h: 20 },
   photo: { w: 60, h: 60 },
   sticker: { w: 24, h: 24 },
+  shape: { w: 40, h: 40 },
+  draw: { w: 70, h: 70 },
+  qr: { w: 26, h: 30 },
 };
 
 /**
@@ -314,7 +326,9 @@ function addElement(kind, extra = {}) {
     return null;
   }
 
-  const size = DEFAULT_SIZE_MM[kind];
+  const size = kind === "draw"
+    ? { w: Math.round(template.width_mm * 0.8), h: Math.round(template.height_mm * 0.6) }
+    : DEFAULT_SIZE_MM[kind];
   const taken = elementsOn(slug).length;
   const offset = (taken % 6) * 4;
   const id = newElementId();
@@ -331,9 +345,15 @@ function addElement(kind, extra = {}) {
 
   const defaults = {
     text: { text: "", font: kit.fonts[0].id, size_pt: kit.fonts[0].default_pt,
-            color: template.text_ink || "ink", align: "center" },
-    photo: { upload: null, scale: 1, offset_x: 0, offset_y: 0 },
-    sticker: { sticker: kit.stickers[0].id },
+            color: template.text_ink || "ink", align: "center",
+            weight: "normal", italic: false, caps: false, spacing: 0, leading: 1.25,
+            effect: "none", effect_color: "white", opacity: 1 },
+    photo: { upload: null, scale: 1, offset_x: 0, offset_y: 0,
+             filter: "none", mask: "none", border_mm: 0, border_color: "white", flip: false, opacity: 1 },
+    sticker: { sticker: kit.stickers[0].id, flip: false, opacity: 1 },
+    shape: { shape: "rect", fill: "rose", stroke: "none", stroke_mm: 0.6, opacity: 1 },
+    draw: { strokes: [], color: template.text_ink || "ink", width_mm: 0.8, opacity: 1 },
+    qr: { url: "", label: "", color: "ink", opacity: 1 },
   };
 
   commit((doc) => {
@@ -342,6 +362,7 @@ function addElement(kind, extra = {}) {
   });
   state.tool = null;
   state.sel = { kind: "el", id };
+  state.pen = kind === "draw";
   render();
   return id;
 }
@@ -589,6 +610,9 @@ function buildPage(page) {
   node.style.height = mm(template.height_mm);
   const chosenPaper = paperHexOf(page);
   node.style.background = chosenPaper || page.background_color;
+  const decor = state.doc.decor && state.doc.decor[page.slug];
+  const patternStyle = decor ? paint.patternCss(kit, decor, chosenPaper || page.background_color) : "";
+  if (patternStyle) node.style.cssText += ";" + patternStyle;
 
   // The page's *contents* are clipped — an element hanging over the trim must
   // look trimmed, as it will be. The selection frame is a sibling of that clip
@@ -602,7 +626,7 @@ function buildPage(page) {
   // the print renderer does it (see server/card/render.js renderPage), so what
   // is drawn here is what prints. Dropped when the customer picks their own
   // paper: the drawing was made for its own.
-  if (page.background && !chosenPaper) {
+  if (page.background && !chosenPaper && !patternStyle) {
     const bleed = template.bleed_mm || 3;
     const art = document.createElement("img");
     art.className = "card-art";
@@ -685,6 +709,7 @@ function buildPage(page) {
 /** The paper the customer chose for this page, or null for the template's own. */
 function paperHexOf(page) {
   const id = state.doc.backgrounds && state.doc.backgrounds[page.slug];
+  if (typeof id === "string" && /^#[0-9a-f]{6}$/i.test(id)) return id.toLowerCase();
   const found = kit.papers.find((p) => p.id === id);
   return found ? found.hex : null;
 }
@@ -709,6 +734,9 @@ function buildElement(element, page) {
 
   const selected = state.sel && state.sel.kind === "el" && state.sel.id === element.id;
   node.classList.toggle("is-selected", Boolean(selected));
+  node.classList.toggle("is-pen", Boolean(selected && element.kind === "draw" && state.pen));
+  const extra = paint.elementExtraStyle(element);
+  if (extra) node.style.cssText += ";" + extra;
 
   if (page.editable) {
     node.tabIndex = 0;
@@ -717,7 +745,9 @@ function buildElement(element, page) {
   }
 
   const empty = (element.kind === "text" && !element.text)
-    || (element.kind === "photo" && !element.upload);
+    || (element.kind === "photo" && !element.upload)
+    || (element.kind === "qr" && !element.url);
+  // An empty drawing is not a placeholder: it is a canvas, drawn straight on.
   node.classList.toggle("is-empty", empty);
 
   // Same structure the print renderer emits, so one stylesheet governs both.
@@ -770,48 +800,88 @@ function buildFrame(element) {
 }
 
 function describeElement(element) {
-  const what = { text: "Text", photo: "Photo", sticker: "Sticker" }[element.kind];
+  const what = { text: "Text", photo: "Photo", sticker: "Sticker", shape: "Shape",
+                 draw: "Drawing", qr: "QR code" }[element.kind];
   const detail = element.kind === "text"
     ? (element.text ? `"${element.text.slice(0, 30)}"` : "empty")
-    : element.kind === "sticker" ? element.sticker : (element.upload ? "added" : "empty");
+    : element.kind === "sticker" ? element.sticker
+    : element.kind === "shape" ? element.shape
+    : element.kind === "draw" ? `${(element.strokes || []).length} strokes`
+    : element.kind === "qr" ? (element.url || "no link")
+    : (element.upload ? "added" : "empty");
   return `${what} box, ${detail}. Arrow keys move it.`;
 }
 
 function buildElementPlaceholder(element) {
   const s = document.createElement("span");
   s.className = "ed-ph ed-ph--el";
-  const labels = { text: "Type your words", photo: "Choose a photo" };
+  const labels = { text: "Type your words", photo: "Choose a photo", qr: "Paste a link" };
   s.innerHTML = `<span class="ed-ph__plus" aria-hidden="true">+</span>`
     + `<span class="ed-ph__label"></span>`;
   s.querySelector(".ed-ph__label").textContent = labels[element.kind] || "Pick one";
   return s;
 }
 
+/**
+ * The thing inside a zone or element. Styles and markup come from card-paint,
+ * the module the print renderer uses, so a text effect or a photo mask is the
+ * same code path on screen and at 300dpi.
+ */
 function buildItem(item, { free = false } = {}) {
   if (item.kind === "text") {
     const d = document.createElement("div");
     d.className = "cz-item--text";
-    const font = kit.fonts.find((f) => f.id === item.font) || kit.fonts[0];
-    const color = kit.colors.find((c) => c.id === item.color) || kit.colors[0];
-    d.style.fontFamily = font.stack;
-    // pt -> mm, so the on-screen size is the printed size.
-    d.style.fontSize = mm(((item.size_pt / 72) * 25.4).toFixed(3));
-    d.style.lineHeight = "1.25";
-    d.style.color = color.hex;
-    d.style.textAlign = item.align;
-    d.textContent = item.text;
+    d.style.cssText = paint.textStyle(kit, item);
+    d.innerHTML = paint.textHtml(kit, item);
     return d;
   }
   if (item.kind === "photo") {
+    const frame = document.createElement("span");
+    frame.className = "cz-frame";
+    frame.style.cssText = paint.photoFrameStyle(kit, item);
+    const inner = document.createElement("span");
+    inner.className = "cz-frame__in";
+    inner.style.cssText = paint.photoInnerStyle(kit, item);
     const img = document.createElement("img");
     img.className = "cz-item--photo";
     // An element can exist before its photo does; buildElement draws a
     // placeholder in that case, so this is only reached once there is one.
     img.alt = "";
     img.src = `/cards/upload/${item.upload}`;
-    img.style.transform =
-      `translate(${item.offset_x * 50}%, ${item.offset_y * 50}%) scale(${item.scale})`;
-    return img;
+    img.style.cssText = paint.photoStyle(kit, item);
+    inner.append(img);
+    frame.append(inner);
+    return frame;
+  }
+  if (item.kind === "shape") {
+    const wrap = document.createElement("span");
+    wrap.className = "cz-shape-wrap";
+    wrap.innerHTML = paint.shapeSvg(kit, item);
+    return wrap.firstElementChild;
+  }
+  if (item.kind === "draw") {
+    const wrap = document.createElement("span");
+    wrap.className = "cz-draw-wrap";
+    wrap.innerHTML = paint.drawSvg(kit, item);
+    return wrap.firstElementChild;
+  }
+  if (item.kind === "qr") {
+    const box = document.createElement("span");
+    box.className = "cz-item--qr";
+    box.style.padding = mm(1);
+    const img = document.createElement("img");
+    img.alt = "";
+    img.src = `/api/qr?u=${encodeURIComponent(item.url)}&c=${encodeURIComponent(paint.colorHex(kit, item.color))}`;
+    box.append(img);
+    if (item.label) {
+      const cap = document.createElement("span");
+      cap.className = "cz-qr__label";
+      cap.style.fontSize = mm(2.4);
+      cap.style.color = paint.colorHex(kit, item.color);
+      cap.textContent = item.label;
+      box.append(cap);
+    }
+    return box;
   }
   const img = document.createElement("img");
   img.className = "cz-item--sticker";
@@ -821,6 +891,7 @@ function buildItem(item, { free = false } = {}) {
   // and sized by its wrapper, so repeating them here would compound the
   // rotation — the same rule the print renderer follows.
   if (!free) img.style.transform = `rotate(${item.rotation}deg) scale(${item.scale})`;
+  else img.style.cssText = paint.stickerStyle(item);
   return img;
 }
 
@@ -933,9 +1004,11 @@ function render() {
  * The rail's own state. Layouts is a toggle, so it has to show whether it is
  * on; the other tools jump to a zone and are momentary, so they never are.
  */
+const PANEL_TOOLS = ["layouts", "group", "video", "background", "ideas"];
+
 function renderRail() {
   for (const button of document.querySelectorAll(".ed-rail [data-tool]")) {
-    const on = ["layouts", "group", "video"].includes(button.dataset.tool) && state.tool === button.dataset.tool;
+    const on = PANEL_TOOLS.includes(button.dataset.tool) && state.tool === button.dataset.tool;
     button.setAttribute("aria-pressed", String(on));
     button.classList.toggle("is-on", on);
   }
@@ -1441,6 +1514,8 @@ function renderPanel() {
   if (state.tool === "layouts") { renderLayoutPanel(); return; }
   if (state.tool === "group") { renderGroupPanel(); return; }
   if (state.tool === "video") { renderVideoPanel(); return; }
+  if (state.tool === "background") { renderBackgroundPanel(); return; }
+  if (state.tool === "ideas") { renderIdeasPanel(); return; }
   const target = targetFor(state.sel);
   if (!target) {
     el.panel.hidden = true;
@@ -1449,14 +1524,18 @@ function renderPanel() {
   }
 
   el.panel.hidden = false;
-  const titles = { text: "Text", photo: "Photo", sticker: "Sticker" };
-  el.panelTitle.textContent = target.free ? `${titles[target.kind]} box` : titles[target.kind];
+  const titles = { text: "Text", photo: "Photo", sticker: "Sticker", shape: "Shape",
+                   draw: "Drawing", qr: "QR link" };
+  el.panelTitle.textContent = target.free ? `${titles[target.kind]}` : titles[target.kind];
 
   const body = document.createElement("div");
   body.className = "ed-fields";
   if (target.kind === "text") body.append(...textFields(target));
   if (target.kind === "photo") body.append(...photoFields(target));
   if (target.kind === "sticker") body.append(...stickerFields(target));
+  if (target.kind === "shape") body.append(...shapeFields(target));
+  if (target.kind === "draw") body.append(...drawFields(target));
+  if (target.kind === "qr") body.append(...qrFields(target));
 
   // A free element can be moved, turned, restacked and copied; a slot can only
   // be filled or emptied, because the template decided where it sits.
@@ -1519,6 +1598,31 @@ function elementControls(target) {
   }
   out.push(field("Stacking", layers));
 
+  const opacity = document.createElement("input");
+  opacity.type = "range";
+  opacity.className = "ed-range";
+  const [loO, hiO] = kit.limits.opacity_range || [0.1, 1];
+  opacity.min = String(loO); opacity.max = String(hiO); opacity.step = "0.05";
+  opacity.value = String(element.opacity ?? 1);
+  opacity.addEventListener("input", () =>
+    target.set({ opacity: Number(opacity.value) }, { rerender: false, coalesce: true }));
+  opacity.addEventListener("change", () => { endCoalesce(); render(); scheduleSave(); });
+  out.push(field("See-through", opacity));
+
+  const place = document.createElement("div");
+  place.className = "ed-segment";
+  for (const [where, label, title] of [["h", "&harr;", "Centre across"], ["v", "&varr;", "Centre up and down"],
+                                       ["both", "&#8982;", "Centre on the page"], ["fill", "&#9974;", "Fill the page"]]) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "ed-seg";
+    b.innerHTML = label;
+    b.title = title;
+    b.addEventListener("click", () => placeElement(element.id, where));
+    place.append(b);
+  }
+  out.push(field("Place", place));
+
   const dup = document.createElement("button");
   dup.type = "button";
   dup.className = "btn-text";
@@ -1527,6 +1631,105 @@ function elementControls(target) {
   out.push(field("Copy", dup));
 
   return out;
+}
+
+/** Snap an element to the page: centred one way or both, or stretched to bleed. */
+function placeElement(id, where) {
+  const { element } = elementFor(id);
+  if (!element) return;
+  const bleed = template.bleed_mm || 3;
+  if (where === "fill") {
+    setElement(id, { x_mm: -bleed, y_mm: -bleed, w_mm: template.width_mm + bleed * 2,
+                     h_mm: template.height_mm + bleed * 2, rotation: 0 });
+    return;
+  }
+  const patch = {};
+  if (where === "h" || where === "both") patch.x_mm = round3((template.width_mm - element.w_mm) / 2);
+  if (where === "v" || where === "both") patch.y_mm = round3((template.height_mm - element.h_mm) / 2);
+  setElement(id, patch);
+}
+
+/** A colour chooser: the palette as swatches plus a picker for any other hex. */
+function colorChooser(current, onPick, { allowNone = false, noneLabel = "None" } = {}) {
+  const wrap = document.createElement("div");
+  wrap.className = "ed-swatches";
+  if (allowNone) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "ed-swatch ed-swatch--none";
+    b.title = noneLabel;
+    b.setAttribute("aria-label", noneLabel);
+    b.setAttribute("aria-pressed", String(current === "none"));
+    b.addEventListener("click", () => onPick("none"));
+    wrap.append(b);
+  }
+  for (const c of kit.colors) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "ed-swatch";
+    b.style.background = c.hex;
+    b.title = c.label;
+    b.setAttribute("aria-label", c.label);
+    b.setAttribute("aria-pressed", String(current === c.id || current === c.hex));
+    b.addEventListener("click", () => onPick(c.id));
+    wrap.append(b);
+  }
+  const custom = document.createElement("label");
+  custom.className = "ed-swatch ed-swatch--custom";
+  custom.title = "Any colour";
+  const isCustom = typeof current === "string" && /^#[0-9a-f]{6}$/i.test(current)
+    && !kit.colors.some((c) => c.hex === current.toLowerCase());
+  custom.setAttribute("aria-pressed", String(isCustom));
+  if (isCustom) custom.style.background = current;
+  const input = document.createElement("input");
+  input.type = "color";
+  input.value = paint.colorHex(kit, current, "#111111");
+  input.addEventListener("input", () => onPick(input.value, { live: true }));
+  input.addEventListener("change", () => onPick(input.value));
+  custom.append(input);
+  wrap.append(custom);
+  return wrap;
+}
+
+function segmented(options, current, onPick) {
+  const seg = document.createElement("div");
+  seg.className = "ed-segment";
+  for (const [value, label, title] of options) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "ed-seg";
+    b.innerHTML = label;
+    if (title) b.title = title;
+    b.setAttribute("aria-pressed", String(current === value));
+    b.addEventListener("click", () => onPick(value));
+    seg.append(b);
+  }
+  return seg;
+}
+
+function select(options, current, onPick) {
+  const sel = document.createElement("select");
+  sel.className = "field";
+  for (const [value, label] of options) {
+    const o = document.createElement("option");
+    o.value = String(value);
+    o.textContent = label;
+    o.selected = String(current) === String(value);
+    sel.append(o);
+  }
+  sel.addEventListener("change", () => onPick(sel.value));
+  return sel;
+}
+
+function range(min, max, step, current, onInput, onChange) {
+  const r = document.createElement("input");
+  r.type = "range";
+  r.className = "ed-range";
+  r.min = String(min); r.max = String(max); r.step = String(step);
+  r.value = String(current);
+  r.addEventListener("input", () => onInput(Number(r.value)));
+  if (onChange) r.addEventListener("change", () => onChange(Number(r.value)));
+  return r;
 }
 
 /**
@@ -1560,6 +1763,20 @@ function paperSwatches(page) {
     b.addEventListener("click", () => setPaper(page.slug, paper.id));
     wrap.append(b);
   }
+  // Any other colour: the picker writes a hex, which the server accepts as a
+  // paper exactly as it does for an element's colour.
+  const custom = document.createElement("label");
+  custom.className = "ed-swatch ed-swatch--custom";
+  custom.title = "Any colour";
+  const isCustom = typeof current === "string" && /^#/.test(current);
+  custom.setAttribute("aria-pressed", String(isCustom));
+  if (isCustom) custom.style.background = current;
+  const input = document.createElement("input");
+  input.type = "color";
+  input.value = isCustom ? current : (paperHexOf(page) || page.background_color || "#ffffff");
+  input.addEventListener("change", () => setPaper(page.slug, input.value.toLowerCase()));
+  custom.append(input);
+  wrap.append(custom);
   return wrap;
 }
 
@@ -1641,19 +1858,8 @@ function textFields(target) {
   sizeSel.addEventListener("change", () =>
     target.set({ kind: "text", text: ta.value, size_pt: Number(sizeSel.value) }));
 
-  const swatches = document.createElement("div");
-  swatches.className = "ed-swatches";
-  for (const c of kit.colors) {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "ed-swatch";
-    b.style.background = c.hex;
-    b.title = c.label;
-    b.setAttribute("aria-label", c.label);
-    b.setAttribute("aria-pressed", String((item.color || "ink") === c.id));
-    b.addEventListener("click", () => target.set({ kind: "text", text: ta.value, color: c.id }));
-    swatches.append(b);
-  }
+  const swatches = colorChooser(item.color || "ink", (c, o) =>
+    target.set({ kind: "text", text: ta.value, color: c }, o && o.live ? { coalesce: true } : undefined));
 
   const aligns = document.createElement("div");
   aligns.className = "ed-segment";
@@ -1670,8 +1876,45 @@ function textFields(target) {
 
   const taWrap = field("Your words", ta);
   taWrap.append(count);
-  return [taWrap, field("Font", fontSel), field("Size", sizeSel),
-          field("Colour", swatches), field("Align", aligns)];
+
+  const set = (patch) => target.set({ kind: "text", text: ta.value, ...patch });
+  const style = document.createElement("div");
+  style.className = "ed-segment";
+  for (const [key, label, title, on] of [
+    ["weight", "<b>B</b>", "Bold", item.weight === "bold"],
+    ["italic", "<i>I</i>", "Italic", Boolean(item.italic)],
+    ["caps", "AA", "Capitals", Boolean(item.caps)],
+  ]) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "ed-seg";
+    b.innerHTML = label;
+    b.title = title;
+    b.setAttribute("aria-pressed", String(on));
+    b.addEventListener("click", () => set(key === "weight"
+      ? { weight: on ? "normal" : "bold" }
+      : { [key]: !on }));
+    style.append(b);
+  }
+
+  const spacing = select((kit.text_spacing || [0]).map((v, i) =>
+    [v, ["Tight", "Normal", "Airy", "Wide", "Spaced out"][i] || `${v}em`]), item.spacing ?? 0,
+    (v) => set({ spacing: Number(v) }));
+  const leading = select((kit.text_leading || [1.25]).map((v, i) =>
+    [v, ["Snug", "Close", "Normal", "Loose", "Double"][i] || String(v)]), item.leading ?? 1.25,
+    (v) => set({ leading: Number(v) }));
+
+  const effects = segmented((kit.text_effects || []).map((e) => [e.id, e.label]),
+    item.effect || "none", (v) => set({ effect: v }));
+  const out = [taWrap, field("Font", fontSel), field("Size", sizeSel), field("Style", style),
+               field("Colour", swatches), field("Align", aligns),
+               field("Letter spacing", spacing), field("Line spacing", leading), field("Effect", effects)];
+  if (item.effect && item.effect !== "none" && item.effect !== "shadow" && item.effect !== "lift") {
+    out.push(field(item.effect === "highlight" ? "Highlight colour" : "Effect colour",
+      colorChooser(item.effect_color || "white", (c, o) =>
+        set({ effect_color: c }), {})));
+  }
+  return out;
 }
 
 function photoFields(target) {
@@ -1721,15 +1964,81 @@ function photoFields(target) {
         target.set({ kind: "photo", upload: item.upload, [axis]: Number(r.value) }));
       out.push(field(label, r));
     }
+
+    const set = (patch, opts) => target.set({ kind: "photo", upload: item.upload, ...patch }, opts);
+    const filters = document.createElement("div");
+    filters.className = "ed-filters";
+    for (const f of kit.photo_filters || []) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "ed-filter";
+      b.title = f.label;
+      b.setAttribute("aria-pressed", String((item.filter || "none") === f.id));
+      const th = document.createElement("img");
+      th.alt = "";
+      th.src = `/cards/upload/${item.upload}`;
+      if (f.css) th.style.filter = f.css;
+      const cap = document.createElement("span");
+      cap.textContent = f.label;
+      b.append(th, cap);
+      b.addEventListener("click", () => set({ filter: f.id }));
+      filters.append(b);
+    }
+    out.push(field("Look", filters));
+
+    const masks = document.createElement("div");
+    masks.className = "ed-masks";
+    for (const m of kit.photo_masks || []) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "ed-mask";
+      b.title = m.label;
+      b.setAttribute("aria-label", m.label);
+      b.setAttribute("aria-pressed", String((item.mask || "none") === m.id));
+      const sw = document.createElement("span");
+      sw.className = "ed-mask__shape";
+      const clip = paint.photoInnerStyle(kit, { mask: m.id });
+      if (clip) sw.style.cssText = clip;
+      b.append(sw);
+      b.addEventListener("click", () => set({ mask: m.id }));
+      masks.append(b);
+    }
+    out.push(field("Shape", masks));
+
+    const [loB, hiB] = kit.limits.border_mm_range || [0, 6];
+    out.push(field("Border", range(loB, hiB, 0.5, item.border_mm ?? 0,
+      (v) => set({ border_mm: v }, { rerender: false, coalesce: true }),
+      () => { endCoalesce(); render(); scheduleSave(); })));
+    if (item.border_mm > 0) {
+      out.push(field("Border colour", colorChooser(item.border_color || "white",
+        (c) => set({ border_color: c }))));
+    }
+
+    out.push(field("Flip", segmented([[false, "As shot"], [true, "Mirrored"]], Boolean(item.flip),
+      (v) => set({ flip: v }))));
   }
   return out;
 }
 
 function stickerFields(target) {
   const item = target.get() || {};
+  const groups = kit.sticker_groups || [];
+  const current = item.sticker && kit.stickers.find((s) => s.id === item.sticker);
+  if (!state.stickerGroup) state.stickerGroup = (current && current.group) || (groups[0] && groups[0].id) || null;
+  const tabs = document.createElement("div");
+  tabs.className = "ed-tabs";
+  for (const g of groups) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "ed-tab";
+    b.textContent = g.label;
+    b.setAttribute("aria-pressed", String(state.stickerGroup === g.id));
+    b.addEventListener("click", () => { state.stickerGroup = g.id; renderPanel(); });
+    tabs.append(b);
+  }
   const grid = document.createElement("div");
   grid.className = "ed-stickers";
-  for (const s of kit.stickers) {
+  for (const s of kit.stickers.filter((x) => !groups.length || x.group === state.stickerGroup)) {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "ed-sticker-btn";
@@ -1746,9 +2055,16 @@ function stickerFields(target) {
     }));
     grid.append(b);
   }
-  const out = [field("Pick a sticker", grid)];
+  const pick = field("Pick a sticker", grid);
+  if (groups.length) pick.insertBefore(tabs, grid);
+  const out = [pick];
 
-  if (item.sticker) {
+  if (item.sticker && target.free) {
+    out.push(field("Flip", segmented([[false, "As is"], [true, "Mirrored"]], Boolean(item.flip),
+      (v) => target.set({ kind: "sticker", sticker: item.sticker, flip: v }))));
+  }
+
+  if (item.sticker && !target.free) {
     const rot = document.createElement("input");
     rot.type = "range";
     rot.className = "ed-range";
@@ -1772,6 +2088,256 @@ function stickerFields(target) {
     out.push(field("Size", sc));
   }
   return out;
+}
+
+/* --- Shapes ---------------------------------------------------------------- */
+
+function shapeFields(target) {
+  const item = target.get() || {};
+  const set = (patch, opts) => target.set({ kind: "shape", shape: item.shape, ...patch }, opts);
+  const grid = document.createElement("div");
+  grid.className = "ed-shapes";
+  for (const sh of kit.shapes || []) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "ed-shape";
+    b.title = sh.label;
+    b.setAttribute("aria-label", sh.label);
+    b.setAttribute("aria-pressed", String(item.shape === sh.id));
+    b.innerHTML = paint.shapeSvg(kit, { shape: sh.id, fill: ["line", "dashed", "wave"].includes(sh.id) ? "none" : "ink",
+                                        stroke: ["line", "dashed", "wave", "scallop"].includes(sh.id) ? "ink" : "none", stroke_mm: 0.8 });
+    b.addEventListener("click", () => set({ shape: sh.id }));
+    grid.append(b);
+  }
+  const isLine = ["line", "dashed", "wave"].includes(item.shape);
+  const out = [field("Shape", grid)];
+  if (!isLine) {
+    out.push(field("Fill", colorChooser(item.fill || "rose", (c, o) => set({ fill: c }, o && o.live ? { coalesce: true } : undefined),
+      { allowNone: true, noneLabel: "No fill" })));
+  }
+  out.push(field(isLine ? "Line colour" : "Outline", colorChooser(isLine ? (item.stroke === "none" ? item.fill : item.stroke) : (item.stroke || "none"),
+    (c, o) => set({ stroke: c }, o && o.live ? { coalesce: true } : undefined),
+    { allowNone: !isLine, noneLabel: "No outline" })));
+  if (isLine || (item.stroke && item.stroke !== "none")) {
+    const [lo, hi] = kit.limits.stroke_mm_range || [0.2, 4];
+    out.push(field("Line weight", range(lo, hi, 0.1, item.stroke_mm ?? 0.6,
+      (v) => set({ stroke_mm: v }, { rerender: false, coalesce: true }),
+      () => { endCoalesce(); render(); scheduleSave(); })));
+  }
+  return out;
+}
+
+/* --- Drawing --------------------------------------------------------------- */
+
+function drawFields(target) {
+  const item = target.get() || {};
+  const set = (patch, opts) => target.set({ kind: "draw", ...patch }, opts);
+  const out = [];
+
+  const mode = segmented([[true, "Draw", "Draw on the card"], [false, "Move", "Move or resize the drawing"]],
+    state.pen, (v) => { state.pen = v; render(); });
+  out.push(field("Pen", mode));
+
+  const hint = document.createElement("p");
+  hint.className = "ed-hint";
+  hint.textContent = state.pen
+    ? "Draw inside the dotted box with your finger or mouse. Switch to Move to drag or resize it."
+    : "Drag the box to move it, the corners to resize. Switch to Draw to add more.";
+  out.push(hint);
+
+  out.push(field("Pen colour", colorChooser(item.color || "ink",
+    (c, o) => set({ color: c }, o && o.live ? { coalesce: true } : undefined))));
+  const [lo, hi] = kit.limits.stroke_mm_range || [0.2, 4];
+  out.push(field("Pen width", range(lo, hi, 0.1, item.width_mm ?? 0.8,
+    (v) => set({ width_mm: v }, { rerender: false, coalesce: true }),
+    () => { endCoalesce(); render(); scheduleSave(); })));
+
+  const strokes = (item.strokes || []).length;
+  if (strokes) {
+    const undoStroke = document.createElement("button");
+    undoStroke.type = "button";
+    undoStroke.className = "btn-text";
+    undoStroke.textContent = `Undo last stroke (${strokes})`;
+    undoStroke.addEventListener("click", () => set({ strokes: item.strokes.slice(0, -1) }));
+    const clear = document.createElement("button");
+    clear.type = "button";
+    clear.className = "btn-text";
+    clear.textContent = "Clear the drawing";
+    clear.addEventListener("click", () => set({ strokes: [] }));
+    const row = document.createElement("div");
+    row.className = "ed-row";
+    row.append(undoStroke, clear);
+    out.push(row);
+  }
+  return out;
+}
+
+/* --- QR link --------------------------------------------------------------- */
+
+function qrFields(target) {
+  const item = target.get() || {};
+  const set = (patch, opts) => target.set({ kind: "qr", url: item.url || "", ...patch }, opts);
+
+  const url = document.createElement("input");
+  url.type = "url";
+  url.className = "field";
+  url.placeholder = "https://";
+  url.value = item.url || "";
+  url.maxLength = kit.limits.qr_url_max || 300;
+  let typing = null;
+  const apply = () => {
+    const v = url.value.trim();
+    let ok = "";
+    try { const u = new URL(v); if (u.protocol === "https:" || u.protocol === "http:") ok = u.href; } catch { /* keep empty */ }
+    if (ok !== (item.url || "")) set({ url: ok });
+  };
+  url.addEventListener("input", () => { clearTimeout(typing); typing = setTimeout(apply, 600); });
+  url.addEventListener("change", apply);
+  const urlWrap = field("Link", url);
+  const hint = document.createElement("p");
+  hint.className = "ed-hint";
+  hint.textContent = "A playlist, a video, a photo album, your wedding site. Anyone who scans the printed card opens it.";
+  urlWrap.append(hint);
+
+  const label = document.createElement("input");
+  label.type = "text";
+  label.className = "field";
+  label.maxLength = 40;
+  label.placeholder = "Scan me";
+  label.value = item.label || "";
+  let typingLabel = null;
+  label.addEventListener("input", () => {
+    clearTimeout(typingLabel);
+    typingLabel = setTimeout(() => set({ label: label.value }), 500);
+  });
+
+  return [urlWrap, field("Caption", label),
+          field("Ink", colorChooser(item.color || "ink", (c) => set({ color: c })))];
+}
+
+/* --- Backdrop: paper and pattern for the page ----------------------------- */
+
+function renderBackgroundPanel() {
+  const page = pageOf(state.page);
+  el.panel.hidden = false;
+  el.panelTitle.textContent = "Backdrop";
+  const wrap = document.createElement("div");
+  wrap.className = "ed-fields";
+
+  if (!page.editable) {
+    const note = document.createElement("p");
+    note.className = "ed-layouts__note";
+    note.textContent = `${page.label} is not editable.`;
+    wrap.append(note);
+    el.panelBody.replaceChildren(wrap);
+    return;
+  }
+
+  wrap.append(field("Paper", paperSwatches(page)));
+
+  const decor = (state.doc.decor && state.doc.decor[page.slug]) || null;
+  const setDecor = (patch) => commit((doc) => {
+    if (!doc.decor) doc.decor = {};
+    const cur = doc.decor[page.slug] || { pattern: "none", color: "ink", opacity: 0.35, angle: 160 };
+    const next = { ...cur, ...patch };
+    doc.decor[page.slug] = next.pattern === "none" ? null : next;
+  });
+
+  const grid = document.createElement("div");
+  grid.className = "ed-patterns";
+  const paper = paperHexOf(page) || page.background_color;
+  const none = document.createElement("button");
+  none.type = "button";
+  none.className = "ed-pattern";
+  none.title = "Plain";
+  none.setAttribute("aria-pressed", String(!decor));
+  none.style.background = paper;
+  none.innerHTML = "<span>Plain</span>";
+  none.addEventListener("click", () => setDecor({ pattern: "none" }));
+  grid.append(none);
+  for (const pt of kit.patterns || []) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "ed-pattern";
+    b.title = pt.label;
+    b.setAttribute("aria-pressed", String(decor && decor.pattern === pt.id));
+    b.style.cssText = paint.patternCss(kit, { pattern: pt.id, color: decor ? decor.color : "ink",
+                                               opacity: decor ? decor.opacity : 0.35, angle: 160 }, paper);
+    b.innerHTML = `<span>${pt.label}</span>`;
+    b.addEventListener("click", () => setDecor({ pattern: pt.id }));
+    grid.append(b);
+  }
+  const patternField = field("Pattern", grid);
+  const note = document.createElement("p");
+  note.className = "ed-hint";
+  note.textContent = "A paper or a pattern replaces the design's own artwork on this side.";
+  patternField.append(note);
+  wrap.append(patternField);
+
+  if (decor) {
+    wrap.append(field("Pattern colour", colorChooser(decor.color, (c) => setDecor({ color: c }))));
+    if (decor.pattern !== "gradient") {
+      wrap.append(field("Strength", range(0.05, 1, 0.05, decor.opacity,
+        (v) => commit((doc) => { doc.decor[page.slug] = { ...doc.decor[page.slug], opacity: v }; }, { rerender: false, coalesce: true }),
+        () => { endCoalesce(); render(); scheduleSave(); })));
+    } else {
+      wrap.append(field("Direction", range(0, 359, 1, decor.angle ?? 160,
+        (v) => commit((doc) => { doc.decor[page.slug] = { ...doc.decor[page.slug], angle: v }; }, { rerender: false, coalesce: true }),
+        () => { endCoalesce(); render(); scheduleSave(); })));
+    }
+  }
+  el.panelBody.replaceChildren(wrap);
+}
+
+/* --- Ideas: message starters ----------------------------------------------- */
+
+function renderIdeasPanel() {
+  el.panel.hidden = false;
+  el.panelTitle.textContent = "Message ideas";
+  const wrap = document.createElement("div");
+  wrap.className = "ed-fields";
+
+  if (!ideas.length) {
+    wrap.append(Object.assign(document.createElement("p"), { className: "ed-hint", textContent: "No ideas loaded." }));
+    el.panelBody.replaceChildren(wrap);
+    return;
+  }
+  if (!state.ideaGroup) {
+    // Open on the group that matches the card's occasion when there is one.
+    const occ = [template.occasion, ...(template.categories || []).map((c) => c.slug || c)].filter(Boolean);
+    state.ideaGroup = (ideas.find((g) => occ.includes(g.id)) || ideas[0]).id;
+  }
+  const pick = select(ideas.map((g) => [g.id, g.label]), state.ideaGroup,
+    (v) => { state.ideaGroup = v; renderPanel(); });
+  wrap.append(field("Occasion", pick));
+
+  const hint = document.createElement("p");
+  hint.className = "ed-hint";
+  hint.textContent = "Tap a line to add it to the card as a new text box, then make it your own.";
+  wrap.append(hint);
+
+  const list = document.createElement("div");
+  list.className = "ed-ideas";
+  const group = ideas.find((g) => g.id === state.ideaGroup) || ideas[0];
+  for (const line of group.lines) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "ed-idea";
+    b.textContent = line;
+    b.addEventListener("click", () => {
+      const page = pageOf(state.page);
+      if (!page.editable) { toast(`${page.label} cannot be changed.`); return; }
+      const w = Math.min(template.width_mm - 16, 80);
+      const id = addElement("text", {
+        text: line, w_mm: w, h_mm: 24, x_mm: round3((template.width_mm - w) / 2),
+        font: "caveat", size_pt: 22,
+      });
+      if (id) { state.tool = null; render(); }
+    });
+    list.append(b);
+  }
+  wrap.append(list);
+  el.panelBody.replaceChildren(wrap);
 }
 
 /* --- Direct manipulation --------------------------------------------------
@@ -1986,6 +2552,82 @@ function endDrag() {
   // a single edit, so this is where it becomes final.
   endCoalesce();
   if (wasMove) { render(); scheduleSave(); }
+}
+
+/* --- Pen strokes -------------------------------------------------------------
+   Drawing on a draw element. Points are recorded in thousandths of the
+   element's box, in its own (unrotated) frame, and painted straight into the
+   element's SVG as the pointer moves; the stroke joins the document once the
+   pointer lifts, as one undoable edit.
+   ------------------------------------------------------------------------- */
+
+let pen = null;
+
+function penPoint(e) {
+  const { element } = elementFor(pen.id);
+  const host = el.pages.querySelector(`[data-el="${pen.id}"]`);
+  if (!element || !host) return null;
+  const r = host.getBoundingClientRect();
+  const cx = r.left + r.width / 2;
+  const cy = r.top + r.height / 2;
+  // Undo the element's rotation about its centre, then measure against its
+  // unrotated size, so a stroke drawn on a tilted box lands where the finger was.
+  const { dx: lx, dy: ly } = toLocal(e.clientX - cx, e.clientY - cy, element.rotation || 0);
+  const w = element.w_mm * pen.scale;
+  const h = element.h_mm * pen.scale;
+  return [Math.round(((lx + w / 2) / w) * 1000), Math.round(((ly + h / 2) / h) * 1000)];
+}
+
+function beginPen(e, id) {
+  const { element } = elementFor(id);
+  if (!element || element.kind !== "draw") return;
+  const max = kit.limits.max_draw_strokes || 80;
+  if ((element.strokes || []).length >= max) { toast(`That drawing has as many strokes as it can hold (${max}).`); return; }
+  pen = { id, scale: pxPerMm(), points: [], path: null };
+  const pt = penPoint(e);
+  if (!pt) { pen = null; return; }
+  pen.points.push(pt);
+  // A live path inside the element's own SVG, styled like the committed ones.
+  const svg = el.pages.querySelector(`[data-el="${id}"] svg.cz-item--draw`);
+  if (svg) {
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", paint.colorHex(kit, element.color));
+    path.setAttribute("stroke-linecap", "round");
+    path.setAttribute("stroke-linejoin", "round");
+    path.setAttribute("vector-effect", "non-scaling-stroke");
+    path.style.strokeWidth = mm(element.width_mm || 0.8);
+    path.setAttribute("d", `M${pt[0]} ${pt[1]}L${pt[0]} ${pt[1]}`);
+    svg.append(path);
+    pen.path = path;
+  }
+  e.target.setPointerCapture?.(e.pointerId);
+  e.preventDefault();
+  document.body.classList.add("is-drawing");
+}
+
+function movePen(e) {
+  if (!pen) return;
+  const pt = penPoint(e);
+  if (!pt) return;
+  const last = pen.points[pen.points.length - 1];
+  // Skip points that have not moved a thousandth; a still finger fires plenty.
+  if (last && Math.abs(last[0] - pt[0]) < 3 && Math.abs(last[1] - pt[1]) < 3) return;
+  const maxPts = kit.limits.max_draw_points || 600;
+  if (pen.points.length >= maxPts) return;
+  pen.points.push(pt);
+  if (pen.path) pen.path.setAttribute("d", `M${pen.points.map((p) => `${p[0]} ${p[1]}`).join("L")}`);
+}
+
+function endPen() {
+  if (!pen) return;
+  const { id, points } = pen;
+  pen = null;
+  document.body.classList.remove("is-drawing");
+  if (!points.length) return;
+  const { element } = elementFor(id);
+  if (!element) return;
+  setElement(id, { strokes: [...(element.strokes || []), points] });
 }
 
 /* --- Alignment guides ----------------------------------------------------- */
@@ -2241,7 +2883,14 @@ el.pages.addEventListener("pointerdown", (e) => {
     if (!already) {
       state.tool = null;
       state.sel = { kind: "el", id };
+      const { element: picked } = elementFor(id);
+      state.pen = Boolean(picked && picked.kind === "draw");
       render();
+    }
+    // In pen mode a press on the selected drawing draws rather than drags.
+    if (already && state.pen) {
+      const { element: cur } = elementFor(id);
+      if (cur && cur.kind === "draw") { beginPen(e, id); return; }
     }
     beginDrag(e, "move", id);
     return;
@@ -2257,9 +2906,9 @@ el.pages.addEventListener("pointerdown", (e) => {
   }
 });
 
-window.addEventListener("pointermove", moveDrag);
-window.addEventListener("pointerup", endDrag);
-window.addEventListener("pointercancel", endDrag);
+window.addEventListener("pointermove", (e) => { movePen(e); moveDrag(e); });
+window.addEventListener("pointerup", () => { endPen(); endDrag(); });
+window.addEventListener("pointercancel", () => { endPen(); endDrag(); });
 
 el.film.addEventListener("click", (e) => {
   const b = e.target.closest("[data-page-btn]");
@@ -2274,7 +2923,7 @@ document.querySelector(".ed-rail").addEventListener("click", (e) => {
   if (!b) return;
   const kind = b.dataset.tool;
 
-  if (kind === "layouts" || kind === "group" || kind === "video") {
+  if (PANEL_TOOLS.includes(kind)) {
     state.tool = state.tool === kind ? null : kind;
     state.sel = null;
     if (kind === "group" && state.tool === "group") refreshGroup();

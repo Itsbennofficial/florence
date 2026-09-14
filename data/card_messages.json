@@ -1,0 +1,189 @@
+{
+ "_comment": "Message ideas offered in the card studio's Ideas panel. Short, original, and grouped by the occasions the card categories use. Kept to one or two lines each: the customer edits them, and a long verse is harder to make their own than a short one.",
+ "groups": [
+  {
+   "id": "birthday",
+   "label": "Birthday",
+   "lines": [
+    "Another year of you. Lucky us.",
+    "Happy birthday! Eat the cake, take the nap, ignore the emails.",
+    "Wishing you a year as bright and loud as you are.",
+    "You don't look a day over fabulous.",
+    "To more candles, more wishes and more of you.",
+    "Older, wiser, still the best of us. Happy birthday.",
+    "Have the kind of day you'd want to relive.",
+    "Here's to you, today and every day after it."
+   ]
+  },
+  {
+   "id": "anniversary",
+   "label": "Anniversary",
+   "lines": [
+    "Still my favourite yes.",
+    "Every year with you is the best one yet.",
+    "Happy anniversary to the two people who make it look easy.",
+    "Here's to the years behind us and all the ones still coming.",
+    "You two are the reason the rest of us believe in it.",
+    "Same person, same feeling, one more year."
+   ]
+  },
+  {
+   "id": "love",
+   "label": "Love",
+   "lines": [
+    "Wherever you are is where I want to be.",
+    "You are my favourite everything.",
+    "I love you more than words, so here are some flowers as well.",
+    "Just because. You know why.",
+    "Thinking of you, as usual.",
+    "You make ordinary days feel like something."
+   ]
+  },
+  {
+   "id": "wedding",
+   "label": "Wedding",
+   "lines": [
+    "To love, laughter and happily ever after.",
+    "Congratulations on finding your person.",
+    "May your life together be full of good food, long talks and short arguments.",
+    "Here's to the start of everything.",
+    "Two families, one happy day. Congratulations.",
+    "Wishing you a marriage as beautiful as today."
+   ]
+  },
+  {
+   "id": "engagement",
+   "label": "Engagement",
+   "lines": [
+    "You said yes! We're so happy for you both.",
+    "Congratulations. Let the planning (and the fun) begin.",
+    "A ring, a yes and a lifetime ahead. Well done, you two.",
+    "So happy it was you. Congratulations on the engagement."
+   ]
+  },
+  {
+   "id": "new-baby",
+   "label": "New baby",
+   "lines": [
+    "Welcome to the world, little one.",
+    "Ten tiny fingers, ten tiny toes, one whole lot of love.",
+    "Congratulations on your beautiful new arrival.",
+    "Sleep when you can, cuddle when you can't. Congratulations!",
+    "A new little person to love. Our hearts are full for you."
+   ]
+  },
+  {
+   "id": "new-home",
+   "label": "New home",
+   "lines": [
+    "New keys, new door, same lovely you. Congratulations.",
+    "May your new home be full of laughter and good neighbours.",
+    "Home is where you are. Congratulations on the new one.",
+    "Wishing you many happy years under your new roof."
+   ]
+  },
+  {
+   "id": "congratulations",
+   "label": "Congratulations",
+   "lines": [
+    "You did it. Nobody is surprised, and everybody is proud.",
+    "Congratulations! Hard work looks good on you.",
+    "So proud of you. Onwards.",
+    "This is your moment. Enjoy every second of it.",
+    "Well done. Now go and celebrate properly."
+   ]
+  },
+  {
+   "id": "graduation",
+   "label": "Graduation",
+   "lines": [
+    "The tassel was worth the hassle. Congratulations, graduate!",
+    "Caps off to you. We're so proud.",
+    "You studied, you stressed, you made it. Congratulations.",
+    "The world is lucky to have you next. Congratulations on graduating."
+   ]
+  },
+  {
+   "id": "thank-you",
+   "label": "Thank you",
+   "lines": [
+    "Thank you. For everything, but mostly for being you.",
+    "You went above and beyond, and it didn't go unnoticed.",
+    "A small thank you for a big kindness.",
+    "We couldn't have done it without you. Truly.",
+    "Thank you for showing up, every single time."
+   ]
+  },
+  {
+   "id": "thinking-of-you",
+   "label": "Thinking of you",
+   "lines": [
+    "Thinking of you today and sending a little brightness your way.",
+    "No reason. Just wanted you to know you're on my mind.",
+    "Sending love, strength and a hug you can keep.",
+    "Whenever you need me, I'm right here."
+   ]
+  },
+  {
+   "id": "sympathy",
+   "label": "Sympathy",
+   "lines": [
+    "With deepest sympathy. Thinking of you and your family.",
+    "Holding you in our hearts at this difficult time.",
+    "May the love around you carry you through the days ahead.",
+    "Wishing you peace, comfort and gentle memories.",
+    "There are no right words. Only that we are here, and we care."
+   ]
+  },
+  {
+   "id": "get-well",
+   "label": "Get well",
+   "lines": [
+    "Rest, heal and come back to us soon.",
+    "Sending you sunshine and a speedy recovery.",
+    "Take it slow. We've got everything else.",
+    "Get well soon. The world is less fun without you in it."
+   ]
+  },
+  {
+   "id": "good-luck",
+   "label": "Good luck",
+   "lines": [
+    "You've got this. Go and show them.",
+    "Wishing you all the luck in the world. Not that you need it.",
+    "Deep breath. You're ready.",
+    "Whatever happens, we're proud of you already."
+   ]
+  },
+  {
+   "id": "just-a-note",
+   "label": "Just a note",
+   "lines": [
+    "Hello from me to you.",
+    "Saw these and thought of you.",
+    "Just checking in. Hope today is kind to you.",
+    "A little something to make you smile.",
+    "You deserve flowers on an ordinary Tuesday."
+   ]
+  },
+  {
+   "id": "mothers-day",
+   "label": "For Mum",
+   "lines": [
+    "For everything you've done and everything you are. Thank you, Mum.",
+    "Happy Mother's Day to the strongest, kindest woman I know.",
+    "You made a house a home and a family a team. Love you, Mum.",
+    "Every good thing about me started with you."
+   ]
+  },
+  {
+   "id": "fathers-day",
+   "label": "For Dad",
+   "lines": [
+    "Happy Father's Day to the man who taught me everything worth knowing.",
+    "Thanks for the lifts, the lessons and the terrible jokes. Love you, Dad.",
+    "The original superhero. Happy Father's Day."
+   ]
+  }
+ ]
+}

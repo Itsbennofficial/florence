@@ -74,18 +74,24 @@
 .ed-rail {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-2);
-  padding: var(--sp-4) var(--sp-3);
+  gap: 0.15rem;
+  padding: var(--sp-3) var(--sp-2);
   background: var(--c-bg);
   border-right: 1px solid var(--c-line-soft);
+  /* Eleven tools no longer fit a short laptop screen; the rail scrolls
+     rather than pushing the last of them off the bottom. */
+  overflow-y: auto;
+  min-height: 0;
+  scrollbar-width: thin;
 }
 
 .ed-tool {
   display: grid;
   justify-items: center;
-  gap: 0.2rem;
+  gap: 0.15rem;
   width: 4.25rem;
-  padding: var(--sp-3) var(--sp-2);
+  flex: 0 0 auto;
+  padding: 0.5rem var(--sp-2);
   border: 1px solid transparent;
   font-size: var(--fs-body-xs);
   letter-spacing: 0.02em;
@@ -379,12 +385,15 @@
   .ed-main { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
   .ed-rail {
     flex-direction: row;
-    justify-content: center;
+    justify-content: flex-start;
     border-right: 0;
     border-bottom: 1px solid var(--c-line-soft);
     padding: var(--sp-2);
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
   }
-  .ed-tool { width: auto; grid-auto-flow: column; align-items: center; gap: var(--sp-2); }
+  .ed-tool { width: auto; grid-auto-flow: column; align-items: center; gap: var(--sp-2); white-space: nowrap; }
 
   /* The panel becomes a bottom sheet. The stage shrinks to the space left
      rather than sliding under it: this is a design tool, so the card being
@@ -642,3 +651,114 @@ body.is-dragging .ed-el { cursor: grabbing; }
 .ed-video__player { display: block; width: 100%; max-height: 14rem; background: #000; }
 .ed-video__actions { display: flex; gap: var(--sp-4); align-items: center; }
 .ed-video__pick { cursor: pointer; }
+
+/* --- Studio extras: swatches, tabs, looks, shapes, patterns, ideas --------- */
+
+.ed-swatch--none {
+  background:
+    linear-gradient(to top right, transparent calc(50% - 1px), var(--c-error) calc(50% - 1px),
+                    var(--c-error) calc(50% + 1px), transparent calc(50% + 1px)) var(--c-bg);
+}
+.ed-swatch--custom {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  background: conic-gradient(#f4745e, #f2c94c, #2f6b3a, #5b8fb9, #9b7bd1, #e0457b, #f4745e);
+}
+.ed-swatch--custom input {
+  position: absolute;
+  inset: -50%;
+  width: 200%;
+  height: 200%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.ed-tabs { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-bottom: var(--sp-2); }
+.ed-tab {
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--c-line-soft);
+  border-radius: 999px;
+  font-size: var(--fs-body-xs);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.ed-tab[aria-pressed="true"] { background: var(--c-fg); color: var(--c-bg); border-color: var(--c-fg); }
+
+.ed-hint { margin: 0; font-size: var(--fs-body-xs); color: var(--c-fg-muted); line-height: 1.45; }
+.ed-row { display: flex; flex-wrap: wrap; gap: var(--sp-3) var(--sp-4); }
+
+.ed-filters {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--sp-2);
+}
+.ed-filter {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0;
+  border: 1px solid var(--c-line-soft);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.ed-filter img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+.ed-filter span { padding: 0 0.2rem 0.3rem; }
+.ed-filter[aria-pressed="true"] { border-color: var(--c-fg); box-shadow: inset 0 0 0 1px var(--c-fg); }
+
+.ed-masks, .ed-shapes {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: var(--sp-2);
+}
+.ed-mask, .ed-shape {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 0.3rem;
+  border: 1px solid var(--c-line-soft);
+}
+.ed-mask__shape { display: block; width: 100%; height: 100%; background: var(--c-fg); }
+.ed-shape svg { width: 100%; height: 100%; overflow: visible; }
+.ed-mask[aria-pressed="true"], .ed-shape[aria-pressed="true"] { border-color: var(--c-fg); box-shadow: inset 0 0 0 1px var(--c-fg); }
+
+.ed-patterns {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--sp-2);
+}
+.ed-pattern {
+  display: grid;
+  align-items: end;
+  aspect-ratio: 1;
+  padding: 0.25rem;
+  border: 1px solid var(--c-line-soft);
+  background-color: #fff;
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.ed-pattern span { background: rgba(255,255,255,0.85); color: #111; padding: 0.1rem 0.25rem; justify-self: start; }
+.ed-pattern[aria-pressed="true"] { border-color: var(--c-fg); box-shadow: inset 0 0 0 1px var(--c-fg); }
+
+.ed-ideas { display: grid; gap: var(--sp-2); }
+.ed-idea {
+  padding: var(--sp-3);
+  border: 1px solid var(--c-line-soft);
+  text-align: left;
+  font-family: var(--font-body);
+  font-size: var(--fs-body-sm);
+  line-height: 1.4;
+  background: var(--c-bg);
+}
+.ed-idea:hover { border-color: var(--c-fg); }
+
+/* A drawing in pen mode: a dotted edge to show where the pen works, and a
+   crosshair so the hand knows it is drawing rather than dragging. */
+.ed-el.is-pen { cursor: crosshair; outline: 1px dashed var(--c-fg-muted); outline-offset: 2px; }
+.ed-el.is-pen .card-el__body { touch-action: none; }
+body.is-drawing { user-select: none; cursor: crosshair; }
+body.is-drawing .ed-el { touch-action: none; }
+
+/* A QR box's caption should not squash the code; the img keeps square. */
+.ed-el.ce-qr .cz-item--qr img { max-height: 100%; }

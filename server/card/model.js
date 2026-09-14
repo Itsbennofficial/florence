@@ -60,6 +60,62 @@ const PAPER_IDS = new Set(kit.papers.map((p) => p.id));
 const STICKER_IDS = new Set(kit.stickers.map((s) => s.id));
 const SIZES = new Set(kit.sizes_pt);
 const ALIGNS = new Set(kit.aligns);
+const SHAPE_IDS = new Set((kit.shapes || []).map((s) => s.id));
+const FILTER_IDS = new Set((kit.photo_filters || []).map((f) => f.id));
+const MASK_IDS = new Set((kit.photo_masks || []).map((m) => m.id));
+const EFFECT_IDS = new Set((kit.text_effects || []).map((e) => e.id));
+const PATTERN_IDS = new Set((kit.patterns || []).map((p) => p.id));
+const SPACINGS = new Set(kit.text_spacing || [0]);
+const LEADINGS = new Set(kit.text_leading || [1.25]);
+const HEX = /^#[0-9a-f]{6}$/i;
+
+/**
+ * A colour is a palette id or any #rrggbb: the palette is where people start,
+ * not a fence. Anything else falls back rather than failing the save.
+ */
+function color(value, fallback = "ink") {
+  if (typeof value === "string" && HEX.test(value)) return value.toLowerCase();
+  return COLOR_IDS.has(value) ? value : fallback;
+}
+
+/** A colour, or "none" for a shape with no fill or no outline. */
+function colorOrNone(value, fallback) {
+  return value === "none" ? "none" : color(value, fallback);
+}
+
+const bool = (v) => v === true || v === 1 || v === "1" || v === "true";
+const pick = (set, v, fallback) => (set.has(v) ? v : fallback);
+const pickNum = (set, v, fallback) => (set.has(Number(v)) ? Number(v) : fallback);
+
+/** The text styling both slot items and free elements share. */
+function textStyling(item, defaults = {}) {
+  return {
+    weight: item.weight === "bold" ? "bold" : "normal",
+    italic: bool(item.italic),
+    caps: bool(item.caps),
+    spacing: pickNum(SPACINGS, item.spacing, 0),
+    leading: pickNum(LEADINGS, item.leading, 1.25),
+    effect: pick(EFFECT_IDS, item.effect, "none"),
+    effect_color: color(item.effect_color, defaults.effect_color || "white"),
+  };
+}
+
+/** The photo treatment both slot items and free elements share. */
+function photoStyling(item) {
+  const [loB, hiB] = kit.limits.border_mm_range || [0, 6];
+  return {
+    filter: pick(FILTER_IDS, item.filter, "none"),
+    mask: pick(MASK_IDS, item.mask, "none"),
+    border_mm: round3(clamp(num(item.border_mm, 0), loB, hiB)),
+    border_color: color(item.border_color, "white"),
+    flip: bool(item.flip),
+  };
+}
+
+function opacityOf(item) {
+  const [lo, hi] = kit.limits.opacity_range || [0.1, 1];
+  return round3(clamp(num(item.opacity, 1), lo, hi));
+}
 
 class DesignError extends Error {
   constructor(message, field) {
@@ -136,8 +192,9 @@ function normalizeItem(item, zone) {
       text,
       font,
       size_pt: size,
-      color: COLOR_IDS.has(item.color) ? item.color : "ink",
+      color: color(item.color),
       align: ALIGNS.has(item.align) ? item.align : (constraints.align || "center"),
+      ...textStyling(item),
     };
   }
 
@@ -155,6 +212,7 @@ function normalizeItem(item, zone) {
       // Offsets are a fraction of the zone, so they hold at any render size.
       offset_x: clamp(num(item.offset_x, 0), -1, 1),
       offset_y: clamp(num(item.offset_y, 0), -1, 1),
+      ...photoStyling(item),
     };
   }
 
@@ -240,8 +298,10 @@ function normalizeElement(element, bounds) {
       text,
       font,
       size_pt: SIZES.has(Number(element.size_pt)) ? Number(element.size_pt) : defaultPt,
-      color: COLOR_IDS.has(element.color) ? element.color : "ink",
+      color: color(element.color),
       align: ALIGNS.has(element.align) ? element.align : "center",
+      ...textStyling(element),
+      opacity: opacityOf(element),
     };
   }
 
@@ -263,6 +323,67 @@ function normalizeElement(element, bounds) {
       scale: clamp(num(element.scale, 1), loScale, hiScale),
       offset_x: clamp(num(element.offset_x, 0), -1, 1),
       offset_y: clamp(num(element.offset_y, 0), -1, 1),
+      ...photoStyling(element),
+      opacity: opacityOf(element),
+    };
+  }
+
+  if (element.kind === "shape") {
+    if (!SHAPE_IDS.has(element.shape)) {
+      throw new DesignError(`unknown shape ${JSON.stringify(element.shape)}`, "shape");
+    }
+    const [loS, hiS] = kit.limits.stroke_mm_range || [0.2, 4];
+    return {
+      ...geometry,
+      kind: "shape",
+      shape: element.shape,
+      fill: colorOrNone(element.fill, "rose"),
+      stroke: colorOrNone(element.stroke, "none"),
+      stroke_mm: round3(clamp(num(element.stroke_mm, 0.6), loS, hiS)),
+      opacity: opacityOf(element),
+    };
+  }
+
+  if (element.kind === "draw") {
+    // Strokes are lists of [x, y] in thousandths of the box. Anything that is
+    // not a finite pair is dropped; a stroke with nothing left is dropped too.
+    const maxStrokes = kit.limits.max_draw_strokes || 80;
+    const maxPoints = kit.limits.max_draw_points || 600;
+    const strokes = (Array.isArray(element.strokes) ? element.strokes : [])
+      .slice(0, maxStrokes)
+      .map((pts) => (Array.isArray(pts) ? pts : []).slice(0, maxPoints)
+        .map((pt) => (Array.isArray(pt) && pt.length >= 2
+          ? [Math.round(clamp(num(pt[0]), -200, 1200)), Math.round(clamp(num(pt[1]), -200, 1200))]
+          : null))
+        .filter(Boolean))
+      .filter((pts) => pts.length);
+    const [loS, hiS] = kit.limits.stroke_mm_range || [0.2, 4];
+    return {
+      ...geometry,
+      kind: "draw",
+      strokes,
+      color: color(element.color),
+      width_mm: round3(clamp(num(element.width_mm, 0.8), loS, hiS)),
+      opacity: opacityOf(element),
+    };
+  }
+
+  if (element.kind === "qr") {
+    // A link the customer typed, printed as a code. https only, bounded, and
+    // stored as text: the code itself is drawn at render time.
+    const raw = String(element.url || "").trim().slice(0, kit.limits.qr_url_max || 300);
+    let url = "";
+    try {
+      const u = new URL(raw);
+      if (u.protocol === "https:" || u.protocol === "http:") url = u.href;
+    } catch { /* not a URL: kept empty and reported as an empty box */ }
+    return {
+      ...geometry,
+      kind: "qr",
+      url,
+      color: color(element.color),
+      label: cleanText(element.label).slice(0, 40),
+      opacity: opacityOf(element),
     };
   }
 
@@ -270,10 +391,13 @@ function normalizeElement(element, bounds) {
   if (!STICKER_IDS.has(element.sticker)) {
     throw new DesignError(`unknown sticker ${JSON.stringify(element.sticker)}`, "sticker");
   }
-  return { ...geometry, kind: "sticker", sticker: element.sticker };
+  return {
+    ...geometry, kind: "sticker", sticker: element.sticker,
+    flip: bool(element.flip), opacity: opacityOf(element),
+  };
 }
 
-const KINDS = new Set(["text", "photo", "sticker"]);
+const KINDS = new Set(["text", "photo", "sticker", "shape", "draw", "qr"]);
 
 function round3(n) {
   return Math.round(n * 1000) / 1000;
@@ -301,15 +425,27 @@ function isElement(entry) {
  * finds out one is still empty is by being told.
  */
 function emptyElementWarnings(elements, pageSlug) {
+  const messages = {
+    text: "This text box is empty. Type something, or delete it.",
+    photo: "This photo box is empty. Choose a photo, or delete it.",
+    draw: "This drawing is empty. Draw something, or delete it.",
+    qr: "This QR code has no link yet. Paste one, or delete it.",
+  };
   return elements
-    .filter((e) => (e.kind === "text" && !e.text) || (e.kind === "photo" && !e.upload))
-    .map((e) => ({
-      element: e.id,
-      page: pageSlug,
-      message: e.kind === "text"
-        ? "This text box is empty. Type something, or delete it."
-        : "This photo box is empty. Choose a photo, or delete it.",
-    }));
+    .filter((e) => !hasContent(e))
+    .map((e) => ({ element: e.id, page: pageSlug, message: messages[e.kind] || "This box is empty." }));
+}
+
+/** Whether an element has anything to print. Shared with the renderer. */
+function hasContent(element) {
+  switch (element.kind) {
+    case "text": return Boolean(element.text);
+    case "photo": return Boolean(element.upload);
+    case "draw": return Array.isArray(element.strokes) && element.strokes.length > 0;
+    case "qr": return Boolean(element.url);
+    case "shape": return true;
+    default: return Boolean(element.sticker);
+  }
 }
 
 function safeAreaWarnings(elements, template, pageSlug) {
@@ -443,16 +579,29 @@ function normalizeDoc(input, template) {
   // layout its items were not checked against.
   const layouts = {};
   const backgrounds = {};
+  const decor = {};
   for (const page of template.pages) {
     layouts[page.slug] = page.layout;
     // A page keeps its template colour unless the customer picked a paper, and
     // an unknown id falls back rather than erroring — the same rule as layouts.
+    // A paper may be a palette id or any hex, like every other colour.
     const wanted = input.backgrounds && input.backgrounds[page.slug];
-    backgrounds[page.slug] = PAPER_IDS.has(wanted) ? wanted : null;
+    backgrounds[page.slug] = PAPER_IDS.has(wanted) || (typeof wanted === "string" && HEX.test(wanted))
+      ? String(wanted).toLowerCase() : null;
+    // A pattern laid over the paper: id, ink colour, and how faint.
+    const d = input.decor && input.decor[page.slug];
+    decor[page.slug] = d && typeof d === "object" && PATTERN_IDS.has(d.pattern)
+      ? {
+        pattern: d.pattern,
+        color: color(d.color, "ink"),
+        opacity: round3(clamp(num(d.opacity, 0.35), 0.05, 1)),
+        angle: Math.round(clamp(num(d.angle, 160), 0, 359)),
+      }
+      : null;
   }
 
   return {
-    doc: { v: VERSION, template: template.slug, layouts, backgrounds, pages },
+    doc: { v: VERSION, template: template.slug, layouts, backgrounds, decor, pages },
     warnings,
   };
 }
@@ -506,22 +655,26 @@ function emptyDoc(template) {
   const pages = {};
   const layouts = {};
   const backgrounds = {};
+  const decor = {};
   for (const page of template.pages) {
     pages[page.slug] = [];
     layouts[page.slug] = page.layout;
     backgrounds[page.slug] = null;
+    decor[page.slug] = null;
   }
-  return { v: VERSION, template: template.slug, layouts, backgrounds, pages };
+  return { v: VERSION, template: template.slug, layouts, backgrounds, decor, pages };
 }
 
-/** Hex for a palette colour id. */
+/** Hex for a palette colour id, or a hex passed through. */
 function colorHex(id) {
+  if (typeof id === "string" && HEX.test(id)) return id.toLowerCase();
   const found = kit.colors.find((c) => c.id === id);
   return found ? found.hex : "#111111";
 }
 
-/** Hex for a paper id, or null so the page keeps its template colour. */
+/** Hex for a paper id or a chosen hex, or null so the page keeps its template colour. */
 function paperHex(id) {
+  if (typeof id === "string" && HEX.test(id)) return id.toLowerCase();
   const found = kit.papers.find((p) => p.id === id);
   return found ? found.hex : null;
 }
@@ -534,6 +687,6 @@ function fontStack(id) {
 
 module.exports = {
   VERSION, kit, normalizeDoc, emptyDoc, normalizeItem, normalizeElement, isElement,
-  cleanText, layoutChoices, paperHex, unresolvedZones,
+  cleanText, layoutChoices, paperHex, unresolvedZones, hasContent,
   colorHex, fontStack, DesignError,
 };

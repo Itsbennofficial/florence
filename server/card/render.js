@@ -5,6 +5,10 @@ const path = require("node:path");
 const { config } = require("../config");
 const { html, raw, toString } = require("../render");
 const model = require("./model");
+const qr = require("./qr");
+// The same module the browser editor imports: one implementation of how an
+// element paints, so the screen and the print file cannot disagree.
+const paint = require("../../public/js/card-paint.js");
 
 /**
  * Canonical card renderer: template + design document -> HTML.
@@ -76,45 +80,28 @@ function elementsOn(doc, pageSlug) {
     .sort((a, b) => (a.z || 0) - (b.z || 0));
 }
 
-function hasContent(element) {
-  if (element.kind === "text") return Boolean(element.text);
-  if (element.kind === "photo") return Boolean(element.upload);
-  return Boolean(element.sticker);
-}
+const hasContent = model.hasContent;
 
 /* --- Zone contents -------------------------------------------------------- */
 
 function renderText(item, zone, k) {
-  const style = [
-    `font-family:${model.fontStack(item.font)}`,
-    `font-size:${(ptToMm(item.size_pt) * k).toFixed(3)}mm`,
-    `line-height:1.25`,
-    `color:${model.colorHex(item.color)}`,
-    `text-align:${item.align}`,
-  ].join(";");
-  // Preserve the customer's line breaks; the escaping in `html` handles the rest.
-  return html`<div class="cz-item--text" style="${raw(style)}">${raw(
-    model.cleanText(item.text).split("\n").map((line) =>
-      line ? escapeHtml(line) : "&nbsp;"
-    ).join("<br>")
-  )}</div>`;
+  // Style and markup both come from card-paint, which escapes the text itself
+  // and preserves the customer's line breaks.
+  const clean = { ...item, text: model.cleanText(item.text) };
+  return html`<div class="cz-item--text" style="${raw(paint.textStyle(model.kit, clean, k))}">${
+    raw(paint.textHtml(model.kit, clean))}</div>`;
 }
 
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, (c) => (
-    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
-  ));
-}
-
-function renderPhoto(item, zone, resolveUpload) {
+function renderPhoto(item, zone, resolveUpload, k = 1) {
   const url = resolveUpload(item.upload);
   if (!url) return html``;
   // Pan and zoom are expressed as a scale plus an offset in fractions of the
-  // zone, so they mean the same thing at screen size and at 300dpi.
-  const style = [
-    `transform:translate(${(item.offset_x * 50).toFixed(3)}%,${(item.offset_y * 50).toFixed(3)}%) scale(${item.scale})`,
-  ].join(";");
-  return html`<img class="cz-item--photo" src="${url}" alt="" style="${raw(style)}">`;
+  // zone, so they mean the same thing at screen size and at 300dpi. The
+  // frame carries the mask, border and opacity; the image the pan, zoom,
+  // flip and filter.
+  return html`<span class="cz-frame" style="${raw(paint.photoFrameStyle(model.kit, item, k))}"><span
+    class="cz-frame__in" style="${raw(paint.photoInnerStyle(model.kit, item))}"><img
+    class="cz-item--photo" src="${url}" alt="" style="${raw(paint.photoStyle(model.kit, item))}"></span></span>`;
 }
 
 function renderSticker(item, resolveSticker, { transform = true } = {}) {
@@ -125,9 +112,19 @@ function renderSticker(item, resolveSticker, { transform = true } = {}) {
   // compound the rotation and shrink the image inside its own box.
   const style = transform
     ? `transform:rotate(${item.rotation}deg) scale(${item.scale})`
-    : "";
+    : paint.stickerStyle(item);
   return html`<img class="cz-item--sticker" src="${url}" alt=""
     style="${raw(style)}">`;
+}
+
+/** A link as a printed code, on a white quiet zone, with an optional caption. */
+function renderQr(item, k, resolveQr) {
+  const src = resolveQr(item.url, model.colorHex(item.color));
+  if (!src) return html``;
+  const cap = item.label
+    ? html`<span class="cz-qr__label" style="${raw(`font-size:${(2.4 * k).toFixed(3)}mm;color:${model.colorHex(item.color)}`)}">${item.label}</span>`
+    : "";
+  return html`<span class="cz-item--qr" style="${raw(`padding:${(1 * k).toFixed(3)}mm`)}"><img src="${src}" alt="">${cap}</span>`;
 }
 
 /* --- Free elements -------------------------------------------------------- */
@@ -139,7 +136,7 @@ function renderSticker(item, resolveSticker, { transform = true } = {}) {
  * same way on screen and at 300dpi — and an element deliberately hanging off
  * the trim is clipped by the page, which is what produces a full bleed.
  */
-function renderElement(element, { k, resolveUpload, resolveSticker }) {
+function renderElement(element, { k, resolveUpload, resolveSticker, resolveQr = qr.dataUri }) {
   const style = [
     `left:${(element.x_mm * k).toFixed(3)}mm`,
     `top:${(element.y_mm * k).toFixed(3)}mm`,
@@ -148,6 +145,8 @@ function renderElement(element, { k, resolveUpload, resolveSticker }) {
     `z-index:${element.z || 0}`,
   ];
   if (element.rotation) style.push(`transform:rotate(${element.rotation}deg)`);
+  const extra = paint.elementExtraStyle(element);
+  if (extra) style.push(extra);
 
   // The content sits in an inner box that does the clipping, and the outer box
   // carries the position and the rotation. The editor needs that split so its
@@ -158,10 +157,13 @@ function renderElement(element, { k, resolveUpload, resolveSticker }) {
   return html`<div class="card-el ce-${element.kind}" style="${raw(style.join(";"))}">
     <div class="card-el__body">
       ${element.kind === "text" ? renderText(element, null, k) : ""}
-      ${element.kind === "photo" ? renderPhoto(element, null, resolveUpload) : ""}
+      ${element.kind === "photo" ? renderPhoto(element, null, resolveUpload, k) : ""}
       ${element.kind === "sticker"
         ? renderSticker(element, resolveSticker, { transform: false })
         : ""}
+      ${element.kind === "shape" ? raw(paint.shapeSvg(model.kit, element, k)) : ""}
+      ${element.kind === "draw" ? raw(paint.drawSvg(model.kit, element, k)) : ""}
+      ${element.kind === "qr" ? renderQr(element, k, resolveQr) : ""}
     </div>
   </div>`;
 }
@@ -221,6 +223,7 @@ function renderVideoBlock(template, page, video, k) {
 function renderPage(template, page, doc, {
   k = 1, resolveUpload, resolveSticker = httpStickerResolver,
   resolveArt = httpArtResolver, mode = "preview", video = null, target = null,
+  resolveQr = qr.dataUri,
 } = {}) {
   const items = itemsByZone(doc, page.slug);
   const elements = elementsOn(doc, page.slug);
@@ -229,13 +232,17 @@ function renderPage(template, page, doc, {
   // The customer's chosen paper wins; failing that the template's own colour.
   const chosenPaper = model.paperHex(doc.backgrounds && doc.backgrounds[page.slug]);
   const background = chosenPaper || page.background_color;
+  // A pattern over the paper. It replaces the artwork like a paper does: the
+  // drawing was made for its own plain ground.
+  const decor = doc.decor && doc.decor[page.slug];
+  const patternStyle = decor ? paint.patternCss(model.kit, decor, background, k) : "";
 
   // The design's artwork sits under everything. It is drawn 3mm past the trim
   // on every side (see tools/make_card_art.py), so it is positioned at -3mm
   // and sized to trim + 6mm: the overdraw is clipped by the page on screen and
   // becomes real bleed in print. When the customer has picked a paper of
   // their own the artwork is dropped, since it was drawn for its own paper.
-  const artSrc = chosenPaper ? null : resolveArt(page.background);
+  const artSrc = chosenPaper || patternStyle ? null : resolveArt(page.background);
   const bleed = template.bleed_mm || 3;
   const art = artSrc
     ? html`<img class="card-art" src="${artSrc}" alt="" draggable="false"
@@ -269,7 +276,7 @@ function renderPage(template, page, doc, {
 
   return html`${sheetOpen}<div class="card-page ${mode === "print" ? "is-print" : ""}"
     data-page="${page.slug}"
-    style="${raw(`width:${w}mm;height:${h}mm;background:${background}`)}">
+    style="${raw(`width:${w}mm;height:${h}mm;background:${background};${patternStyle}`)}">
     ${art}
     ${page.zones.map((zone) => {
       const item = items.get(zone.id);
@@ -283,11 +290,11 @@ function renderPage(template, page, doc, {
       if (zone.rotation) zs.push(`transform:rotate(${zone.rotation}deg)`);
       return html`<div class="card-zone cz-${zone.kind}" style="${raw(zs.join(";"))}">
         ${item.kind === "text" ? renderText(item, zone, k) : ""}
-        ${item.kind === "photo" ? renderPhoto(item, zone, resolveUpload) : ""}
+        ${item.kind === "photo" ? renderPhoto(item, zone, resolveUpload, k) : ""}
         ${item.kind === "sticker" ? renderSticker(item, resolveSticker) : ""}
       </div>`;
     })}
-    ${elements.map((element) => renderElement(element, { k, resolveUpload, resolveSticker }))}
+    ${elements.map((element) => renderElement(element, { k, resolveUpload, resolveSticker, resolveQr }))}
     ${renderVideoBlock(template, page, video, k)}
   </div>${sheetClose}`;
 }

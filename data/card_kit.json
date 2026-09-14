@@ -1,198 +1,825 @@
 {
-  "_comment": "What a customer may put on a card. Anything not listed here is rejected by server/card/model.js — the design document drives a print file, so it is validated as untrusted input, not trusted because our own editor produced it.",
-  "fonts": [
-    {
-      "id": "oswald",
-      "label": "Display",
-      "stack": "Oswald, sans-serif",
-      "default_pt": 22
-    },
-    {
-      "id": "cabin",
-      "label": "Clean",
-      "stack": "Cabin, sans-serif",
-      "default_pt": 14
-    },
-    {
-      "id": "caveat",
-      "label": "Handwritten",
-      "stack": "Caveat, cursive",
-      "default_pt": 26
-    }
-  ],
-  "colors": [
-    {
-      "id": "ink",
-      "label": "Ink",
-      "hex": "#111111"
-    },
-    {
-      "id": "white",
-      "label": "White",
-      "hex": "#ffffff"
-    },
-    {
-      "id": "red",
-      "label": "Red",
-      "hex": "#c8102e"
-    },
-    {
-      "id": "rose",
-      "label": "Rose",
-      "hex": "#e0457b"
-    },
-    {
-      "id": "gold",
-      "label": "Gold",
-      "hex": "#b08d2f"
-    },
-    {
-      "id": "green",
-      "label": "Green",
-      "hex": "#2f6b3a"
-    }
-  ],
-  "sizes_pt": [
-    10,
-    12,
-    14,
-    16,
-    18,
-    22,
-    26,
-    32,
-    40
-  ],
-  "aligns": [
-    "left",
-    "center",
-    "right"
-  ],
-  "stickers": [
-    {
-      "id": "heart",
-      "label": "Heart"
-    },
-    {
-      "id": "heart-outline",
-      "label": "Heart outline"
-    },
-    {
-      "id": "rose",
-      "label": "Rose"
-    },
-    {
-      "id": "star",
-      "label": "Star"
-    },
-    {
-      "id": "sparkle",
-      "label": "Sparkle"
-    },
-    {
-      "id": "balloon",
-      "label": "Balloon"
-    },
-    {
-      "id": "cake",
-      "label": "Cake"
-    },
-    {
-      "id": "ring",
-      "label": "Ring"
-    },
-    {
-      "id": "leaf",
-      "label": "Leaf"
-    },
-    {
-      "id": "bow",
-      "label": "Bow"
-    }
-  ],
-  "upload": {
-    "max_bytes": 12582912,
-    "accept": [
-      "image/jpeg",
-      "image/png",
-      "image/webp"
-    ],
-    "min_px": 600,
-    "recommend_px": 1200
+ "_comment": "What a customer may put on a card. Anything not listed here is rejected by server/card/model.js. The design document drives a print file, so it is validated as untrusted input, not trusted because our own editor produced it. Colours may also be any #rrggbb the customer picks; the palette is the starting point, not the limit.",
+ "fonts": [
+  {
+   "id": "oswald",
+   "label": "Display",
+   "family": "Oswald",
+   "stack": "Oswald, sans-serif",
+   "file": "oswald-latin.woff2",
+   "weight": "200 700",
+   "default_pt": 22
   },
-  "limits": {
-    "max_items_per_page": 12,
-    "max_text_chars": 300,
-    "rotation_range": [
-      -30,
-      30
-    ],
-    "scale_range": [
-      0.5,
-      3
-    ],
-    "max_elements_per_page": 40,
-    "min_element_mm": {
-      "text": 8,
-      "photo": 8,
-      "sticker": 4
-    },
-    "free_rotation_range": [
-      -180,
-      180
-    ],
-    "max_z": 400
+  {
+   "id": "cabin",
+   "label": "Clean",
+   "family": "Cabin",
+   "stack": "Cabin, sans-serif",
+   "file": "cabin-latin.woff2",
+   "weight": "400 700",
+   "default_pt": 14
   },
-  "papers": [
-    {
-      "id": "white",
-      "label": "White",
-      "hex": "#ffffff"
-    },
-    {
-      "id": "cream",
-      "label": "Cream",
-      "hex": "#fdf6ee"
-    },
-    {
-      "id": "blush",
-      "label": "Blush",
-      "hex": "#fbeff1"
-    },
-    {
-      "id": "sage",
-      "label": "Sage",
-      "hex": "#eef2ee"
-    },
-    {
-      "id": "stone",
-      "label": "Stone",
-      "hex": "#f4f1ea"
-    },
-    {
-      "id": "sky",
-      "label": "Sky",
-      "hex": "#eaf1f6"
-    },
-    {
-      "id": "butter",
-      "label": "Butter",
-      "hex": "#fdf3d8"
-    },
-    {
-      "id": "charcoal",
-      "label": "Charcoal",
-      "hex": "#23252a"
-    },
-    {
-      "id": "ink",
-      "label": "Ink",
-      "hex": "#111111"
-    },
-    {
-      "id": "rose",
-      "label": "Deep rose",
-      "hex": "#8d2748"
-    }
-  ]
+  {
+   "id": "caveat",
+   "label": "Handwritten",
+   "family": "Caveat",
+   "stack": "Caveat, cursive",
+   "file": "caveat-latin.woff2",
+   "weight": "400 700",
+   "default_pt": 26
+  },
+  {
+   "id": "playfair",
+   "label": "Elegant serif",
+   "family": "Playfair Display",
+   "stack": "'Playfair Display', Georgia, serif",
+   "file": "playfair-latin.woff2",
+   "weight": "400 900",
+   "default_pt": 20,
+   "google": "Playfair+Display:wght@400..900"
+  },
+  {
+   "id": "lora",
+   "label": "Book serif",
+   "family": "Lora",
+   "stack": "Lora, Georgia, serif",
+   "file": "lora-latin.woff2",
+   "weight": "400 700",
+   "default_pt": 14,
+   "google": "Lora:wght@400..700"
+  },
+  {
+   "id": "montserrat",
+   "label": "Modern",
+   "family": "Montserrat",
+   "stack": "Montserrat, sans-serif",
+   "file": "montserrat-latin.woff2",
+   "weight": "300 800",
+   "default_pt": 14,
+   "google": "Montserrat:wght@300..800"
+  },
+  {
+   "id": "bebas",
+   "label": "Bold caps",
+   "family": "Bebas Neue",
+   "stack": "'Bebas Neue', Impact, sans-serif",
+   "file": "bebas-latin.woff2",
+   "weight": "400",
+   "default_pt": 32,
+   "google": "Bebas+Neue"
+  },
+  {
+   "id": "dancing",
+   "label": "Script",
+   "family": "Dancing Script",
+   "stack": "'Dancing Script', cursive",
+   "file": "dancing-latin.woff2",
+   "weight": "400 700",
+   "default_pt": 26,
+   "google": "Dancing+Script:wght@400..700"
+  },
+  {
+   "id": "greatvibes",
+   "label": "Calligraphy",
+   "family": "Great Vibes",
+   "stack": "'Great Vibes', cursive",
+   "file": "greatvibes-latin.woff2",
+   "weight": "400",
+   "default_pt": 32,
+   "google": "Great+Vibes"
+  },
+  {
+   "id": "pacifico",
+   "label": "Retro",
+   "family": "Pacifico",
+   "stack": "Pacifico, cursive",
+   "file": "pacifico-latin.woff2",
+   "weight": "400",
+   "default_pt": 22,
+   "google": "Pacifico"
+  },
+  {
+   "id": "spacemono",
+   "label": "Typewriter",
+   "family": "Space Mono",
+   "stack": "'Space Mono', monospace",
+   "file": "spacemono-latin.woff2",
+   "weight": "400",
+   "default_pt": 12,
+   "google": "Space+Mono"
+  }
+ ],
+ "colors": [
+  {
+   "id": "ink",
+   "label": "Ink",
+   "hex": "#111111"
+  },
+  {
+   "id": "charcoal",
+   "label": "Charcoal",
+   "hex": "#3a3a3a"
+  },
+  {
+   "id": "grey",
+   "label": "Grey",
+   "hex": "#8a8a8a"
+  },
+  {
+   "id": "white",
+   "label": "White",
+   "hex": "#ffffff"
+  },
+  {
+   "id": "red",
+   "label": "Red",
+   "hex": "#c8102e"
+  },
+  {
+   "id": "rose",
+   "label": "Rose",
+   "hex": "#e0457b"
+  },
+  {
+   "id": "blush",
+   "label": "Blush",
+   "hex": "#f2a7b8"
+  },
+  {
+   "id": "coral",
+   "label": "Coral",
+   "hex": "#f4745e"
+  },
+  {
+   "id": "peach",
+   "label": "Peach",
+   "hex": "#f4a261"
+  },
+  {
+   "id": "gold",
+   "label": "Gold",
+   "hex": "#b08d2f"
+  },
+  {
+   "id": "butter",
+   "label": "Butter",
+   "hex": "#f2c94c"
+  },
+  {
+   "id": "olive",
+   "label": "Olive",
+   "hex": "#7a8a3a"
+  },
+  {
+   "id": "green",
+   "label": "Green",
+   "hex": "#2f6b3a"
+  },
+  {
+   "id": "sage",
+   "label": "Sage",
+   "hex": "#9bb59a"
+  },
+  {
+   "id": "teal",
+   "label": "Teal",
+   "hex": "#2a7f7f"
+  },
+  {
+   "id": "sky",
+   "label": "Sky",
+   "hex": "#5b8fb9"
+  },
+  {
+   "id": "navy",
+   "label": "Navy",
+   "hex": "#1f2f4f"
+  },
+  {
+   "id": "lilac",
+   "label": "Lilac",
+   "hex": "#9b7bd1"
+  },
+  {
+   "id": "plum",
+   "label": "Plum",
+   "hex": "#5e2a5a"
+  },
+  {
+   "id": "chocolate",
+   "label": "Chocolate",
+   "hex": "#5a3a22"
+  }
+ ],
+ "sizes_pt": [
+  8,
+  9,
+  10,
+  11,
+  12,
+  14,
+  16,
+  18,
+  20,
+  22,
+  26,
+  32,
+  40,
+  48,
+  60,
+  72
+ ],
+ "aligns": [
+  "left",
+  "center",
+  "right"
+ ],
+ "stickers": [
+  {
+   "id": "heart",
+   "label": "Heart",
+   "group": "love"
+  },
+  {
+   "id": "heart-outline",
+   "label": "Heart outline",
+   "group": "love"
+  },
+  {
+   "id": "heart-eyes",
+   "label": "Heart eyes",
+   "group": "love"
+  },
+  {
+   "id": "envelope",
+   "label": "Love letter",
+   "group": "love"
+  },
+  {
+   "id": "ring",
+   "label": "Ring",
+   "group": "love"
+  },
+  {
+   "id": "diamond",
+   "label": "Diamond",
+   "group": "love"
+  },
+  {
+   "id": "key",
+   "label": "Key",
+   "group": "love"
+  },
+  {
+   "id": "rose",
+   "label": "Rose",
+   "group": "botanical"
+  },
+  {
+   "id": "tulip",
+   "label": "Tulip",
+   "group": "botanical"
+  },
+  {
+   "id": "daisy",
+   "label": "Daisy",
+   "group": "botanical"
+  },
+  {
+   "id": "sunflower",
+   "label": "Sunflower",
+   "group": "botanical"
+  },
+  {
+   "id": "leaf",
+   "label": "Leaf",
+   "group": "botanical"
+  },
+  {
+   "id": "leaf-branch",
+   "label": "Branch",
+   "group": "botanical"
+  },
+  {
+   "id": "sprig",
+   "label": "Sprig",
+   "group": "botanical"
+  },
+  {
+   "id": "wreath",
+   "label": "Wreath",
+   "group": "botanical"
+  },
+  {
+   "id": "laurel",
+   "label": "Laurel",
+   "group": "botanical"
+  },
+  {
+   "id": "cactus",
+   "label": "Cactus",
+   "group": "botanical"
+  },
+  {
+   "id": "palm",
+   "label": "Palm",
+   "group": "botanical"
+  },
+  {
+   "id": "butterfly",
+   "label": "Butterfly",
+   "group": "botanical"
+  },
+  {
+   "id": "balloon",
+   "label": "Balloon",
+   "group": "party"
+  },
+  {
+   "id": "cake",
+   "label": "Cake",
+   "group": "party"
+  },
+  {
+   "id": "candle",
+   "label": "Candle",
+   "group": "party"
+  },
+  {
+   "id": "gift",
+   "label": "Gift",
+   "group": "party"
+  },
+  {
+   "id": "confetti",
+   "label": "Confetti",
+   "group": "party"
+  },
+  {
+   "id": "champagne",
+   "label": "Champagne",
+   "group": "party"
+  },
+  {
+   "id": "wine",
+   "label": "Wine",
+   "group": "party"
+  },
+  {
+   "id": "party-hat",
+   "label": "Party hat",
+   "group": "party"
+  },
+  {
+   "id": "fireworks",
+   "label": "Fireworks",
+   "group": "party"
+  },
+  {
+   "id": "banner",
+   "label": "Banner",
+   "group": "party"
+  },
+  {
+   "id": "bow",
+   "label": "Bow",
+   "group": "party"
+  },
+  {
+   "id": "crown",
+   "label": "Crown",
+   "group": "party"
+  },
+  {
+   "id": "trophy",
+   "label": "Trophy",
+   "group": "party"
+  },
+  {
+   "id": "graduation-cap",
+   "label": "Graduation cap",
+   "group": "party"
+  },
+  {
+   "id": "star",
+   "label": "Star",
+   "group": "sky"
+  },
+  {
+   "id": "sparkle",
+   "label": "Sparkle",
+   "group": "sky"
+  },
+  {
+   "id": "sun",
+   "label": "Sun",
+   "group": "sky"
+  },
+  {
+   "id": "moon",
+   "label": "Moon",
+   "group": "sky"
+  },
+  {
+   "id": "cloud",
+   "label": "Cloud",
+   "group": "sky"
+  },
+  {
+   "id": "rainbow",
+   "label": "Rainbow",
+   "group": "sky"
+  },
+  {
+   "id": "smile",
+   "label": "Smile",
+   "group": "life"
+  },
+  {
+   "id": "baby",
+   "label": "Baby",
+   "group": "life"
+  },
+  {
+   "id": "paw",
+   "label": "Paw",
+   "group": "life"
+  },
+  {
+   "id": "house",
+   "label": "New home",
+   "group": "life"
+  },
+  {
+   "id": "plane",
+   "label": "Plane",
+   "group": "life"
+  },
+  {
+   "id": "camera",
+   "label": "Camera",
+   "group": "life"
+  },
+  {
+   "id": "music",
+   "label": "Music",
+   "group": "life"
+  },
+  {
+   "id": "coffee",
+   "label": "Coffee",
+   "group": "life"
+  },
+  {
+   "id": "football",
+   "label": "Football",
+   "group": "life"
+  },
+  {
+   "id": "arrow",
+   "label": "Arrow",
+   "group": "life"
+  }
+ ],
+ "upload": {
+  "max_bytes": 12582912,
+  "accept": [
+   "image/jpeg",
+   "image/png",
+   "image/webp"
+  ],
+  "min_px": 600,
+  "recommend_px": 1200
+ },
+ "limits": {
+  "max_items_per_page": 12,
+  "max_text_chars": 400,
+  "rotation_range": [
+   -30,
+   30
+  ],
+  "scale_range": [
+   0.5,
+   3
+  ],
+  "max_elements_per_page": 60,
+  "min_element_mm": {
+   "text": 8,
+   "photo": 8,
+   "sticker": 4,
+   "shape": 2,
+   "draw": 4,
+   "qr": 12
+  },
+  "free_rotation_range": [
+   -180,
+   180
+  ],
+  "max_z": 400,
+  "max_draw_strokes": 80,
+  "max_draw_points": 600,
+  "stroke_mm_range": [
+   0.2,
+   4
+  ],
+  "opacity_range": [
+   0.1,
+   1
+  ],
+  "border_mm_range": [
+   0,
+   6
+  ],
+  "qr_url_max": 300
+ },
+ "papers": [
+  {
+   "id": "white",
+   "label": "White",
+   "hex": "#ffffff"
+  },
+  {
+   "id": "cream",
+   "label": "Cream",
+   "hex": "#fdf6ee"
+  },
+  {
+   "id": "blush",
+   "label": "Blush",
+   "hex": "#fbeff1"
+  },
+  {
+   "id": "sage",
+   "label": "Sage",
+   "hex": "#eef2ee"
+  },
+  {
+   "id": "stone",
+   "label": "Stone",
+   "hex": "#f4f1ea"
+  },
+  {
+   "id": "sky",
+   "label": "Sky",
+   "hex": "#eaf1f6"
+  },
+  {
+   "id": "butter",
+   "label": "Butter",
+   "hex": "#fdf3d8"
+  },
+  {
+   "id": "charcoal",
+   "label": "Charcoal",
+   "hex": "#23252a"
+  },
+  {
+   "id": "ink",
+   "label": "Ink",
+   "hex": "#111111"
+  },
+  {
+   "id": "rose",
+   "label": "Deep rose",
+   "hex": "#8d2748"
+  }
+ ],
+ "sticker_groups": [
+  {
+   "id": "love",
+   "label": "Love"
+  },
+  {
+   "id": "botanical",
+   "label": "Botanical"
+  },
+  {
+   "id": "party",
+   "label": "Celebrate"
+  },
+  {
+   "id": "sky",
+   "label": "Sky"
+  },
+  {
+   "id": "life",
+   "label": "Life"
+  }
+ ],
+ "shapes": [
+  {
+   "id": "rect",
+   "label": "Rectangle"
+  },
+  {
+   "id": "rounded",
+   "label": "Rounded"
+  },
+  {
+   "id": "circle",
+   "label": "Circle"
+  },
+  {
+   "id": "pill",
+   "label": "Pill"
+  },
+  {
+   "id": "heart",
+   "label": "Heart"
+  },
+  {
+   "id": "star",
+   "label": "Star"
+  },
+  {
+   "id": "hexagon",
+   "label": "Hexagon"
+  },
+  {
+   "id": "arch",
+   "label": "Arch"
+  },
+  {
+   "id": "line",
+   "label": "Line"
+  },
+  {
+   "id": "dashed",
+   "label": "Dashed line"
+  },
+  {
+   "id": "wave",
+   "label": "Wave"
+  },
+  {
+   "id": "scallop",
+   "label": "Scallop frame"
+  }
+ ],
+ "photo_filters": [
+  {
+   "id": "none",
+   "label": "Original",
+   "css": ""
+  },
+  {
+   "id": "mono",
+   "label": "Black & white",
+   "css": "grayscale(1)"
+  },
+  {
+   "id": "sepia",
+   "label": "Sepia",
+   "css": "sepia(0.7)"
+  },
+  {
+   "id": "warm",
+   "label": "Warm",
+   "css": "sepia(0.25) saturate(1.3) brightness(1.03)"
+  },
+  {
+   "id": "cool",
+   "label": "Cool",
+   "css": "hue-rotate(15deg) saturate(0.9) brightness(1.02)"
+  },
+  {
+   "id": "fade",
+   "label": "Faded",
+   "css": "contrast(0.85) brightness(1.1) saturate(0.8)"
+  },
+  {
+   "id": "vivid",
+   "label": "Vivid",
+   "css": "saturate(1.5) contrast(1.08)"
+  },
+  {
+   "id": "dramatic",
+   "label": "Dramatic",
+   "css": "contrast(1.3) brightness(0.92) saturate(1.1)"
+  }
+ ],
+ "photo_masks": [
+  {
+   "id": "none",
+   "label": "Square"
+  },
+  {
+   "id": "rounded",
+   "label": "Rounded"
+  },
+  {
+   "id": "circle",
+   "label": "Circle"
+  },
+  {
+   "id": "arch",
+   "label": "Arch"
+  },
+  {
+   "id": "heart",
+   "label": "Heart"
+  },
+  {
+   "id": "star",
+   "label": "Star"
+  },
+  {
+   "id": "hexagon",
+   "label": "Hexagon"
+  },
+  {
+   "id": "scallop",
+   "label": "Scallop"
+  }
+ ],
+ "text_effects": [
+  {
+   "id": "none",
+   "label": "Plain"
+  },
+  {
+   "id": "shadow",
+   "label": "Shadow"
+  },
+  {
+   "id": "outline",
+   "label": "Outline"
+  },
+  {
+   "id": "glow",
+   "label": "Glow"
+  },
+  {
+   "id": "highlight",
+   "label": "Highlight"
+  },
+  {
+   "id": "lift",
+   "label": "Lift"
+  }
+ ],
+ "text_spacing": [
+  0,
+  0.05,
+  0.1,
+  0.2,
+  0.35
+ ],
+ "text_leading": [
+  0.95,
+  1.1,
+  1.25,
+  1.5,
+  1.8
+ ],
+ "patterns": [
+  {
+   "id": "dots",
+   "label": "Dots"
+  },
+  {
+   "id": "stripes",
+   "label": "Stripes"
+  },
+  {
+   "id": "grid",
+   "label": "Grid"
+  },
+  {
+   "id": "chevron",
+   "label": "Chevron"
+  },
+  {
+   "id": "confetti",
+   "label": "Confetti"
+  },
+  {
+   "id": "hearts",
+   "label": "Hearts"
+  },
+  {
+   "id": "stars",
+   "label": "Stars"
+  },
+  {
+   "id": "terrazzo",
+   "label": "Terrazzo"
+  },
+  {
+   "id": "gingham",
+   "label": "Gingham"
+  },
+  {
+   "id": "waves",
+   "label": "Waves"
+  },
+  {
+   "id": "leaves",
+   "label": "Leaves"
+  },
+  {
+   "id": "gradient",
+   "label": "Gradient"
+  }
+ ]
 }

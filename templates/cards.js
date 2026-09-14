@@ -294,7 +294,7 @@ function videoPage({ video }) {
  * the boot payload.
  */
 function editor({ template, design, kit, variants, currency, productSlug, groupable = false,
-                  video = null, videoLimits = null }) {
+                  video = null, videoLimits = null, ideas = null }) {
   const videoable = template.pages.some((p) => p.slug === "back");
   return toString(html`<!doctype html>
 <html lang="en" class="editor-html">
@@ -305,6 +305,7 @@ function editor({ template, design, kit, variants, currency, productSlug, groupa
 <meta name="robots" content="noindex">
 <link rel="preload" href="/fonts/caveat-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/fonts/fonts-cards.css">
 <link rel="stylesheet" href="/styles/tokens.css">
 <link rel="stylesheet" href="/styles/base.css">
 <link rel="stylesheet" href="/styles/card.css">
@@ -347,6 +348,26 @@ function editor({ template, design, kit, variants, currency, productSlug, groupa
     <button class="ed-tool" type="button" data-tool="sticker" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M8.5 14.5a4.5 4.5 0 0 0 7 0"/></svg>
       <span>Stickers</span>
+    </button>
+    <button class="ed-tool" type="button" data-tool="shape" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="9" height="9" rx="1"/><circle cx="16.5" cy="16.5" r="4.5"/><path d="m8 14-4 7h8z"/></svg>
+      <span>Shapes</span>
+    </button>
+    <button class="ed-tool" type="button" data-tool="draw" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20c3-1 4-3 6-6l8-8 2 2-8 8c-3 2-5 3-8 4z"/><path d="m14 8 2 2"/></svg>
+      <span>Draw</span>
+    </button>
+    <button class="ed-tool" type="button" data-tool="background" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="1.2"/><circle cx="14" cy="10" r="1.2"/><circle cx="9" cy="15" r="1.2"/><circle cx="16" cy="16" r="1.2"/></svg>
+      <span>Backdrop</span>
+    </button>
+    <button class="ed-tool" type="button" data-tool="ideas" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.6 1 1.4 1 2.5h6c0-1.1.3-1.9 1-2.5A6 6 0 0 0 12 3z"/></svg>
+      <span>Ideas</span>
+    </button>
+    <button class="ed-tool" type="button" data-tool="qr" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM19 14h2v2h-2zM14 19h2v2h-2zM18 18h3v3h-3z"/></svg>
+      <span>QR link</span>
     </button>
     ${groupable ? html`<button class="ed-tool" type="button" data-tool="group" aria-pressed="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.4"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M15 18.5c0-2.3 1.7-4 4-4 1 0 1.9.3 2 .5"/></svg>
@@ -394,7 +415,7 @@ function editor({ template, design, kit, variants, currency, productSlug, groupa
 <p class="ed-toast" data-toast hidden role="status"></p>
 
 <script id="ed-boot" type="application/json">${jsonScript({
-  template, design, kit, variants, currency, productSlug, video, videoLimits,
+  template, design, kit, variants, currency, productSlug, video, videoLimits, ideas,
 })}</script>
 <script type="module" src="/js/editor/editor.js"></script>
 </body>

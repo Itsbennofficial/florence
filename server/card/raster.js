@@ -7,6 +7,7 @@ const crypto = require("node:crypto");
 const { execFile } = require("node:child_process");
 const { config } = require("../config");
 const render = require("./render");
+const model = require("./model");
 
 /**
  * Rasterise a card: the preview image the customer approves and the print PDF
@@ -27,11 +28,7 @@ const RENDER_TIMEOUT_MS = 60_000;
 // Faces are inlined as data: URIs. A print render runs from a file:// page with
 // no server in front of it, so a /fonts/... URL would silently fall back to a
 // default face and change every line's metrics.
-const FONT_FILES = [
-  { family: "Oswald", weight: "200 700", file: "oswald-latin.woff2" },
-  { family: "Cabin",  weight: "400 700", file: "cabin-latin.woff2" },
-  { family: "Caveat", weight: "400 700", file: "caveat-latin.woff2" },
-];
+const FONT_FILES = model.kit.fonts.map((f) => ({ family: f.family, weight: f.weight, file: f.file }));
 
 let fontCssCache = null;
 

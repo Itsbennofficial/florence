@@ -59,6 +59,25 @@
   white-space: pre-line;
 }
 
+/* The frame clips the photo to its mask and carries the border and opacity;
+   the inner box is clipped to the same mask inside the border's padding, so a
+   border is a ring that follows the shape; the picture inside pans, zooms,
+   flips and filters. All inline-styled by card-paint.js, so the same numbers
+   reach the print file. */
+.cz-frame {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.cz-frame__in {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
 .cz-item--photo {
   display: block;
   width: 100%;
@@ -107,6 +126,61 @@
 /* A sticker is decorative and often turned; clipping it would shave its
    corners, exactly as for a sticker zone. */
 .card-el.ce-sticker > .card-el__body { overflow: visible; }
+
+/* --- Shapes, drawings and codes ---------------------------------------------
+   All three are SVG sized to their box. A shape stretches; its outline stays a
+   true millimetre width through vector-effect. A drawing stretches the same
+   way, so a doodle resized with its box keeps its proportions and its pen.
+   A code is square and sits on a white quiet zone so it scans on any paper. */
+.cz-item--shape,
+.cz-item--draw {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.card-el.ce-shape > .card-el__body,
+.card-el.ce-draw > .card-el__body { overflow: visible; }
+
+.cz-item--qr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6mm;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  background: #fff;
+}
+.cz-item--qr img {
+  display: block;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: 1;
+}
+.cz-qr__label {
+  flex: 0 0 auto;
+  font-family: Cabin, system-ui, sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  text-align: center;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* A highlighted line: the band hugs the words and repeats per wrapped line. */
+.cz-hl {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding: 0 0.18em;
+  border-radius: 0.08em;
+}
 
 /* --- Page artwork ---------------------------------------------------------
    The design's own drawing, under every zone and element. Positioned by the

@@ -141,6 +141,42 @@ st, r = owner.json(f"/api/cards/{slug}/design", {"doc": doc}, method="PUT")
 check(st == 200 and r.get("ok"), "design saves")
 check(r["doc"]["pages"]["front"][0]["text"] == "Happy Birthday\nDavy", "line break survives normalisation")
 
+# The studio extras: styled text, a shape, a drawing, a QR link, a pattern
+# and a custom paper on the inside-right, all through the same validator.
+doc = r["doc"]
+doc["pages"]["inside-right"] = [
+    {"id": "t1styled", "kind": "text", "x_mm": 10, "y_mm": 10, "w_mm": 80, "h_mm": 30, "rotation": -4, "z": 2,
+     "text": "With love", "font": "greatvibes", "size_pt": 32, "color": "#8d2748", "align": "center",
+     "weight": "bold", "italic": True, "caps": False, "spacing": 0.1, "leading": 1.1,
+     "effect": "outline", "effect_color": "gold", "opacity": 0.9},
+    {"id": "sh1heart", "kind": "shape", "x_mm": 20, "y_mm": 50, "w_mm": 60, "h_mm": 50, "rotation": 0, "z": 1,
+     "shape": "heart", "fill": "rose", "stroke": "ink", "stroke_mm": 0.8, "opacity": 0.8},
+    {"id": "dr1lines", "kind": "draw", "x_mm": 5, "y_mm": 100, "w_mm": 90, "h_mm": 30, "rotation": 0, "z": 3,
+     "strokes": [[[0, 0], [500, 900], [1000, 100]], [[100, 500], "junk", [900, 500]]], "color": "navy", "width_mm": 1.2},
+    {"id": "qr1link", "kind": "qr", "x_mm": 70, "y_mm": 115, "w_mm": 28, "h_mm": 30, "rotation": 0, "z": 4,
+     "url": "https://7lorence.com/", "label": "Scan me", "color": "ink"},
+    {"id": "qr2bad", "kind": "qr", "x_mm": 10, "y_mm": 115, "w_mm": 20, "h_mm": 20, "rotation": 0, "z": 5,
+     "url": "javascript:alert(1)", "color": "#zzzzzz"},
+]
+doc["backgrounds"]["inside-right"] = "#fdf3d8"
+doc["decor"] = {"inside-right": {"pattern": "dots", "color": "gold", "opacity": 0.4}}
+st, r = owner.json(f"/api/cards/{slug}/design", {"doc": doc}, method="PUT")
+check(st == 200 and r.get("ok"), "styled design saves")
+ir = {e["id"]: e for e in r["doc"]["pages"]["inside-right"]}
+check(ir["t1styled"]["effect"] == "outline" and ir["t1styled"]["color"] == "#8d2748"
+      and ir["t1styled"]["weight"] == "bold" and ir["t1styled"]["spacing"] == 0.1, "text styling kept")
+check(ir["sh1heart"]["shape"] == "heart" and ir["sh1heart"]["stroke_mm"] == 0.8, "shape kept")
+check(ir["dr1lines"]["strokes"] == [[[0, 0], [500, 900], [1000, 100]], [[100, 500], [900, 500]]], "drawing cleaned, junk point dropped")
+check(ir["qr1link"]["url"] == "https://7lorence.com/" and ir["qr1link"]["label"] == "Scan me", "QR link kept")
+check(ir["qr2bad"]["url"] == "" and ir["qr2bad"]["color"] == "ink", "javascript: link and bad colour refused")
+check(r["doc"]["backgrounds"]["inside-right"] == "#fdf3d8", "custom paper hex kept")
+check(r["doc"]["decor"]["inside-right"]["pattern"] == "dots", "pattern kept")
+check(any("QR code has no link" in w["message"] for w in r.get("warnings", [])), "empty QR warned about")
+st, _, svgb = owner.get("/api/qr?u=https%3A%2F%2F7lorence.com%2F&c=%23c8102e")
+check(st == 200 and b"<svg" in svgb and b"#c8102e" in svgb, "QR endpoint draws in the chosen ink")
+st, _, _ = owner.get("/api/qr?u=javascript%3Aalert(1)")
+check(st == 400, "QR endpoint refuses a non-http link")
+
 st, r = owner.json(f"/api/cards/{slug}/group", {"action": "open"})
 check(st == 200 and r.get("share_url"), "group signing opens")
 share = r["share_url"].replace(BASE, "")
