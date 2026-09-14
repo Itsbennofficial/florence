@@ -3,7 +3,7 @@
 /**
  * Site search. One query across the four kinds of thing a visitor might be
  * looking for — products, card designs, event work and the information pages
- * — ranked simply: a title match beats a body match, and a phrase beats a
+ * — ranked simply: a title match beats a body match and a phrase beats a
  * scattering of its words. Plain SQL LIKE on a few hundred rows; there is no
  * corpus here that needs an index.
  */

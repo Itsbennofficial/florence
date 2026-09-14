@@ -1,5 +1,5 @@
 {
- "_comment": "Message ideas offered in the card studio's Ideas panel. Short, original, and grouped by the occasions the card categories use. Kept to one or two lines each: the customer edits them, and a long verse is harder to make their own than a short one.",
+ "_comment": "Message ideas offered in the card studio's Ideas panel. Short, original and grouped by the occasions the card categories use. Kept to one or two lines each: the customer edits them and a long verse is harder to make their own than a short one.",
  "groups": [
   {
    "id": "birthday",
@@ -86,7 +86,7 @@
    "id": "congratulations",
    "label": "Congratulations",
    "lines": [
-    "You did it. Nobody is surprised, and everybody is proud.",
+    "You did it. Nobody is surprised and everybody is proud.",
     "Congratulations! Hard work looks good on you.",
     "So proud of you. Onwards.",
     "This is your moment. Enjoy every second of it.",
@@ -108,7 +108,7 @@
    "label": "Thank you",
    "lines": [
     "Thank you. For everything, but mostly for being you.",
-    "You went above and beyond, and it didn't go unnoticed.",
+    "You went above and beyond and it didn't go unnoticed.",
     "A small thank you for a big kindness.",
     "We couldn't have done it without you. Truly.",
     "Thank you for showing up, every single time."
@@ -132,7 +132,7 @@
     "Holding you in our hearts at this difficult time.",
     "May the love around you carry you through the days ahead.",
     "Wishing you peace, comfort and gentle memories.",
-    "There are no right words. Only that we are here, and we care."
+    "There are no right words. Only that we are here and we care."
    ]
   },
   {

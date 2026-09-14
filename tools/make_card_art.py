@@ -7,11 +7,11 @@ monoline botanical line art, with a few bolder filled motifs for birthdays.
 Nothing is downloaded; nothing here is anyone else's copyright.
 
 Vector, because the same SVG is drawn in the editor at screen size and by
-Chrome at 300dpi for the print file, and a bitmap would have to be one or the
+Chrome at 300dpi for the print file and a bitmap would have to be one or the
 other. Artwork is drawn 3mm past the trim on every side so a full-bleed print
 has ink to cut into rather than a white sliver.
 
-Each design declares where its motif leaves room, and its zones are laid out
+Each design declares where its motif leaves room and its zones are laid out
 into that room — so a greeting never lands on top of the drawing. A design is
 a motif × a paper × an ink × an occasion; the combinations are chosen by hand
 below, not enumerated, because "every motif in every colour" is a catalogue
@@ -372,7 +372,7 @@ def m_moon_stars(ink, accent, seed):
     kids = []
     cx, cy, r = W * 0.62, 40, 18
     # A crescent is the space between two arcs through the same two points.
-    # The inner arc must have a radius of at least half the chord (r), or it
+    # The inner arc must have a radius of at least half the chord (r) or it
     # cannot reach both ends and the path collapses — which is why the first
     # version drew no moon at all. A larger radius bulges *less*, so 1.25r
     # inside r leaves a crescent thick on the left and tapering to the points.
@@ -675,11 +675,11 @@ POSTCARDS = [
 
 
 # --------------------------------------------------------------------------
-# Building a design: artwork per page, and the template entry.
+# Building a design: artwork per page and the template entry.
 
 def inside_page(paper_hex, ink, accent, seed, corner="br"):
     """Inside pages get a small sprig in one corner and nothing else — the
-    message has to be readable, and a drawing behind handwriting is not."""
+    message has to be readable and a drawing behind handwriting is not."""
     x, y, ang = {"br": (W + 2, H + 2, -125), "bl": (-2, H + 2, -55),
                  "tl": (-2, -2, 55), "tr": (W + 2, -2, 125)}[corner]
     kids = [rect(-BLEED, -BLEED, W + 2 * BLEED, H + 2 * BLEED, paper_hex),

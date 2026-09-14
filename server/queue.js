@@ -7,7 +7,7 @@ const { db, tx } = require("./db");
  *
  * Anything that talks to a third party or shells out to Chrome runs here
  * rather than on the request path. A customer pressing Pay should not wait on
- * an SMTP handshake, and a printer's PDF should not fail to exist because a
+ * an SMTP handshake and a printer's PDF should not fail to exist because a
  * render took nineteen seconds.
  *
  * Three properties make it safe to depend on:
@@ -17,7 +17,7 @@ const { db, tx } = require("./db");
  *   2. Claiming a job is a conditional UPDATE, so two runners cannot take the
  *      same row even if one is ever added.
  *   3. A failure is a row, not a log line. It keeps its error, its attempt
- *      count and its next run time, and the admin can see all three.
+ *      count and its next run time and the admin can see all three.
  */
 
 const handlers = new Map();
@@ -58,7 +58,7 @@ const claim = db.prepare(`
 const byId = db.prepare("SELECT * FROM jobs WHERE id = ?");
 
 /**
- * Back off exponentially, and cap it.
+ * Back off exponentially and cap it.
  *
  * A provider that is down stays down for minutes, not milliseconds, so the
  * first few retries are quick and the rest are not: 10s, 20s, 40s … up to an
@@ -123,7 +123,7 @@ async function runOne(id) {
 /**
  * Run whatever is ready, one at a time.
  *
- * Serial on purpose: the print handler launches Chrome, and several of those
+ * Serial on purpose: the print handler launches Chrome and several of those
  * at once on a small VPS is how a box runs out of memory mid-render.
  */
 async function drain(limit = 25) {

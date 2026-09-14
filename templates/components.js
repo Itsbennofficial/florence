@@ -57,7 +57,7 @@ const icons = {
 
 /* --- Currency switcher ---------------------------------------------------
    A <details> holding one submit button per currency. No JS required: each
-   button posts its own value, and the server redirects back to `next`.
+   button posts its own value and the server redirects back to `next`.
    ------------------------------------------------------------------------- */
 
 function currencySwitcher({ current, available, next, id = "currency-menu" }) {

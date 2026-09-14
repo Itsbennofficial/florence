@@ -2,7 +2,7 @@
    Card page geometry.
 
    This file is the single source of truth for how a card page lays out. The
-   editor links it, and server/card/render.js reads it off disk and inlines it
+   editor links it and server/card/render.js reads it off disk and inlines it
    into the preview and print documents — so "the preview matches the print" is
    structural rather than a promise. Editing this file changes both at once.
 
@@ -99,11 +99,11 @@
    they do for zones.
 
    Nothing here is clipped: an element hanging off the trim is clipped by the
-   page itself, and that is how a full bleed is made.
+   page itself and that is how a full bleed is made.
    ------------------------------------------------------------------------- */
 
 /* The outer box positions and rotates. It does *not* clip: the editor hangs
-   resize and rotate handles outside the element, and clipping here would make
+   resize and rotate handles outside the element and clipping here would make
    them invisible and unclickable. */
 .card-el {
   position: absolute;

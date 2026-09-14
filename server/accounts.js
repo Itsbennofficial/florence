@@ -7,7 +7,7 @@ const { db, tx } = require("./db");
 /**
  * Customer accounts.
  *
- * There is no password anywhere in this module, and no column to put one in.
+ * There is no password anywhere in this module and no column to put one in.
  * Signing in means proving you can read the address — which is exactly what a
  * password reset proves, with one fewer secret in the database and nothing for
  * this site to leak. It also keeps a promise the rest of the build makes: no
@@ -112,7 +112,7 @@ function completeSignIn(token) {
  * Attach past guest orders to a newly proven address.
  *
  * Safe because the account only exists once someone has proved they read that
- * inbox, and the order was placed with that same address. Without this, an
+ * inbox and the order was placed with that same address. Without this, an
  * account's order history would start empty for every customer who had bought
  * something before making one.
  */
@@ -123,7 +123,7 @@ function claimGuestOrders(account) {
   ).run(account.id, account.email).changes;
 }
 
-/** The account for a session cookie, or null. Also extends the session's life. */
+/** The account for a session cookie or null. Also extends the session's life. */
 function sessionAccount(token) {
   if (!token) return null;
   const row = db.prepare(`
@@ -217,7 +217,7 @@ function saveReminder(accountId, { name, occasion, month, day, leadDays }) {
   if (!Number.isInteger(m) || m < 1 || m > 12) return { ok: false, error: "month" };
   if (!Number.isInteger(d) || d < 1 || d > 31) return { ok: false, error: "day" };
   // Reject the 31st of a 30-day month rather than silently sliding it: the
-  // customer meant a real date, and a reminder that fires on the wrong day is
+  // customer meant a real date and a reminder that fires on the wrong day is
   // worse than being told to pick again.
   if (d > daysInMonth(m)) return { ok: false, error: "day" };
   if (!String(name || "").trim()) return { ok: false, error: "name" };

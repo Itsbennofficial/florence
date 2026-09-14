@@ -2,7 +2,7 @@
 """Import the client's event photography into the site.
 
 The folders under "7lorence upd" are Florence's *event work* rather than shop
-stock: weddings, wedding cakes, birthdays, airport welcomes, and the floral
+stock: weddings, wedding cakes, birthdays, airport welcomes and the floral
 accessories they make for named events. They are photographs of jobs, so they
 are imported as a body of work with categories, not as products with prices.
 
@@ -21,7 +21,7 @@ DST = Path(__file__).resolve().parent.parent
 IMG = DST / "public/img/work"
 WORK = DST / "data/work.json"
 
-# Where the zips are unpacked to. WhatsApp bundles arrive zipped, and unpacking
+# Where the zips are unpacked to. WhatsApp bundles arrive zipped and unpacking
 # into the source folder would litter the client's own directory.
 UNZIP = DST / "data/.work-src"
 

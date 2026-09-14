@@ -4,7 +4,7 @@
  * Minimal HTML templating.
  *
  * `html` escapes every interpolated value by default. To emit markup that is
- * already trusted (a nested template, or a component's output) wrap it in
+ * already trusted (a nested template or a component's output) wrap it in
  * `raw()` — or return it from `html`, whose result is already marked safe.
  * Arrays are joined with no separator so `${items.map(...)}` just works.
  */

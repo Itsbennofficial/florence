@@ -8,7 +8,7 @@ const { config } = require("../config");
  * The card design document: schema, validation and normalisation.
  *
  * A design is JSON - never canvas pixels. That makes undo/redo a stack of
- * these, makes re-rendering deterministic, and lets the print file be
+ * these, makes re-rendering deterministic and lets the print file be
  * regenerated at any resolution long after the order was placed.
  *
  * Everything here treats the document as untrusted. It arrives over HTTP and
@@ -30,13 +30,13 @@ const { config } = require("../config");
  *
  * Free elements are what make the blank canvas work. They are allowed to run
  * off the page edge — that is how a full-bleed photo is made — but not to
- * leave it entirely, and their geometry is clamped rather than rejected, so a
+ * leave it entirely and their geometry is clamped rather than rejected, so a
  * dragged element can never produce an unsaveable document.
  *
  * `layouts` records which arrangement of each page the customer chose. Items
- * reference zones by id, and two layouts are two different sets of ids — so
+ * reference zones by id and two layouts are two different sets of ids — so
  * the template must be resolved with these choices *before* the items are
- * validated, and the map written back is the resolved one, never the input's.
+ * validated and the map written back is the resolved one, never the input's.
  *
  * item is one of:
  *   { zone, kind: "text",    text, font, size_pt, color, align }
@@ -78,7 +78,7 @@ function color(value, fallback = "ink") {
   return COLOR_IDS.has(value) ? value : fallback;
 }
 
-/** A colour, or "none" for a shape with no fill or no outline. */
+/** A colour or "none" for a shape with no fill or no outline. */
 function colorOrNone(value, fallback) {
   return value === "none" ? "none" : color(value, fallback);
 }
@@ -134,7 +134,7 @@ function num(value, fallback = 0) {
 
 /**
  * Control, format, surrogate and private-use characters. Zero-width spaces and
- * bidi overrides live in here too, and none of them is ever something a
+ * bidi overrides live in here too and none of them is ever something a
  * customer meant to type - but any of them can break a layout or corrupt the
  * print render. Newline and tab are themselves control characters, so they are
  * excluded explicitly: a card message has lines.
@@ -237,7 +237,7 @@ function normalizeItem(item, zone) {
 /* --- Free elements --------------------------------------------------------
    An element that carries its own geometry rather than filling a template
    zone. Everything below treats the numbers as untrusted and *clamps* rather
-   than rejecting: these values come from a drag, and a customer who drags
+   than rejecting: these values come from a drag and a customer who drags
    something too far should find it stopped at the edge, not find their card
    unsaveable.
    ------------------------------------------------------------------------- */
@@ -413,23 +413,23 @@ function isElement(entry) {
  * Warn about anything that will be trimmed off.
  *
  * The safe area is the printer's guarantee: a guillotine wanders by up to a
- * millimetre or so, and anything closer to the trim than `safe_mm` may lose
+ * millimetre or so and anything closer to the trim than `safe_mm` may lose
  * part of itself. A photo crossing the edge is almost always deliberate;
  * *text* crossing it almost never is, so only text earns a warning.
  */
 /**
  * Boxes with nothing in them.
  *
- * They are kept in the document so they do not vanish mid-edit, and skipped by
+ * They are kept in the document so they do not vanish mid-edit and skipped by
  * the renderer so nothing blank prints — which means the only way the customer
  * finds out one is still empty is by being told.
  */
 function emptyElementWarnings(elements, pageSlug) {
   const messages = {
-    text: "This text box is empty. Type something, or delete it.",
-    photo: "This photo box is empty. Choose a photo, or delete it.",
-    draw: "This drawing is empty. Draw something, or delete it.",
-    qr: "This QR code has no link yet. Paste one, or delete it.",
+    text: "This text box is empty. Type something or delete it.",
+    photo: "This photo box is empty. Choose a photo or delete it.",
+    draw: "This drawing is empty. Draw something or delete it.",
+    qr: "This QR code has no link yet. Paste one or delete it.",
   };
   return elements
     .filter((e) => !hasContent(e))
@@ -527,13 +527,13 @@ function normalizeDoc(input, template) {
         }
         const element = normalizeElement(entry, bounds);
         // Two elements with the same id would make selection and deletion
-        // ambiguous, and the second is almost certainly a duplicated payload.
+        // ambiguous and the second is almost certainly a duplicated payload.
         if (seenIds.has(element.id)) continue;
         seenIds.add(element.id);
         // Unlike a slot item, an empty element is *kept*. A box someone just
         // added and has not filled yet must not disappear from under them on
         // the next autosave — the renderer skips it instead, so nothing blank
-        // reaches print, and `emptyElementWarnings` tells them it is there.
+        // reaches print and `emptyElementWarnings` tells them it is there.
         out.push(element);
         continue;
       }
@@ -557,7 +557,7 @@ function normalizeDoc(input, template) {
     }
 
     // Stacking is decided once, here, rather than by array position: the
-    // renderer reads `z`, and a stable sort by it keeps the stored order
+    // renderer reads `z` and a stable sort by it keeps the stored order
     // matching what is drawn.
     out.sort((a, b) => (a.z || 0) - (b.z || 0));
     pages[page.slug] = out;
@@ -575,7 +575,7 @@ function normalizeDoc(input, template) {
   // The layout map is written from the *resolved* template, not copied from
   // the input. The caller resolved the template using the input's choices, and
   // an unknown layout fell back to the default there — so this is the only
-  // place the two can be guaranteed to agree, and a document can never claim a
+  // place the two can be guaranteed to agree and a document can never claim a
   // layout its items were not checked against.
   const layouts = {};
   const backgrounds = {};
@@ -588,7 +588,7 @@ function normalizeDoc(input, template) {
     const wanted = input.backgrounds && input.backgrounds[page.slug];
     backgrounds[page.slug] = PAPER_IDS.has(wanted) || (typeof wanted === "string" && HEX.test(wanted))
       ? String(wanted).toLowerCase() : null;
-    // A pattern laid over the paper: id, ink colour, and how faint.
+    // A pattern laid over the paper: id, ink colour and how faint.
     const d = input.decor && input.decor[page.slug];
     decor[page.slug] = d && typeof d === "object" && PATTERN_IDS.has(d.pattern)
       ? {
@@ -610,7 +610,7 @@ function normalizeDoc(input, template) {
  * The layout choices a document is asking for.
  *
  * Read before the template is resolved, so it cannot depend on a template —
- * and treated as untrusted: only string values survive, and the resolver
+ * and treated as untrusted: only string values survive and the resolver
  * discards anything it does not recognise.
  */
 function layoutChoices(input) {
@@ -665,14 +665,14 @@ function emptyDoc(template) {
   return { v: VERSION, template: template.slug, layouts, backgrounds, decor, pages };
 }
 
-/** Hex for a palette colour id, or a hex passed through. */
+/** Hex for a palette colour id or a hex passed through. */
 function colorHex(id) {
   if (typeof id === "string" && HEX.test(id)) return id.toLowerCase();
   const found = kit.colors.find((c) => c.id === id);
   return found ? found.hex : "#111111";
 }
 
-/** Hex for a paper id or a chosen hex, or null so the page keeps its template colour. */
+/** Hex for a paper id or a chosen hex or null so the page keeps its template colour. */
 function paperHex(id) {
   if (typeof id === "string" && HEX.test(id)) return id.toLowerCase();
   const found = kit.papers.find((p) => p.id === id);

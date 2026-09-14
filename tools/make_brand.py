@@ -6,8 +6,8 @@ page 2 is near-black artwork on white. Both carry a full-bleed background
 rectangle.
 
 This drops those rects, tightens the viewBox to the real ink bounds (the PDF
-page has a wide margin, and left in place the mark renders tiny at a header's
-height), and bakes the ink colour.
+page has a wide margin and left in place the mark renders tiny at a header's
+height) and bakes the ink colour.
 
 Two colourways rather than one `currentColor` file: an SVG loaded through
 `<img>` is an isolated document and does **not** inherit `color` from the page,
@@ -156,9 +156,9 @@ def main():
              f"--screenshot={out_png}", f"--window-size={px},{px}",
              "--virtual-time-budget=3000", "file:///tmp/brand-icon.html"])
 
-    # White rose on black, not black on white. A tab icon is 16px, and a
+    # White rose on black, not black on white. A tab icon is 16px and a
     # hairline drawing at 16px on white is a smudge of pale grey — inverted, the
-    # solid black square is what carries at that size, and it matches the black
+    # solid black square is what carries at that size and it matches the black
     # the rest of the brand is set on.
     light = re.sub(r'^.*?(<svg)', r'\1',
                    reframe(paint(bare, PAPER), mark_box, mark_aspect, "Florence"),

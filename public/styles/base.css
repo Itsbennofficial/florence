@@ -84,7 +84,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 
 /* A narrow centred block — the right thing inside a centred .richtext
-   section, and the wrong thing on a left-aligned page, where it pulls the
+   section and the wrong thing on a left-aligned page, where it pulls the
    prose away from the heading above it. Use .column there. */
 .measure {
   max-width: var(--measure);

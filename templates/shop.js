@@ -205,7 +205,7 @@ function product({ product: p, related, currency, content, cardTemplate = null }
                          <li>${cardTemplate.pages.filter((pg) => pg.editable).length} pages
                            you can change: your words, your photos, stickers.</li>
                          <li>See exactly how it prints before you order it.</li>
-                         <li>Send it on its own, or tuck it in with flowers.</li>`
+                         <li>Send it on its own or tuck it in with flowers.</li>`
                   : isStay
                     ? html`<li>Styled and set up before you arrive.</li>
                            <li>Dates confirmed by our team after booking.</li>`

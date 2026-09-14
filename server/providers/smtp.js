@@ -9,7 +9,7 @@ const os = require("node:os");
  * A minimal SMTP client.
  *
  * Written rather than installed for the same reason as everything else here:
- * this box runs zero-dependency Node services, and an outbound mail client is
+ * this box runs zero-dependency Node services and an outbound mail client is
  * a few hundred lines of a well-specified protocol. It does what Florence
  * needs and nothing more — one message per connection, AUTH PLAIN or LOGIN,
  * implicit TLS on 465 or STARTTLS elsewhere.
@@ -165,7 +165,7 @@ async function sendMail({ host, port, secure, user, pass, envelopeFrom, to, raw 
       socket = await upgrade(socket, host);
       conv = new Conversation(socket);
       // The extension list is re-read after the upgrade: a server may only
-      // advertise AUTH once the channel is encrypted, and it would be wrong to
+      // advertise AUTH once the channel is encrypted and it would be wrong to
       // trust anything it said in the clear.
       reply = await conv.send(`EHLO ${me}`, [250]);
       extensions = reply.lines.map((l) => l.slice(4).toUpperCase());
@@ -234,7 +234,7 @@ function base64Lines(buf) {
  *
  * Structure depends on what is actually present, because an empty MIME part is
  * worse than no part: text only is a plain message, text plus HTML is
- * multipart/alternative, and attachments wrap whatever that produced in
+ * multipart/alternative and attachments wrap whatever that produced in
  * multipart/mixed.
  */
 function buildMessage({ from, to, subject, text, html, attachments = [], replyTo, domain }) {

@@ -6,8 +6,8 @@ const { format } = require("../server/money");
 /**
  * Email bodies.
  *
- * Nothing here shares the site's stylesheets, and that is deliberate. Mail
- * clients strip <style> blocks, ignore custom fonts, and several still lay out
+ * Nothing here shares the site's stylesheets and that is deliberate. Mail
+ * clients strip <style> blocks, ignore custom fonts and several still lay out
  * with tables — so these are built with inline styles and a table skeleton,
  * and every message has a real plain-text alternative rather than a
  * "view this in a browser" stub. The look follows the site's rules as far as

@@ -1,7 +1,7 @@
 /* --- Checkout -------------------------------------------------------------
    Same rules as the rest of the site: square corners, hairline rules, no
    shadow, one solid CTA. The summary is sticky on desktop so the total stays
-   in view while a long form is filled, and drops below the form on narrow
+   in view while a long form is filled and drops below the form on narrow
    screens where a sticky panel would eat the viewport.
    ------------------------------------------------------------------------- */
 
@@ -302,7 +302,7 @@ select.field { appearance: none; background-image: none; }
 
 /* --- Account -------------------------------------------------------------
    Four short lists rather than four screens. Each block is a hairline-ruled
-   band, and each row lays out as a grid so amounts and actions line up down
+   band and each row lays out as a grid so amounts and actions line up down
    the page instead of wandering with the text length.
    ------------------------------------------------------------------------- */
 

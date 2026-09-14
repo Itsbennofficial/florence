@@ -10,7 +10,7 @@ const money = require("../money");
  * about not having them. It is *not* configured merely because the environment
  * variables are set: `CHANGE_ME` is a truthy string and would sail through a
  * naive check, then fail at the provider with a 401 that looks like an outage.
- * So the key format is asserted, and until a well-formed key is present the
+ * So the key format is asserted and until a well-formed key is present the
  * sandbox provider runs instead and says so on the page.
  */
 
@@ -18,7 +18,7 @@ const API = "https://api.paystack.co";
 const TIMEOUT_MS = 15_000;
 
 /* --- Amounts --------------------------------------------------------------
-   Paystack takes the amount in the currency's *subunit*, and its subunit is
+   Paystack takes the amount in the currency's *subunit* and its subunit is
    not always ours. We model KES with 0 decimals because Kenyan prices are
    quoted in whole shillings — but Paystack expects KES in cents. Getting this
    wrong charges a hundredth of the order, so the exponent is explicit rather

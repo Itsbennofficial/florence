@@ -21,7 +21,7 @@ const paint = require("../../public/js/card-paint.js");
  *
  * Callers supply `resolveUpload(token) -> url` and `resolveSticker(id) -> url`
  * so the same markup can point at file:// paths or inlined data for a local
- * print render, or at HTTP routes for a browser preview, without this module
+ * print render or at HTTP routes for a browser preview, without this module
  * knowing or caring which. Nothing here emits a bare absolute path: a print
  * render runs from file:// with no server in front of it, where an absolute
  * URL resolves to nothing and the asset silently disappears.
@@ -70,7 +70,7 @@ function itemsByZone(doc, pageSlug) {
  * not array position.
  *
  * An empty box is kept in the document so it does not vanish while someone is
- * still working, and dropped here so it never reaches a preview or a print
+ * still working and dropped here so it never reaches a preview or a print
  * file as a blank rectangle.
  */
 function elementsOn(doc, pageSlug) {
@@ -148,7 +148,7 @@ function renderElement(element, { k, resolveUpload, resolveSticker, resolveQr = 
   const extra = paint.elementExtraStyle(element);
   if (extra) style.push(extra);
 
-  // The content sits in an inner box that does the clipping, and the outer box
+  // The content sits in an inner box that does the clipping and the outer box
   // carries the position and the rotation. The editor needs that split so its
   // resize handles — which hang outside the element — are not clipped away by
   // the element's own overflow; and because the editor and the print renderer
@@ -252,7 +252,7 @@ function renderPage(template, page, doc, {
     : "";
 
   // In print the page is wrapped in a sheet the size of trim + bleed, in the
-  // same paper colour, and the page itself stops clipping: the artwork's
+  // same paper colour and the page itself stops clipping: the artwork's
   // overdraw and anything the customer hung off the trim run on into the
   // bleed and the sheet clips at its edge. That is a real bleed rather than
   // a trim-sized card sitting on a white border, which is what the printer
@@ -343,7 +343,7 @@ function renderDocument(template, doc, {
   const ph = ((target ? target.height_mm : template.height_mm * k) + bleed * 2).toFixed(3);
 
   // body{margin:0} in both: the browser's default 8px margin is not part of
-  // the geometry the window or the @page size was computed from, and it
+  // the geometry the window or the @page size was computed from and it
   // shifted and cropped every preview by that much.
   const printCss = mode === "print"
     ? `@page{size:${pw}mm ${ph}mm;margin:0}

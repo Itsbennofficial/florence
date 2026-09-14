@@ -9,8 +9,8 @@ const smtp = require("./smtp");
 /**
  * Sending mail.
  *
- * Same shape as the payment provider, and for the same reason: the client has
- * not given us SMTP credentials yet, and a module that pretends to be
+ * Same shape as the payment provider and for the same reason: the client has
+ * not given us SMTP credentials yet and a module that pretends to be
  * configured when it is not will report an outage on the day it is first used
  * for real. So the transport is chosen by whether the settings *parse*, not by
  * whether the variables are set — and until they are, mail is written to disk

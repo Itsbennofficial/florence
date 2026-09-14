@@ -34,7 +34,7 @@ function newToken() {
   return crypto.randomBytes(24).toString("base64url");
 }
 
-/** Existing cart for this token, or a fresh one. Always returns {id, token, isNew}. */
+/** Existing cart for this token or a fresh one. Always returns {id, token, isNew}. */
 function getOrCreate(token) {
   if (token) {
     const found = findByToken.get(token);
@@ -56,7 +56,7 @@ const variantExists = db.prepare(
 );
 
 /**
- * Add to the cart, or raise the quantity if the same line is already in it.
+ * Add to the cart or raise the quantity if the same line is already in it.
  *
  * A line is identified by variant *and* design. Adding the same bouquet twice
  * raises its quantity; adding two differently designed cards of the same size
@@ -135,7 +135,7 @@ const LINES_SQL = `
  *
  * A line whose currency has no price row is returned with `unpriceable: true`
  * rather than silently dropped or counted as zero — the cart must not quietly
- * lose an item, and it must never total as though something were free.
+ * lose an item and it must never total as though something were free.
  */
 function summary(cartId, currency) {
   if (!cartId) return { lines: [], count: 0, subtotal_minor: 0, unpriceable: 0 };

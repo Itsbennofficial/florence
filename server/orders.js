@@ -58,7 +58,7 @@ const insertItem = db.prepare(`
  *
  * The quote is recomputed by the caller immediately before this runs and passed
  * in, so the amounts written are the amounts that were on screen. Everything
- * below happens in one transaction: an order with items but no total, or a cart
+ * below happens in one transaction: an order with items but no total or a cart
  * emptied against an order that was never written, are both worse than a failed
  * checkout.
  */
@@ -157,7 +157,7 @@ function load(id) {
 }
 
 /**
- * Look up an order for a customer. Both halves of the link must match, and the
+ * Look up an order for a customer. Both halves of the link must match and the
  * token is compared in constant time so a wrong token cannot be narrowed down
  * by timing.
  */
@@ -204,7 +204,7 @@ function logEvent({ orderId = null, provider, reference = "", event, status = ""
 /**
  * Settle a payment against its order.
  *
- * This is the only path that marks an order paid, and it is deliberately
+ * This is the only path that marks an order paid and it is deliberately
  * strict:
  *
  *   - the reference must name a payment we started, so an event for an unknown

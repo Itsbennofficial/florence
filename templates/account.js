@@ -9,7 +9,7 @@ const { format } = require("../server/money");
  * The customer's account.
  *
  * One page rather than a set of them: a flower shop's account has four short
- * lists in it, and splitting those across four screens would be more
+ * lists in it and splitting those across four screens would be more
  * navigation than content.
  */
 
@@ -52,7 +52,7 @@ function signIn({ email, error, sent }) {
                  trail: [{ label: "Home", href: "/" }, { label: "Sign in" }] })}
     <div class="wrap column">
       <p>
-        Your orders, your saved addresses, the cards you've designed, and any
+        Your orders, your saved addresses, the cards you've designed and any
         occasion reminders you've set — all in one place. Enter your email and
         we'll send a link that signs you in.
       </p>

@@ -5,7 +5,7 @@
  *
  * The customer uploads a short clip from the editor. It is checked with
  * ffprobe, transcoded by a queue job with ffmpeg (720p H.264 + AAC, faststart,
- * plus a poster frame), and stored in data/video by opaque token. A QR code
+ * plus a poster frame) and stored in data/video by opaque token. A QR code
  * printed on the back of the card points at /v/<token>, a public page that
  * plays it. The QR is drawn by the same renderer as the rest of the card, so
  * it is in the preview the customer approves and in the print file alike.
@@ -117,7 +117,7 @@ async function probe(file) {
 }
 
 /**
- * Accept an upload already written to `tmp`, check it, and queue the transcode.
+ * Accept an upload already written to `tmp`, check it and queue the transcode.
  * Returns the row; the caller serves its status while the job runs.
  */
 async function accept(tmp, { designId, filename = "video", enqueue }) {
@@ -149,7 +149,7 @@ async function accept(tmp, { designId, filename = "video", enqueue }) {
   insVideo.run(token, designId, String(filename).slice(0, 120), meta.duration,
                meta.width, meta.height, stat.size, qrSvg(publicUrl(token)));
   const row = selByToken.get(token);
-  // Keyed by token, not row id: SQLite reuses a deleted row's id, and the
+  // Keyed by token, not row id: SQLite reuses a deleted row's id and the
   // queue's dedupe key would then silently drop the job for a replacement.
   enqueue("video", { videoId: row.id }, { key: `video:${row.token}`, maxAttempts: 2 });
   return row;

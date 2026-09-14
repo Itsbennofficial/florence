@@ -1085,5 +1085,5 @@
     }
   },
   "_layouts_comment": "Every page offers 'as-designed' (its own `zones`, the default) plus the shapes named in its `layouts` list. Shapes hold geometry and constraints only; a template's colours and its own placeholder wording stay on the page.",
-  "_sizes_comment": "Trim sizes a card can be ordered at. A template gets every size whose aspect matches its own (portrait templates: A6/A5/A3 and the eCard; landscape ones: the postcard), and is listed under the matching format category. kes is the KES price; other currencies are converted."
+  "_sizes_comment": "Trim sizes a card can be ordered at. A template gets every size whose aspect matches its own (portrait templates: A6/A5/A3 and the eCard; landscape ones: the postcard) and is listed under the matching format category. kes is the KES price; other currencies are converted."
 }

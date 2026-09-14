@@ -409,7 +409,7 @@
 @media (max-width: 44rem) { .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-5) var(--sp-3); } }
 
 /* The tile is the card standing on a table: the rendered front, a hairline so
-   white papers still read as an object on a white page, and a soft shadow
+   white papers still read as an object on a white page and a soft shadow
    that deepens on hover. No frame, no colour block — the artwork is the tile. */
 .card-tile {
   display: grid;

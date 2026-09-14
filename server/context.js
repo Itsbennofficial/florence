@@ -99,7 +99,7 @@ function build(req, res) {
     cart: existing,
     cartCount: cart.count(existing?.id),
 
-    /** Create the cart on first write, and remember it on the client. */
+    /** Create the cart on first write and remember it on the client. */
     ensureCart() {
       if (this.cart) return this.cart;
       const created = cart.getOrCreate(cookies.cart);

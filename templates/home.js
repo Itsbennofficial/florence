@@ -13,7 +13,8 @@ function clipVideo(clip) {
 }
 
 function home({ content, featured, mustHaves = [], gallery, clips, hero, currency, cases = [],
-                reviews = [], reviewSummary = { n: 0, avg: null }, reviewNotice = false }) {
+                reviews = [], reviewSummary = { n: 0, avg: null }, reviewNotice = false,
+                reviewer = { account: null, canReviewFreely: false } }) {
   const h = content.home;
 
   return html`
@@ -214,8 +215,9 @@ function home({ content, featured, mustHaves = [], gallery, clips, hero, currenc
       <details class="review-toggle">
         <summary class="btn">${h.reviews.cta}</summary>
         <div class="review-toggle__body">
-          ${reviewForm({ values: { name: "", location: "", ordered: "", rating: 0, body: "", email: "" },
-                         errors: {}, back: "home" })}
+          ${reviewForm({ values: { name: "", location: "", ordered: "", rating: 0, body: "",
+                                   email: reviewer.account ? reviewer.account.email : "", order: "" },
+                         errors: {}, back: "home", signedIn: reviewer.canReviewFreely })}
         </div>
       </details>
     </div>

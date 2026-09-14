@@ -1,8 +1,8 @@
 /* --- Event work ----------------------------------------------------------
    Weddings, cakes, birthdays, airport welcomes and brand activations.
 
-   These pages are not the shop, and they are built differently on purpose:
-   nothing is priced, nothing is added to a cart, and the photographs are given
+   These pages are not the shop and they are built differently on purpose:
+   nothing is priced, nothing is added to a cart and the photographs are given
    room. The house rules still hold — square corners, hairlines, Oswald over
    Cabin, colour only from the pictures.
    ------------------------------------------------------------------------- */
@@ -72,8 +72,8 @@
 /* --- Service hero --------------------------------------------------------- */
 
 /* Same construction as the home hero: the photograph is taken out of flow so
-   it cannot set the height, and the section decides that for itself. A portrait
-   phone photograph is over two thousand pixels tall at this width, and left in
+   it cannot set the height and the section decides that for itself. A portrait
+   phone photograph is over two thousand pixels tall at this width and left in
    flow it pushes the title clean off the screen. */
 .work-hero {
   position: relative;

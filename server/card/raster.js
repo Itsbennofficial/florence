@@ -67,7 +67,7 @@ function fileUploadResolver(uploads) {
 
 /**
  * Stickers inlined as data URIs, so a print render from file:// is entirely
- * self-contained. Cached: the set is small, fixed, and read on every render.
+ * self-contained. Cached: the set is small, fixed and read on every render.
  */
 const stickerCache = new Map();
 

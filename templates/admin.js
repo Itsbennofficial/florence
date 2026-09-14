@@ -8,7 +8,7 @@ const { format, CURRENCIES, SUPPORTED } = require("../server/money");
 /**
  * The admin.
  *
- * Its own chrome, not the shop's: this is a tool, and dressing it in the
+ * Its own chrome, not the shop's: this is a tool and dressing it in the
  * storefront's typography would cost density that a working screen needs.
  * Same restraint though — square corners, hairlines, one accent, no colour
  * except where a state genuinely needs to be seen.

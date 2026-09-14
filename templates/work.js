@@ -6,7 +6,7 @@ const { pageHead } = require("./shop");
 const { field } = require("./checkout");
 
 /**
- * Florence's event work: weddings, cakes, birthdays, airport welcomes, and the
+ * Florence's event work: weddings, cakes, birthdays, airport welcomes and the
  * flowers made for named events.
  *
  * These pages are not the shop. Nothing here has a price or a cart — a wedding
@@ -82,7 +82,7 @@ function occasions({ services }) {
   return hub({
     title: "OCCASIONS",
     crumb: "Occasions",
-    subtitle: "The days people plan for, and the ones they don't. Everything here is quoted, not priced. Tell us what you're doing and we'll come back with a number.",
+    subtitle: "The days people plan for and the ones they don't. Everything here is quoted, not priced. Tell us what you're doing and we'll come back with a number.",
     services,
   });
 }
@@ -91,7 +91,7 @@ function workWithUs({ services, partners = [], quote }) {
   return hub({
     title: "WORK WITH US",
     crumb: "Work with us",
-    subtitle: "Brands, agencies and companies: the events we've dressed, the hampers and gifts we make to order, and a quote for anything else.",
+    subtitle: "Brands, agencies and companies: the events we've dressed, the hampers and gifts we make to order and a quote for anything else.",
     services: [...services, quote],
     extra: partners.length ? partnersBlock(partners) : "",
   });
@@ -291,7 +291,7 @@ function caseStudy({ category: c, brand, values = {}, errors = {}, sent = false 
  * What each occasion actually needs to be asked.
  *
  * A wedding needs a venue and a guest count; an airport welcome needs a flight
- * and a name for the ribbon, and asking it for a venue would be daft. So the
+ * and a name for the ribbon and asking it for a venue would be daft. So the
  * form is per occasion rather than one form with half its fields greyed out.
  */
 const FIELDS = {
@@ -323,12 +323,12 @@ const FIELDS = {
   graduations: [
     ["event_date", "Graduation date", "date"],
     ["venue", "University or venue", "text"],
-    ["guests", "Who it's for, and their colours", "text"],
+    ["guests", "Who it's for and their colours", "text"],
   ],
   corporate: [
     ["event_date", "Date you need them by", "date"],
     ["venue", "Company and delivery address", "text"],
-    ["guests", "How many, and a budget per head", "text"],
+    ["guests", "How many and a budget per head", "text"],
   ],
   "custom-flowers": [
     ["event_date", "Date you need them", "date"],
@@ -343,7 +343,7 @@ const FIELDS = {
   quote: [
     ["event_date", "Date", "date"],
     ["venue", "Where", "text"],
-    ["guests", "How many, or how much", "text"],
+    ["guests", "How many or how much", "text"],
   ],
 };
 
@@ -360,7 +360,7 @@ const REQUESTS = {
     title: "Custom flowers",
     crumb: [{ label: "Flowers", href: "/collections" }, { label: "Custom" }],
     kicker: "Made to your brief",
-    lede: "Tell us the colours, the size, the occasion and the budget, and we'll build the arrangement around it.",
+    lede: "Tell us the colours, the size, the occasion and the budget and we'll build the arrangement around it.",
     points: [
       "Any colour story, any size, wrapped or boxed",
       "A photograph you've seen: send it and we'll match it",
@@ -378,7 +378,7 @@ const REQUESTS = {
     title: "Custom card",
     crumb: [{ label: "Cards", href: "/cards" }, { label: "Custom" }],
     kicker: "Written and printed for you",
-    lede: "Give us your specifications and the message you want inside, and we'll design, print and send the card, on its own or with flowers.",
+    lede: "Give us your specifications and the message you want inside and we'll design, print and send the card, on its own or with flowers.",
     points: [
       "Your words, written out by us and printed on card",
       "A6, A5, A3 or postcard, in any of our papers",
@@ -386,8 +386,8 @@ const REQUESTS = {
       "Or design it yourself, free, in the card studio",
     ],
     enquiry_heading: "Tell us about the card",
-    message_label: "The message, and how you'd like it to look",
-    message_hint: "Write the message exactly as you want it printed. Then colours, style, and anything else we should know.",
+    message_label: "The message and how you'd like it to look",
+    message_hint: "Write the message exactly as you want it printed. Then colours, style and anything else we should know.",
     aside: { label: "Design it yourself instead", href: "/cards" },
   },
   quote: {

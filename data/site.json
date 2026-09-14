@@ -169,7 +169,7 @@
       ]
     },
     "intro": {
-      "body": "Tired flowers wrapped in cellophane? Not here. Florence builds arrangements worth photographing: fresh, styled and delivered the same day across Nairobi. Send them to someone, or keep them for yourself.",
+      "body": "Tired flowers wrapped in cellophane? Not here. Florence builds arrangements worth photographing: fresh, styled and delivered the same day across Nairobi. Send them to someone or keep them for yourself.",
       "ctas": [
         {
           "label": "Send flowers",
@@ -243,11 +243,11 @@
         },
         {
           "q": "Can I add a personalised card?",
-          "a": "Yes. Send us your specifications and the message you want written, and we will make the card and include it with the delivery. You can also design one yourself in the card studio."
+          "a": "Yes. Send us your specifications and the message you want written and we will make the card and include it with the delivery. You can also design one yourself in the card studio."
         },
         {
           "q": "Do you deliver outside Nairobi?",
-          "a": "Yes. Outside Nairobi we send orders with Wells Fargo courier. Transport is priced separately because the package is perishable, and we will confirm the cost before anything leaves."
+          "a": "Yes. Outside Nairobi we send orders with Wells Fargo courier. Transport is priced separately because the package is perishable and we will confirm the cost before anything leaves."
         }
       ]
     },
@@ -274,7 +274,7 @@
     }
   },
   "footer": {
-    "mission": "We think buying flowers should be a joy, not an errand. Send them to someone you love, or to yourself, because you deserve them too.",
+    "mission": "We think buying flowers should be a joy, not an errand. Send them to someone you love or to yourself, because you deserve them too.",
     "columns": [
       {
         "heading": "Shop",

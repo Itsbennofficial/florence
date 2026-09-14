@@ -21,7 +21,7 @@ function initReveal() {
   };
 
   // threshold stays 0: the negative bottom margin is already the "reveal a bit
-  // after it enters" rule, and pairing it with a ratio threshold double-gates
+  // after it enters" rule and pairing it with a ratio threshold double-gates
   // short sections near the fold so they never reveal at all.
   const io = new IntersectionObserver(
     (entries) => {
@@ -169,7 +169,7 @@ function initCountdown() {
 }
 
 /* --- Mobile drawer -------------------------------------------------------
-   Opens the off-canvas menu, traps focus inside it while open, and restores
+   Opens the off-canvas menu, traps focus inside it while open and restores
    focus to the trigger on close. Escape and the scrim both close it.
    ------------------------------------------------------------------------- */
 

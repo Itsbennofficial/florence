@@ -2,13 +2,13 @@
   "_comment": "The card shop's taxonomy. Occasions are what people search for; formats are how a card is made; traits cut across both. Order here is display order. A template's categories are listed on the template itself (card_designs.json / card_templates.json).",
 
   "occasions": [
-    { "slug": "birthday",        "title": "Birthday",        "blurb": "For the day itself, and the week around it." },
+    { "slug": "birthday",        "title": "Birthday",        "blurb": "For the day itself and the week around it." },
     { "slug": "anniversary",     "title": "Anniversary",     "blurb": "Another year of the two of you." },
     { "slug": "wedding",         "title": "Wedding",         "blurb": "For the couple, from everyone who was there." },
     { "slug": "engagement",      "title": "Engagement",      "blurb": "They said yes. Say something back." },
     { "slug": "new-baby",        "title": "New Baby",        "blurb": "Small person, big news." },
     { "slug": "new-home",        "title": "New Home",        "blurb": "Keys in hand, boxes everywhere." },
-    { "slug": "new-job",         "title": "New Job",         "blurb": "First day, corner office, or just a raise." },
+    { "slug": "new-job",         "title": "New Job",         "blurb": "First day, corner office or just a raise." },
     { "slug": "congratulations", "title": "Congratulations", "blurb": "Whatever it was, they did it." },
     { "slug": "graduation",      "title": "Graduation",      "blurb": "Cap, gown and the rest of their life." },
     { "slug": "thank-you",       "title": "Thank You",       "blurb": "Two words that go further on paper." },

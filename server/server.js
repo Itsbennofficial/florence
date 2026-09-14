@@ -244,13 +244,14 @@ function routeHome(req, res, url, ctx) {
       reviews: reviews.approved(6),
       reviewSummary: reviews.summary(),
       reviewNotice: url.searchParams.get("notice") === "review_thanks",
+      reviewer: reviewer(ctx),
     }),
   }));
 }
 
 /* --- Reviews -------------------------------------------------------------- */
 
-const EMPTY_REVIEW = { name: "", location: "", ordered: "", rating: 0, body: "", email: "" };
+const EMPTY_REVIEW = { name: "", location: "", ordered: "", rating: 0, body: "", email: "", order: "" };
 
 function reviewValues(form) {
   const clean = (k, max) => String(form.get(k) || "")
@@ -262,18 +263,29 @@ function reviewValues(form) {
     rating: Number(form.get("rating")) || 0,
     body: clean("body", reviews.BODY_MAX),
     email: clean("email", 320),
+    order: clean("order", 20).toUpperCase(),
   };
 }
 
+/** Who may review right now: a signed-in account with a paid order needs no order number. */
+function reviewer(ctx) {
+  const acc = currentAccount(ctx);
+  if (!acc) return { account: null, canReviewFreely: false };
+  return { account: acc, canReviewFreely: Boolean(reviews.orderFor({ accountId: acc.id })) };
+}
+
 function renderReviews(res, url, ctx, extra = {}) {
+  const who = reviewer(ctx);
   sendHtml(res, layout({
     ...shell(ctx, url),
     title: "Reviews",
-    description: "What people say about Florence, and where to say it.",
+    description: "What people say about Florence and where to say it.",
     body: contentTpl.reviewsPage({
       reviews: reviews.approved(60),
       summary: reviews.summary(),
-      values: EMPTY_REVIEW, errors: {}, sent: false,
+      values: { ...EMPTY_REVIEW, email: who.account ? who.account.email : "" },
+      errors: {}, sent: false,
+      signedIn: who.canReviewFreely,
       ...extra,
     }),
   }));
@@ -287,19 +299,38 @@ async function routeReviewSubmit(req, res, url, ctx) {
   const form = await readForm(req);
   if (!form) return redirect(res, "/reviews");
   const values = reviewValues(form);
-  const errors = reviews.validate(values);
+  const who = reviewer(ctx);
+  const errors = reviews.validate(values, { signedIn: who.canReviewFreely });
   // Bots fill the hidden field; they get the thank-you and nothing is stored.
   const trapped = String(form.get("company") || "").length > 0;
+
+  // The purchase check. Only customers with a paid order may review and
+  // each order is reviewed once.
+  let order = null;
+  if (!Object.keys(errors).length && !trapped) {
+    order = reviews.orderFor({
+      accountId: who.account ? who.account.id : null,
+      email: values.email, orderRef: values.order,
+    });
+    if (!order) {
+      errors.order = who.account
+        ? "We couldn't find a paid order under this account or that number and email."
+        : "We couldn't match that order number to that email. Check your confirmation email.";
+    } else if (reviews.alreadyReviewed(order.id)) {
+      errors.order = `Order ${order.public_id} already has a review. Thank you!`;
+    }
+  }
   if (Object.keys(errors).length && !trapped) {
     return renderReviews(res, url, ctx, { values, errors });
   }
   if (!trapped) {
-    const saved = reviews.create(values);
+    const saved = reviews.create(values, order.id);
     jobs.sendMail({
       to: config.brand.email,
       subject: `New review from ${values.name} (${values.rating}/5)`,
       text: [
         `${values.name}${values.location ? `, ${values.location}` : ""} left a ${values.rating}-star review.`,
+        `Order: ${order.public_id}`,
         values.ordered ? `Ordered: ${values.ordered}` : "",
         "",
         values.body,
@@ -465,7 +496,7 @@ function routeCardsIndex(req, res, url, ctx) {
   const templates = q.cardTemplates(ctx.currency);
   const categories = q.cardCategories();
   // Group once in memory rather than one query per rail: 49 templates and a
-  // handful of categories is nothing, and it keeps the hub to two queries.
+  // handful of categories is nothing and it keeps the hub to two queries.
   const links = q.cardTemplateCategoryLinks();
   const bySlug = new Map(templates.map((t) => [t.slug, t]));
   const byCategory = {};
@@ -593,7 +624,7 @@ function routeCardEditor(req, res, url, ctx, slug) {
   }));
 }
 
-/** Load the design named by the cookie for this template, or null. */
+/** Load the design named by the cookie for this template or null. */
 function designFor(ctx, slug) {
   const design = designs.load(ctx.cookies[`${DESIGN_COOKIE}_${slug}`]);
   return design && design.template_slug === slug ? design : null;
@@ -812,7 +843,7 @@ function routeCardGroupGet(req, res, url, ctx, slug) {
 }
 
 /**
- * The owner's controls: open or close signing, drop a signature, and lay the
+ * The owner's controls: open or close signing, drop a signature and lay the
  * signatures onto the card. Only the design cookie's holder gets here; the
  * signing link never does.
  */
@@ -893,7 +924,7 @@ async function routeCardPreview(req, res, url, ctx, slug) {
 
   const body = await readJson(req);
   // Resolved against whichever document is about to be rendered — the one just
-  // posted, or the stored one.
+  // posted or the stored one.
   const source = (body && body.doc) || design.doc;
   const template = q.cardTemplate(slug, cardModel.layoutChoices(source));
   if (!template) return sendJson(res, { error: "no_design" }, 404);
@@ -931,7 +962,7 @@ async function routeCardPreview(req, res, url, ctx, slug) {
  *
  * Paystack the moment well-formed keys are present, the sandbox until then.
  * Chosen per request rather than once at boot so adding the keys and
- * restarting is the whole deployment step, and so the admin can see the reason
+ * restarting is the whole deployment step and so the admin can see the reason
  * a live provider was refused.
  */
 function paymentProvider() {
@@ -971,9 +1002,9 @@ function renderCheckout(res, url, ctx, { quote, values, errors, problem }) {
 /**
  * Start the form off with what we already know.
  *
- * A signed-in customer gets their name and email, and the most recent address
+ * A signed-in customer gets their name and email and the most recent address
  * they saved for each group. Most recent rather than a chooser: this is a
- * starting point they can type over, and a list of radio buttons above every
+ * starting point they can type over and a list of radio buttons above every
  * address block would cost more attention than it saves.
  */
 function prefillFor(ctx, quote) {
@@ -993,7 +1024,7 @@ function prefillFor(ctx, quote) {
 
 /**
  * Save the addresses the customer ticked. Runs after the order is written, so
- * a failure here cannot cost them the order — it is a convenience, and it
+ * a failure here cannot cost them the order — it is a convenience and it
  * reports rather than throws.
  */
 function saveTickedAddresses(ctx, checked) {
@@ -1029,7 +1060,7 @@ function routeCheckout(req, res, url, ctx) {
 /**
  * Two intents arrive at this one endpoint. "quote" re-prices the basket with
  * the zone or country just chosen and renders the form again — that is what
- * makes the shipping total update without JavaScript, and the enhancement
+ * makes the shipping total update without JavaScript and the enhancement
  * simply submits it on change. "pay" is the real submission.
  */
 async function routeCheckoutSubmit(req, res, url, ctx) {
@@ -1071,7 +1102,7 @@ function quoteProblem(quote, currency) {
     return `Something in your cart isn't priced in ${currency}. Switch currency or remove it.`;
   }
   // Name the group that is holding things up. "Choose a destination" is no
-  // help when what is missing is a Nairobi delivery zone, and a rate we cannot
+  // help when what is missing is a Nairobi delivery zone and a rate we cannot
   // convert is a different problem again from one that has not been picked.
   const stuck = quote.groups.filter((g) => g.charged && g.fee === null);
   const unpriced = stuck.filter((g) => g.choice);
@@ -1226,7 +1257,7 @@ async function routeCheckoutReturn(req, res, url, ctx) {
 }
 
 /**
- * The webhook, and the only thing that is trusted to move money.
+ * The webhook and the only thing that is trusted to move money.
  *
  * The signature is checked against the raw bytes before the body is parsed,
  * and an event that does not verify is logged and answered 401 — never acted
@@ -1275,7 +1306,7 @@ async function routePaystackWebhook(req, res) {
     }
   }
 
-  // Always acknowledge a verified webhook, or it will be redelivered.
+  // Always acknowledge a verified webhook or it will be redelivered.
   return sendJson(res, { received: true });
 }
 
@@ -1434,7 +1465,7 @@ async function routeContactSubmit(req, res, url, ctx) {
   }
 
   // Bots fill the hidden field. Answer exactly as we would a real message, so
-  // a bot learns nothing from the response, and send nothing.
+  // a bot learns nothing from the response and send nothing.
   const trapped = String(form.get("company") || "").length > 0;
 
   if (Object.keys(errors).length && !trapped) {
@@ -1773,7 +1804,7 @@ const routeAdminPrint = guarded((req, res, url) => {
 /**
  * Hand the printer a PDF.
  *
- * Streamed from outside the docroot by token, and served as an attachment so
+ * Streamed from outside the docroot by token and served as an attachment so
  * a click saves the file rather than opening a viewer over the queue.
  */
 const routeAdminPrintFile = guarded((req, res, url, ctx, token) => {
@@ -1809,7 +1840,7 @@ const routeAdminPrintQueueOne = guarded(async (req, res, url) => {
  * Throw a rendered file away and make it again.
  *
  * Both the print_files row and the job have to go: the handler returns early
- * when a row already exists, and the queue's dedupe key would refuse a second
+ * when a row already exists and the queue's dedupe key would refuse a second
  * enqueue of the same key.
  */
 const routeAdminPrintRerender = guarded(async (req, res, url) => {
@@ -2057,7 +2088,7 @@ function routeWorkWithUs(req, res, url, ctx) {
   }));
 }
 
-/** Pages with no photography yet, and the product whose picture leads them meanwhile. */
+/** Pages with no photography yet and the product whose picture leads them meanwhile. */
 const BORROWED_HERO = { corporate: "florence-luxe-box", graduations: "sunlit-garden" };
 
 /** What the corporate page shows in place of photography until some arrives. */
@@ -2117,7 +2148,7 @@ const routeWorkBrand = workUnder("/work-with-us");
  * An enquiry about a service.
  *
  * Stored *and* emailed. The email is how the team hears about it today; the
- * row is so that an email which bounces, or is filed into the wrong folder, is
+ * row is so that an email which bounces or is filed into the wrong folder, is
  * not an enquiry lost — and this is the top of the funnel for the most
  * valuable work the business does.
  */
@@ -2422,7 +2453,7 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(config.port, config.host, () => {
   console.log(`[florence] listening on http://${config.host}:${config.port} (${config.env})`);
-  // The queue runs inside the web process: this is one small site, and a
+  // The queue runs inside the web process: this is one small site and a
   // separate worker would double the deployment for no benefit. The timer is
   // unref'd, so it never delays a shutdown.
   queue.startWorker();

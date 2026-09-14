@@ -8,7 +8,7 @@ const { config } = require("./config");
 /**
  * SQLite via node:sqlite — no external dependency, but with real transactions.
  * Deliberately not a JSON file store: this database holds money, uploads and
- * print jobs, and must be safe to read while the service is running.
+ * print jobs and must be safe to read while the service is running.
  */
 
 fs.mkdirSync(path.dirname(config.dbPath), { recursive: true });
@@ -94,7 +94,7 @@ const MIGRATIONS = [
     name: "002-fx-and-carts",
     up: `
       -- Latest known rate from the base currency to each other currency.
-      -- Refreshed on a timer; a request never blocks on a rate fetch, and a
+      -- Refreshed on a timer; a request never blocks on a rate fetch and a
       -- stale row is always preferred over no row at all.
       CREATE TABLE fx_rates (
         currency    TEXT PRIMARY KEY,
@@ -105,7 +105,7 @@ const MIGRATIONS = [
 
       -- Server-side cart, addressed by an opaque cookie token. Lines store the
       -- variant and quantity only, never a price: switching currency must
-      -- re-price the cart, and the amount charged is snapshotted at order time.
+      -- re-price the cart and the amount charged is snapshotted at order time.
       CREATE TABLE carts (
         id          INTEGER PRIMARY KEY,
         token       TEXT NOT NULL UNIQUE,
@@ -139,7 +139,7 @@ const MIGRATIONS = [
       -- 'photo' is a photograph of the product. 'info' is an information
       -- graphic — a price list or a menu card. An 'info' image must never be
       -- used as a shop card or collection cover: those are shown alongside a
-      -- converted price, and a graphic with KSH figures printed on it
+      -- converted price and a graphic with KSH figures printed on it
       -- contradicts the price next to it for every non-KES visitor.
       ALTER TABLE product_images ADD COLUMN role TEXT NOT NULL DEFAULT 'photo';
     `,
@@ -173,14 +173,14 @@ const MIGRATIONS = [
         template_id  INTEGER NOT NULL REFERENCES card_templates(id) ON DELETE CASCADE,
         slug         TEXT NOT NULL,          -- front | inside-left | inside-right | back
         label        TEXT NOT NULL,
-        background   TEXT NOT NULL DEFAULT '',  -- JSON srcset, or '' for plain
+        background   TEXT NOT NULL DEFAULT '',  -- JSON srcset or '' for plain
         background_color TEXT NOT NULL DEFAULT '#ffffff',
         editable     INTEGER NOT NULL DEFAULT 1,
         sort_order   INTEGER NOT NULL DEFAULT 0,
         UNIQUE (template_id, slug)
       );
 
-      -- A placeholder the customer fills: text, a photo, or a sticker. Position
+      -- A placeholder the customer fills: text, a photo or a sticker. Position
       -- is in mm from the page's top-left, so a zone means the same thing on
       -- screen and on paper.
       CREATE TABLE card_zones (
@@ -203,7 +203,7 @@ const MIGRATIONS = [
 
       -- A customer's design. doc is the whole design as JSON — never canvas
       -- pixels — so undo/redo is a stack of these, re-rendering is
-      -- deterministic, and the print file can be regenerated at any resolution
+      -- deterministic and the print file can be regenerated at any resolution
       -- long after the order.
       CREATE TABLE card_designs (
         id           INTEGER PRIMARY KEY,
@@ -240,7 +240,7 @@ const MIGRATIONS = [
       -- cart_items carried UNIQUE(cart_id, variant_id), which is right for an
       -- ordinary product (adding it again should raise the quantity) but wrong
       -- for a personalised card: two cards of the same design and size are two
-      -- different cards, and must be two lines.
+      -- different cards and must be two lines.
       --
       -- SQLite cannot drop a table constraint, so the table is rebuilt. The
       -- replacement is a unique index over COALESCE(design_id, 0): lines
@@ -273,7 +273,7 @@ const MIGRATIONS = [
       -- How a line actually reaches its recipient. A basket can mix all four,
       -- so shipping is resolved per group rather than once per order: a bouquet
       -- is couriered inside Nairobi, a printed card is posted (possibly abroad),
-      -- an eCard is emailed, and a stay is booked rather than delivered.
+      -- an eCard is emailed and a stay is booked rather than delivered.
       --
       -- Fees are held in the base currency and derived into the others by the
       -- same FX + rounding path as product prices, so a delivery fee never
@@ -288,8 +288,8 @@ const MIGRATIONS = [
       );
 
       -- Postage for printed cards. 'countries' is a JSON array of ISO-3166
-      -- alpha-2 codes, or the string "*" for the catch-all band. Exactly one
-      -- band must be the catch-all, or a destination we have not listed would
+      -- alpha-2 codes or the string "*" for the catch-all band. Exactly one
+      -- band must be the catch-all or a destination we have not listed would
       -- have no postage at all.
       CREATE TABLE postage_bands (
         code        TEXT PRIMARY KEY,
@@ -327,7 +327,7 @@ const MIGRATIONS = [
         payment_state TEXT NOT NULL DEFAULT 'unpaid',
                       -- unpaid | authorizing | paid | failed | refunded
 
-        -- What the customer saw, and what we actually charge. These differ
+        -- What the customer saw and what we actually charge. These differ
         -- whenever the presentment currency cannot be settled: the customer
         -- browses in GBP and the card is debited in USD.
         currency          TEXT NOT NULL,
@@ -408,7 +408,7 @@ const MIGRATIONS = [
       CREATE INDEX idx_payments_order ON payments(order_id);
 
       -- A cart is emptied by pointing it at the order it became, rather than
-      -- by deleting its rows: an abandoned payment can then be resumed, and a
+      -- by deleting its rows: an abandoned payment can then be resumed and a
       -- double submit finds the order instead of building a second one.
       ALTER TABLE carts ADD COLUMN order_id INTEGER REFERENCES orders(id);
     `,
@@ -419,7 +419,7 @@ const MIGRATIONS = [
       -- Work that must not happen on the request path: sending mail, rendering
       -- a print PDF, delivering an eCard on its send date. One table for all
       -- of it, because they share every property that matters — they retry,
-      -- they back off, they must not run twice, and a failure has to be
+      -- they back off, they must not run twice and a failure has to be
       -- visible afterwards rather than lost to a log line.
       CREATE TABLE jobs (
         id           INTEGER PRIMARY KEY,
@@ -442,7 +442,7 @@ const MIGRATIONS = [
       CREATE INDEX idx_jobs_kind ON jobs(kind, status, created_at DESC);
 
       -- A rendered print file. Kept rather than regenerated on demand so the
-      -- printer downloads the exact bytes that were approved, and so a
+      -- printer downloads the exact bytes that were approved and so a
       -- re-render after a font or CSS change cannot silently differ.
       CREATE TABLE print_files (
         id            INTEGER PRIMARY KEY,
@@ -461,7 +461,7 @@ const MIGRATIONS = [
   {
     name: "008-accounts",
     up: `
-      -- Accounts hold no password, and there is nothing here to store one in.
+      -- Accounts hold no password and there is nothing here to store one in.
       -- Signing in is a link sent to the address, which is the same proof a
       -- password reset would give and one fewer secret to leak. It also means
       -- this site never handles a credential.
@@ -535,7 +535,7 @@ const MIGRATIONS = [
     name: "009-admin",
     up: `
       -- Admin sessions are their own table, not a flag on a customer session.
-      -- A customer account and staff access are different things, and one
+      -- A customer account and staff access are different things and one
       -- should never be reachable by escalating the other.
       CREATE TABLE admin_sessions (
         id           INTEGER PRIMARY KEY,
@@ -556,7 +556,7 @@ const MIGRATIONS = [
       CREATE INDEX idx_admin_attempts ON admin_attempts(prefix, at);
 
       -- Every state change made by hand, with what it was before. Orders hold
-      -- money and promises; "who marked this fulfilled, and when" needs an
+      -- money and promises; "who marked this fulfilled and when" needs an
       -- answer that does not depend on anyone remembering.
       CREATE TABLE admin_actions (
         id         INTEGER PRIMARY KEY,
@@ -578,10 +578,10 @@ const MIGRATIONS = [
     name: "010-card-layouts",
     up: `
       -- A layout is one arrangement of a page's zones. A page has several, the
-      -- customer picks one, and the design records which — so "Layouts" is a
+      -- customer picks one and the design records which — so "Layouts" is a
       -- choice between zone sets rather than a transform applied to a single
       -- set. That matters because a design's items reference zones by id: two
-      -- layouts are two different sets of ids, and switching is therefore an
+      -- layouts are two different sets of ids and switching is therefore an
       -- explicit, checkable operation rather than a silent re-flow.
       CREATE TABLE card_layouts (
         id          INTEGER PRIMARY KEY,
@@ -630,18 +630,18 @@ const MIGRATIONS = [
     name: "012-work",
     up: `
       -- Florence's event work: weddings, wedding cakes, birthdays, airport
-      -- welcomes, and the floral accessories made for named events.
+      -- welcomes and the floral accessories made for named events.
       --
       -- Deliberately not products. None of this has a price on a shelf — a
-      -- wedding is quoted, and a brand activation is scoped — so modelling it
+      -- wedding is quoted and a brand activation is scoped — so modelling it
       -- as variants and prices would force a number where the business does
-      -- not have one, and put an "Add to cart" on a thing you cannot buy that
+      -- not have one and put an "Add to cart" on a thing you cannot buy that
       -- way. It is a body of work with an enquiry attached.
       CREATE TABLE work_categories (
         slug        TEXT PRIMARY KEY,
         title       TEXT NOT NULL,
         -- 'service' has its own page and an enquiry form. 'case' is a named
-        -- job shown as proof, and is what the home page's case carousel and
+        -- job shown as proof and is what the home page's case carousel and
         -- the events page draw on.
         kind        TEXT NOT NULL DEFAULT 'service',
         kicker      TEXT NOT NULL DEFAULT '',
@@ -675,7 +675,7 @@ const MIGRATIONS = [
       CREATE UNIQUE INDEX idx_work_images ON work_images(category, sort_order);
 
       -- An enquiry about a service. Kept rather than only emailed: an email
-      -- that bounces or is filed wrongly is an enquiry lost, and this is the
+      -- that bounces or is filed wrongly is an enquiry lost and this is the
       -- top of the funnel for the most valuable work the business does.
       CREATE TABLE enquiries (
         id          INTEGER PRIMARY KEY,
@@ -781,7 +781,7 @@ const MIGRATIONS = [
       -- Video message cards: a clip the customer uploads, transcoded in the
       -- background, played from a public page that a QR code printed on the
       -- back of the card points at. Files live in data/video, outside the
-      -- docroot, and are served by token like customer photos.
+      -- docroot and are served by token like customer photos.
       CREATE TABLE card_videos (
         id          INTEGER PRIMARY KEY,
         token       TEXT NOT NULL UNIQUE,
@@ -805,7 +805,7 @@ const MIGRATIONS = [
     name: "019-work-sections-reviews",
     up: `
       -- The event work now lives under two menus: Occasions (weddings,
-      -- birthdays, graduations, airport pickups) for people, and Work With Us
+      -- birthdays, graduations, airport pickups) for people and Work With Us
       -- (partnerships, corporate) for brands. The section decides the URL a
       -- category is served at; the slug stays unique across both.
       ALTER TABLE work_categories ADD COLUMN section TEXT NOT NULL DEFAULT 'occasions';
@@ -825,6 +825,16 @@ const MIGRATIONS = [
         created_at  TEXT NOT NULL DEFAULT (datetime('now'))
       );
       CREATE INDEX idx_reviews_status ON reviews(status, created_at DESC);
+    `,
+  },
+  {
+    name: "020-reviews-need-an-order",
+    up: `
+      -- A review is written against a paid order: by the signed-in account
+      -- that placed it, or by quoting the order number with the email it was
+      -- placed under. One review per order.
+      ALTER TABLE reviews ADD COLUMN order_id INTEGER REFERENCES orders(id) ON DELETE SET NULL;
+      CREATE UNIQUE INDEX idx_reviews_order ON reviews(order_id) WHERE order_id IS NOT NULL;
     `,
   },
 ];

@@ -465,7 +465,7 @@
 
 .ed-layout__zone { position: absolute; }
 /* Text reads as ruled lines, a photo as a solid block, a sticker as a disc —
-   distinguishable without a key, and without colour. */
+   distinguishable without a key and without colour. */
 .ed-layout__zone--text {
   background: repeating-linear-gradient(
     to bottom,
@@ -489,7 +489,7 @@
 /* --- Free elements -------------------------------------------------------
    The element itself is drawn by card.css, exactly as the print renderer
    draws it. Everything here is editor chrome layered on top: an outline to
-   show what is selected, handles to grab, and a placeholder for a box with
+   show what is selected, handles to grab and a placeholder for a box with
    nothing in it yet.
    ------------------------------------------------------------------------- */
 
@@ -532,7 +532,7 @@ body.is-dragging .ed-el { cursor: grabbing; }
 
 /* --- Selection frame ----------------------------------------------------
    Its own node above every element, so the handles are never covered by
-   something stacked higher. It mirrors the element's box and rotation, and it
+   something stacked higher. It mirrors the element's box and rotation and it
    is transparent to the pointer except where a handle is.
    ------------------------------------------------------------------------- */
 
@@ -753,7 +753,7 @@ body.is-dragging .ed-el { cursor: grabbing; }
 }
 .ed-idea:hover { border-color: var(--c-fg); }
 
-/* A drawing in pen mode: a dotted edge to show where the pen works, and a
+/* A drawing in pen mode: a dotted edge to show where the pen works and a
    crosshair so the hand knows it is drawing rather than dragging. */
 .ed-el.is-pen { cursor: crosshair; outline: 1px dashed var(--c-fg-muted); outline-offset: 2px; }
 .ed-el.is-pen .card-el__body { touch-action: none; }

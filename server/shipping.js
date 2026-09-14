@@ -5,11 +5,11 @@ const money = require("./money");
 const fx = require("./fx");
 
 /**
- * How a basket reaches its recipients, and what that costs.
+ * How a basket reaches its recipients and what that costs.
  *
  * A Florence basket is not one shipment. A bouquet is couriered inside
  * Nairobi, a printed card goes into the post (possibly to another continent),
- * an eCard is emailed, and a date-night stay is booked rather than delivered.
+ * an eCard is emailed and a date-night stay is booked rather than delivered.
  * So the cart is split into *fulfilment groups*, each of which asks the
  * customer for what it actually needs and carries its own fee. Charging one
  * flat delivery fee across a mixed basket would be wrong in both directions.
@@ -93,7 +93,7 @@ const rateStmt = db.prepare(
  * A shipping fee in the visitor's currency.
  *
  * Returns null rather than 0 when no rate exists. A missing fee is not a free
- * delivery, and the checkout refuses to price a group it cannot cost — the same
+ * delivery and the checkout refuses to price a group it cannot cost — the same
  * rule the cart already applies to an unpriceable product line.
  */
 function feeFor(kind, code, currency) {
@@ -196,7 +196,7 @@ const NOT_COUNTRIES = new Set(["EU", "EZ", "UN", "QO", "XA", "XB", "ZZ"]);
 /**
  * Every destination we will post to, named and already matched to its band.
  * Built from ICU rather than a hand-typed list, so the select cannot drift out
- * of date, and matched here rather than in the template so the price the
+ * of date and matched here rather than in the template so the price the
  * customer is shown is the price the server will charge.
  */
 const DESTINATIONS = (() => {

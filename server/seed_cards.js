@@ -1,7 +1,7 @@
 "use strict";
 
 /**
- * Seed the card templates, their pages and zones, and the products/variants
+ * Seed the card templates, their pages and zones and the products/variants
  * that price them. Idempotent: re-running refreshes layouts in place.
  *
  * Card sizes are ordinary product variants, so multi-currency pricing, the
@@ -187,7 +187,7 @@ function seedCards() {
 
       // The template's own trim: the shared reference unless it says otherwise
       // (postcards are landscape). It is offered at every size of the same
-      // aspect, and listed under each of those sizes' format categories.
+      // aspect and listed under each of those sizes' format categories.
       const w = t.w_mm || ref.w;
       const h = t.h_mm || ref.h;
       const aspect = w > h ? "landscape" : "portrait";
@@ -231,7 +231,7 @@ function seedCards() {
         // only — the colours and the wording stay with the template.
         //
         // A page with no zones of its own gets no "as designed" layout: it
-        // would be an empty duplicate of "blank", and offering the same thing
+        // would be an empty duplicate of "blank" and offering the same thing
         // twice under two names is worse than offering it once.
         const own = p.zones || [];
         if (own.length) writeLayout(pageId, "as-designed", "As designed", true, 0, own);

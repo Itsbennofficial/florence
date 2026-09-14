@@ -11,7 +11,7 @@ const shipping = require("./shipping");
  * table would put the new site out of step with what they actually charge.
  *
  * Postage bands are new. Fees are per order rather than per card: the marginal
- * cost of a second card in the same envelope is nil, and charging twice for it
+ * cost of a second card in the same envelope is nil and charging twice for it
  * is the kind of thing that loses the second card from the basket.
  */
 
@@ -37,9 +37,9 @@ const ZONES = [
 ];
 
 /**
- * `countries` is a JSON array, or "*" for the catch-all. Exactly one band must
+ * `countries` is a JSON array or "*" for the catch-all. Exactly one band must
  * be the catch-all: a destination we have not listed still has to cost
- * something, or the basket ships for free by accident.
+ * something or the basket ships for free by accident.
  */
 const BANDS = [
   {

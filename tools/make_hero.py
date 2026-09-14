@@ -5,7 +5,7 @@ tall portrait lands on the dresses, not the faces.
 
 The source is the client's photograph from The Alternative (Alt Air Vol. 3):
 two guests in Florence flower crowns, 1426x2000. Nothing is upscaled — the
-largest wide rendition is the source width, and the browser scales from there
+largest wide rendition is the source width and the browser scales from there
 on very wide screens."""
 import hashlib, json, subprocess
 from pathlib import Path

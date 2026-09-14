@@ -7,7 +7,7 @@ const { config } = require("./config");
  * Visitor country, used only to pick a default presentment currency.
  *
  * The hard rule: `countryFor` is synchronous and never performs a network
- * request. It answers from cache or returns null, and schedules a background
+ * request. It answers from cache or returns null and schedules a background
  * lookup so the *next* visitor from that network is resolved. A page must not
  * render slower — or fail — because a geo API is having a bad day.
  *
@@ -92,7 +92,7 @@ async function lookup(ip, prefix) {
 }
 
 /**
- * Cached country for this request, or null. Never blocks. A miss kicks off a
+ * Cached country for this request or null. Never blocks. A miss kicks off a
  * background lookup for next time.
  */
 function countryFor(req) {

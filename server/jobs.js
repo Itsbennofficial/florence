@@ -91,7 +91,7 @@ function sendMail({ to, subject, text, html, attachments = [], replyTo = null, k
  * Renders the customer's own design document to a print PDF and keeps the
  * bytes. Kept rather than regenerated on demand, so the printer receives
  * exactly what was approved even after a font or stylesheet change — a
- * re-render months later is a different file, and nobody would notice.
+ * re-render months later is a different file and nobody would notice.
  */
 queue.register("print", async ({ orderItemId }) => {
   const existing = db.prepare("SELECT * FROM print_files WHERE order_item_id = ?").get(orderItemId);
@@ -105,7 +105,7 @@ queue.register("print", async ({ orderItemId }) => {
   if (!design) throw new Error(`design ${item.design_id} is gone`);
 
   const doc = JSON.parse(design.doc);
-  // Resolved with the design's own layout choices, or its items would be
+  // Resolved with the design's own layout choices or its items would be
   // checked against a different set of zone ids than they were saved with.
   const template = q.cardTemplate(doc.template, cardModel.layoutChoices(doc));
   if (!template) throw new Error(`card template ${doc.template} is gone`);
@@ -162,7 +162,7 @@ function printFileFor(orderItemId) {
 
 // Transcoding a minute of phone video takes tens of seconds; it happens here
 // rather than in the upload request. Two attempts only: a file ffmpeg cannot
-// read the first time will not read the second, and the customer is told.
+// read the first time will not read the second and the customer is told.
 queue.register("video", async ({ videoId }) => video.transcode(videoId));
 
 /* --- ecard ---------------------------------------------------------------- */
@@ -171,7 +171,7 @@ queue.register("video", async ({ videoId }) => video.transcode(videoId));
  * Payload: { orderItemId }
  *
  * Renders the design to a PNG and hands it to the mail queue. Split in two on
- * purpose: rendering and sending fail for entirely different reasons, and a
+ * purpose: rendering and sending fail for entirely different reasons and a
  * bounced SMTP connection should not re-run Chrome.
  */
 queue.register("ecard", async ({ orderItemId }) => {
@@ -191,14 +191,14 @@ queue.register("ecard", async ({ orderItemId }) => {
   if (!design) throw new Error(`eCard item ${orderItemId} has no design`);
 
   const doc = JSON.parse(design.doc);
-  // Resolved with the design's own layout choices, or its items would be
+  // Resolved with the design's own layout choices or its items would be
   // checked against a different set of zone ids than they were saved with.
   const template = q.cardTemplate(doc.template, cardModel.layoutChoices(doc));
   if (!template) throw new Error(`card template ${doc.template} is gone`);
 
   assertRenderable(doc, template, orderItemId);
 
-  // Only the front is sent: an eCard is one image in an inbox, and the inside
+  // Only the front is sent: an eCard is one image in an inbox and the inside
   // pages of a folded card have no meaning without the fold.
   const png = await raster.toPng(template, doc, {
     uploads: designs.uploadsForDoc(doc),
@@ -237,9 +237,9 @@ queue.register("ecard", async ({ orderItemId }) => {
  * The once-a-day sweep: send the occasion reminders that are due, then clear
  * out expired sessions and spent sign-in links.
  *
- * It reschedules itself for tomorrow as its last act, and the dedupe key is
- * the date — so a restart, a second boot, or a manual run cannot produce two
- * sweeps for the same day, and a day the service was down is simply skipped
+ * It reschedules itself for tomorrow as its last act and the dedupe key is
+ * the date — so a restart, a second boot or a manual run cannot produce two
+ * sweeps for the same day and a day the service was down is simply skipped
  * rather than firing a week of reminders at once when it comes back.
  */
 queue.register("daily", async () => {
@@ -283,7 +283,7 @@ function scheduleDaily(from = new Date()) {
 
 /**
  * Make sure a sweep is pending. Called at boot: if the service was down when
- * one was due, today's is queued immediately, and its own completion schedules
+ * one was due, today's is queued immediately and its own completion schedules
  * tomorrow's.
  */
 function ensureDailyScheduled() {
@@ -350,7 +350,7 @@ function onOrderPaid(order) {
 /**
  * When the eCard should go out.
  *
- * The customer picks a date, and we send at 07:00 East Africa Time — 04:00
+ * The customer picks a date and we send at 07:00 East Africa Time — 04:00
  * UTC, which is what the queue compares against. A date already past (or
  * today, after 07:00) sends on the next drain rather than waiting a year.
  */

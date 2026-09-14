@@ -34,7 +34,7 @@ const config = {
   },
 
   // Absolute origin, needed wherever a URL has to survive leaving the site —
-  // og:image, canonical, and the links in outbound mail.
+  // og:image, canonical and the links in outbound mail.
   siteOrigin: (process.env.SITE_ORIGIN || "").replace(/\/+$/, "")
     || `http://localhost:${Number(process.env.PORT || 8091)}`,
 

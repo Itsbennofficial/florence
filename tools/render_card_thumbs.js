@@ -7,7 +7,7 @@
  * box in the collections grid, the related-products rail, the cart and all
  * through checkout. Rather than draw a separate thumbnail, this renders the
  * card itself through the same renderer the editor and the print file use —
- * so the tile *is* the card, and stays correct automatically when artwork or
+ * so the tile *is* the card and stays correct automatically when artwork or
  * layouts change.
  *
  * The greeting is filled with the template's own placeholder text, so a tile

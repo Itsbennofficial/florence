@@ -11,12 +11,12 @@ const { config } = require("./config");
  * Two files feed this. `work.json` is the image manifest the importer writes
  * and is regenerated whenever the photographs change; `work.content.json` is
  * the writing, kept by hand. Splitting them means re-importing photographs
- * never overwrites the copy, and editing the copy never needs the source
+ * never overwrites the copy and editing the copy never needs the source
  * images to be present.
  *
  * Idempotent. Images are keyed by category and position, so re-running
  * updates them in place rather than renumbering — the same discipline the card
- * zones needed, and for a related reason: a featured image is referenced by
+ * zones needed and for a related reason: a featured image is referenced by
  * position and a renumbering would silently move it.
  */
 
@@ -85,7 +85,7 @@ function seedWork() {
   let total = 0;
   tx(() => {
     // A category dropped from the content file goes dark rather than away:
-    // enquiries still reference it by slug, and a stale page is better as a
+    // enquiries still reference it by slug and a stale page is better as a
     // 404 than a foreign-key error.
     const keep = content.categories.map((c) => c.slug);
     db.prepare(`UPDATE work_categories SET active = 0
@@ -100,7 +100,7 @@ function seedWork() {
       );
 
       const list = images[c.slug] || [];
-      // Featured order is meaningful: the first is the page's hero, and the
+      // Featured order is meaningful: the first is the page's hero and the
       // rest lead the gallery. Everything else follows in import order.
       const featured = (c.featured || []).filter((n) => n >= 1 && n <= list.length);
       const rank = new Map(featured.map((n, i) => [n, i + 1]));

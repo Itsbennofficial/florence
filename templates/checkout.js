@@ -299,7 +299,7 @@ function checkout({ quote, currency, values, errors, destinations, provider, pro
 
 /**
  * Stands in for the gateway's hosted page. It looks nothing like a real
- * payment form on purpose — a convincing fake is a liability, and this one
+ * payment form on purpose — a convincing fake is a liability and this one
  * exists only so the rest of the flow can be exercised before real keys land.
  */
 function sandboxPayment({ order, reference }) {

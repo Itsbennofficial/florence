@@ -20,7 +20,7 @@ const { config } = require("../server/config");
  * tile falls back to a drawn preview, which is what the shop shipped with.
  *
  * Price is deliberately not the headline. Designing costs nothing; the number
- * is what it costs to have it printed and posted, and it says so.
+ * is what it costs to have it printed and posted and it says so.
  */
 function cardTile(t, currency) {
   return html`<li>
@@ -100,7 +100,7 @@ function blankPitch(blank, currency) {
         <span class="blank-pitch__text">
           An empty card and a set of tools. Drop in words, your own photos
           and stickers, drag them where you want them, turn them, layer
-          them, and pick the paper. Designing costs nothing — you pay only
+          them and pick the paper. Designing costs nothing — you pay only
           if you want it printed and posted.
         </span>
         <span class="blank-pitch__cta">Start designing</span>
@@ -111,7 +111,7 @@ function blankPitch(blank, currency) {
 
 /**
  * The cards hub. A row per occasion, Moonpig-style, rather than one flat grid:
- * with fifty designs a flat grid is a wall, and nobody shopping for a sympathy
+ * with fifty designs a flat grid is a wall and nobody shopping for a sympathy
  * card wants to scroll past the balloons to reach it.
  */
 function cardsIndex({ templates, currency, categories, byCategory }) {
@@ -125,7 +125,7 @@ function cardsIndex({ templates, currency, categories, byCategory }) {
   <section class="section section--tight">
     ${pageHead({
       title: "PERSONALISED CARDS",
-      subtitle: "Free to design, every one of them. Pick a card, make it yours, and see exactly how it prints — you pay only if you want it printed and posted.",
+      subtitle: "Free to design, every one of them. Pick a card, make it yours and see exactly how it prints — you pay only if you want it printed and posted.",
       trail: [{ label: "Home", href: "/" }, { label: "Cards" }],
     })}
 
@@ -188,7 +188,7 @@ function cardCategoryPage({ category, templates, currency, categories }) {
 
 /**
  * The public signing page for a group card. Whoever holds the link sees the
- * card's front, adds a name and a message, and sees who else has signed —
+ * card's front, adds a name and a message and sees who else has signed —
  * names only; the messages stay a surprise for the person it's for.
  */
 function signPage({ shared, image: img, names, max, nameMax, messageMax, error, values, done }) {
@@ -254,7 +254,7 @@ function signPage({ shared, image: img, names, max, nameMax, messageMax, error, 
   </section>`;
 }
 
-/** The page a printed QR opens: the video, and nothing in the way of it. */
+/** The page a printed QR opens: the video and nothing in the way of it. */
 function videoPage({ video }) {
   const ready = video && video.status === "ready";
   return html`
@@ -287,7 +287,7 @@ function videoPage({ video }) {
  * The editor is a full-screen takeover with its own chrome — no site header or
  * footer — because designing is a task, not a page to browse. The layout the
  * client asked for: Exit / Undo / Redo / Preview across the top, a tool rail
- * down the left, and the card's pages as a filmstrip along the bottom.
+ * down the left and the card's pages as a filmstrip along the bottom.
  *
  * Everything below is a shell. The zones, their contents and every control are
  * built by /js/editor/editor.js from the template and document handed over in

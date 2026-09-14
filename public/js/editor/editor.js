@@ -1,7 +1,7 @@
 /* ---------------------------------------------------------------------------
    Card editor.
 
-   The design is a JSON document, and every interaction is a change to that
+   The design is a JSON document and every interaction is a change to that
    document followed by a re-render. Nothing reads state back out of the DOM,
    which is what makes undo/redo a plain stack of snapshots and what keeps the
    editor's canvas and the server's print render in agreement.
@@ -30,8 +30,8 @@ const state = {
   // branch that cares has a single thing to read.
   sel: null,
   warnings: [],
-  // Which panel is open instead of a selection's fields: "layouts", or null.
-  // Selecting something clears it, and vice versa — the panel shows one thing.
+  // Which panel is open instead of a selection's fields: "layouts" or null.
+  // Selecting something clears it and vice versa — the panel shows one thing.
   tool: null,
   selected: null,
   // Pen mode: pointer gestures on the selected drawing add strokes instead of
@@ -118,7 +118,7 @@ function itemFor(zoneId) {
  * and autosave cannot be bypassed by a stray edit somewhere else.
  *
  * `coalesce` folds a run of changes into one history entry. A drag produces a
- * change on every pointer move, and without this a single gesture would need
+ * change on every pointer move and without this a single gesture would need
  * forty undos to take back.
  */
 let coalescing = false;
@@ -172,7 +172,7 @@ function trimToWord(text, max) {
  * Text is truncated to the new zone's limit here, because over-long text is
  * the one thing the server rejects outright rather than clamping — and losing
  * a save is worse than losing a few characters that are reported. Fonts and
- * sizes are left alone: the server falls back on those, and its normalised
+ * sizes are left alone: the server falls back on those and its normalised
  * document is adopted on the next save.
  */
 function migrateItems(items, fromZones, toZones) {
@@ -262,7 +262,7 @@ function clearItem(zoneId) {
 
 /* --- Free elements --------------------------------------------------------
    A free element carries its own geometry instead of filling a zone. Zones and
-   elements coexist on a page: a template's slots stay clickable, and anything
+   elements coexist on a page: a template's slots stay clickable and anything
    added from the rail lands as an element that can be dragged, resized,
    rotated and stacked.
    ------------------------------------------------------------------------- */
@@ -372,7 +372,7 @@ function addElement(kind, extra = {}) {
  *
  * Geometry is clamped *here* rather than in each caller, so the invariant
  * "some of it is still on the card" holds however the change arrives — a drag,
- * an arrow key, a slider, or a call from anywhere else. The server applies the
+ * an arrow key, a slider or a call from anywhere else. The server applies the
  * same limits on save; this is what keeps the screen agreeing with it in the
  * meantime.
  */
@@ -453,7 +453,7 @@ function layerElement(id, where) {
 
 /* Clamping mirrors the server exactly: an element may hang off the trim — that
    is how a full bleed is made — but at least MIN_ON_PAGE millimetres must stay
-   on the card, or it becomes invisible and unselectable. */
+   on the card or it becomes invisible and unselectable. */
 
 function clampX(x, w) {
   return Math.min(template.width_mm - MIN_ON_PAGE, Math.max(MIN_ON_PAGE - w, x));
@@ -474,7 +474,7 @@ function clampSize(kind, w, h) {
 /* --- Edit targets ---------------------------------------------------------
    The fields panel edits whatever is selected without knowing whether it is a
    template slot or a free element. A target is that difference, boxed up: the
-   panel asks for constraints and a setter, and gets the right ones.
+   panel asks for constraints and a setter and gets the right ones.
    ------------------------------------------------------------------------- */
 
 function targetFor(sel) {
@@ -569,7 +569,7 @@ async function saveNow() {
     // design cannot diverge (it trims text, clamps values, drops empties).
     state.doc = body.doc;
     // The server is also the authority on what still needs attention: an
-    // empty box, or something too close to the trim. Kept for the preview,
+    // empty box or something too close to the trim. Kept for the preview,
     // which is where the customer approves the card.
     state.warnings = Array.isArray(body.warnings) ? body.warnings : [];
     state.dirty = false;
@@ -706,7 +706,7 @@ function buildPage(page) {
   return node;
 }
 
-/** The paper the customer chose for this page, or null for the template's own. */
+/** The paper the customer chose for this page or null for the template's own. */
 function paperHexOf(page) {
   const id = state.doc.backgrounds && state.doc.backgrounds[page.slug];
   if (typeof id === "string" && /^#[0-9a-f]{6}$/i.test(id)) return id.toLowerCase();
@@ -717,7 +717,7 @@ function paperHexOf(page) {
 /**
  * One free element, plus its handles when selected.
  *
- * A div rather than a button: an element is dragged, and a button swallows
+ * A div rather than a button: an element is dragged and a button swallows
  * pointer gestures into a click. Keyboard access comes from tabindex and the
  * arrow-key handling further down, so it stays reachable without a mouse.
  */
@@ -916,7 +916,7 @@ function buildPlaceholder(zone) {
  * so what fits here fits there.
  *
  * Only ever grows. Shrinking as someone deletes a word would make the box
- * jump about while they type, and a deliberately tall box is a legitimate
+ * jump about while they type and a deliberately tall box is a legitimate
  * thing to want.
  */
 function growTextToFit(id) {
@@ -940,7 +940,7 @@ function growTextToFit(id) {
   const h = round3(Math.min(template.height_mm + template.bleed_mm * 2, needed + 0.5));
 
   // Written straight into the document rather than through commit(). Two
-  // reasons: commit() re-renders, and this runs *from* render — so it would
+  // reasons: commit() re-renders and this runs *from* render — so it would
   // recurse. And it is a correction derived from the text, not an edit
   // somebody made, so it has no business on the undo stack.
   const { page } = elementFor(id);
@@ -1059,11 +1059,11 @@ function renderFilm() {
 
 /* --- Group card panel ------------------------------------------------------
    One card, signed by many. The panel mints a signing link, shows who has
-   signed, and lays the signatures onto the card. The server owns all of that
+   signed and lays the signatures onto the card. The server owns all of that
    state; this only asks for it and shows it.
    ------------------------------------------------------------------------- */
 
-let groupState = null;   // last response from /group, or null before the first fetch
+let groupState = null;   // last response from /group or null before the first fetch
 let groupBusy = false;
 
 async function groupApi(body) {
@@ -1095,7 +1095,7 @@ async function groupAction(action, extra = {}) {
     groupState = data;
     if (data.doc) {
       // Placing wrote the document server-side; adopt it exactly as a save
-      // would, and show the page the signatures landed on.
+      // would and show the page the signatures landed on.
       state.history.push(clone(state.doc));
       state.future.length = 0;
       state.doc = data.doc;
@@ -1236,7 +1236,7 @@ function renderGroupPanel() {
 
     const note = document.createElement("p");
     note.className = "ed-layouts__note";
-    note.textContent = "Placed signatures are ordinary text boxes: move them, restyle them, or place again after more people sign.";
+    note.textContent = "Placed signatures are ordinary text boxes: move them, restyle them or place again after more people sign.";
     body.append(note);
   } else if (g.share_url) {
     const refresh = document.createElement("button");
@@ -1564,7 +1564,7 @@ function field(label, control) {
 
 /**
  * The controls a free element has and a template slot does not: where it sits
- * in the stack, a copy of it, and a tilt it can be typed rather than dragged.
+ * in the stack, a copy of it and a tilt it can be typed rather than dragged.
  */
 function elementControls(target) {
   const element = target.element;
@@ -1633,7 +1633,7 @@ function elementControls(target) {
   return out;
 }
 
-/** Snap an element to the page: centred one way or both, or stretched to bleed. */
+/** Snap an element to the page: centred one way or both or stretched to bleed. */
 function placeElement(id, where) {
   const { element } = elementFor(id);
   if (!element) return;
@@ -1794,7 +1794,7 @@ function textFields(target) {
   // Order matters and must match the server: model.js filters the zone's own
   // font list, so its first entry is the template author's intended default.
   // Filtering the kit instead would silently prefer whichever font happens to
-  // come first in the kit, and the editor would default differently from the
+  // come first in the kit and the editor would default differently from the
   // stored design.
   const allowedFonts = (target.constraints.fonts && target.constraints.fonts.length)
     ? target.constraints.fonts.map((id) => kit.fonts.find((f) => f.id === id)).filter(Boolean)
@@ -1824,7 +1824,7 @@ function textFields(target) {
         text: ta.value,
         font: item.font || allowedFonts[0].id,
         size_pt: item.size_pt || target.constraints.size_pt || allowedFonts[0].default_pt,
-        // A dark design defaults its words to white, or the first thing
+        // A dark design defaults its words to white or the first thing
         // typed onto it would be black on charcoal.
         color: item.color || template.text_ink || "ink",
         align: item.align || target.constraints.align || "center",
@@ -2344,7 +2344,7 @@ function renderIdeasPanel() {
    Drag to move, corners to resize, the top handle to turn.
 
    Everything is computed in *millimetres*: the pointer moves in CSS pixels,
-   which are divided by the stage's current scale to get millimetres, and the
+   which are divided by the stage's current scale to get millimetres and the
    document only ever stores millimetres. That is why the card can be zoomed
    to any size without the geometry meaning something different — and why a
    drag on screen lands in the same place at 300dpi.
@@ -2373,7 +2373,7 @@ const SNAP_MM = 1.5;
 /**
  * Pull an edge to the page's centre lines and safe margin when it is close.
  *
- * Snapping is on position only, never on size, and the threshold is in
+ * Snapping is on position only, never on size and the threshold is in
  * millimetres so it does not get looser as the card is zoomed in.
  */
 function snap(value, candidates) {
@@ -2474,7 +2474,7 @@ function moveDrag(e) {
   }
 
   const size = clampSize(from.kind, w, h);
-  // Keep the opposite corner still: the box grows away from it, and the
+  // Keep the opposite corner still: the box grows away from it and the
   // correction has to be applied in the rotated frame too.
   const shift = toLocal(0, 0, 0);
   const growX = size.w - from.w_mm;
@@ -2556,7 +2556,7 @@ function endDrag() {
 
 /* --- Pen strokes -------------------------------------------------------------
    Drawing on a draw element. Points are recorded in thousandths of the
-   element's box, in its own (unrotated) frame, and painted straight into the
+   element's box, in its own (unrotated) frame and painted straight into the
    element's SVG as the pointer moves; the stroke joins the document once the
    pointer lifts, as one undoable edit.
    ------------------------------------------------------------------------- */
@@ -2663,7 +2663,7 @@ async function uploadPhoto(file, target) {
   }
   toast("Uploading your photo…", { sticky: true });
   try {
-    // Raw bytes with their own content type: no multipart to parse, and the
+    // Raw bytes with their own content type: no multipart to parse and the
     // server sniffs the actual format rather than trusting the header.
     const res = await fetch(`/api/cards/${template.slug}/upload`, {
       method: "POST",
@@ -2690,7 +2690,7 @@ async function uploadPhoto(file, target) {
  * customer approves the card.
  *
  * Not blocking: an empty box or a heading near the trim may be exactly what
- * someone intended, and refusing to let them order over it would be wrong.
+ * someone intended and refusing to let them order over it would be wrong.
  * But they should not find out from the printed card.
  */
 function warningList() {

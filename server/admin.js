@@ -11,18 +11,18 @@ const queue = require("./queue");
 const geo = require("./geo");
 
 /**
- * Staff access, and the reads and writes behind the admin screens.
+ * Staff access and the reads and writes behind the admin screens.
  *
  * Three rules the rest of this module is built around:
  *
  *   1. Admin is *off* unless a password of real length is configured. An
- *      unconfigured admin that lets anyone in is worse than no admin, and the
+ *      unconfigured admin that lets anyone in is worse than no admin and the
  *      failure has to be loud rather than open.
  *   2. The password is never stored or compared as a string. It is verified
- *      with scrypt and a constant-time comparison, and attempts are rate
+ *      with scrypt and a constant-time comparison and attempts are rate
  *      limited per network prefix.
  *   3. Every change made by hand is written to admin_actions with what it was
- *      before. Orders hold money and promises, and "who marked this fulfilled"
+ *      before. Orders hold money and promises and "who marked this fulfilled"
  *      should not depend on anyone remembering.
  */
 
@@ -95,7 +95,7 @@ function clearAttempts(prefix) {
 /**
  * Try to sign in. Returns `{ ok, token }` or `{ ok: false, error }`.
  *
- * The lockout is per network prefix, and it deliberately does not distinguish
+ * The lockout is per network prefix and it deliberately does not distinguish
  * "too many attempts" from "wrong password" in a way that reveals whether the
  * last guess was right.
  */
@@ -264,7 +264,7 @@ function orderDetail(publicId) {
 /**
  * Change an order's status by hand.
  *
- * `paid` is not offered: only a settled payment may set that, and letting the
+ * `paid` is not offered: only a settled payment may set that and letting the
  * admin do it would put an unpaid order into fulfilment with no charge behind
  * it. Everything else is a legitimate manual decision.
  */
@@ -332,7 +332,7 @@ function printQueue({ includeDone = false, limit = 100 } = {}) {
       return {
         ...rest,
         // A row can name a file that is no longer on disk — a restore that
-        // missed data/print, or a wiped directory. Offering a link that 404s
+        // missed data/print or a wiped directory. Offering a link that 404s
         // is worse than saying so, so the check is here and the queue shows a
         // re-render instead.
         missing: Boolean(r.print_token) && !fileExists(r.print_token),
@@ -357,7 +357,7 @@ function fileExists(token) {
 /**
  * Throw away a rendered print file so it can be made again.
  *
- * Used when the file has gone missing, and when a design has to be reprinted.
+ * Used when the file has gone missing and when a design has to be reprinted.
  * The print_files row and the job are both cleared, because the handler
  * short-circuits on an existing row and the queue's dedupe key would refuse a
  * second enqueue.

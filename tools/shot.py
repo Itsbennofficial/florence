@@ -28,7 +28,7 @@ def main():
         sys.exit(__doc__)
     prefix, width, specs = sys.argv[1], int(sys.argv[2]), sys.argv[3:]
 
-    # A crashed earlier run leaves its Chrome holding the port, and the next
+    # A crashed earlier run leaves its Chrome holding the port and the next
     # run would silently attach to that stale browser.
     subprocess.run(["pkill", "-f", f"remote-debugging-port={PORT}"], capture_output=True)
     time.sleep(0.5)
@@ -89,7 +89,7 @@ def main():
                 await send("Page.navigate", {"url": BASE + path})
                 await asyncio.sleep(1.6)
                 # Only scroll as far as the clip needs: the home page is 5000px
-                # of photography and video, and walking all of it just to
+                # of photography and video and walking all of it just to
                 # capture the header is what timed earlier runs out.
                 limit = (clip_y + clip_h) if clip_h else 8000
                 # A remote origin needs longer than the local one: a page of

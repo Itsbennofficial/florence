@@ -9,7 +9,7 @@ const { image, productCard } = require("./components");
 /**
  * Content pages.
  *
- * Deliberately small: a heading, a lede, and a column of blocks. Two of those
+ * Deliberately small: a heading, a lede and a column of blocks. Two of those
  * blocks are tables built from the live database rather than typed into the
  * JSON, because a published delivery price that disagrees with the one charged
  * at checkout is worse than no published price at all.
@@ -163,6 +163,7 @@ function reviewList(reviews) {
       <blockquote class="review__body">${r.body}</blockquote>
       <p class="review__who">
         <strong>${r.name}</strong>${r.location ? html`, ${r.location}` : ""}
+        ${r.verified ? html`<span class="review__verified">Verified purchase</span>` : ""}
         ${r.ordered ? html`<span class="review__ordered">${r.ordered}</span>` : ""}
       </p>
     </li>`)}
@@ -171,9 +172,9 @@ function reviewList(reviews) {
 
 /**
  * The review form. `back` names where to land afterwards: the home page's
- * reviews section, or the reviews page itself.
+ * reviews section or the reviews page itself.
  */
-function reviewForm({ values, errors, back = "" }) {
+function reviewForm({ values, errors, back = "", signedIn = false }) {
   return html`<form class="review-form" method="post" action="/reviews#review-form" id="review-form" novalidate>
     ${Object.keys(errors).length
       ? html`<p class="notice notice--bad" role="alert">Some details need another look. They're marked below.</p>`
@@ -196,19 +197,27 @@ function reviewForm({ values, errors, back = "" }) {
               error: errors.ordered, hint: "A bouquet, a cake, a wedding, flower crowns..." })}
     ${field({ name: "body", label: "Your review", value: values.body, error: errors.body,
               required: true, rows: 4 })}
-    ${field({ name: "email", label: "Email", value: values.email, error: errors.email,
-              type: "email", autocomplete: "email", hint: "Never shown. Only so we can say thank you." })}
+    ${signedIn
+      ? html`<p class="formfield__hint">You're signed in with a paid order, so no order number is needed. Quote one below only if you want to review a particular order.</p>
+        ${field({ name: "order", label: "Order number", value: values.order, error: errors.order,
+                  hint: "Optional. Like FLR-ABC123." })}`
+      : html`<div class="ck-grid">
+          ${field({ name: "email", label: "Email you ordered with", value: values.email, error: errors.email,
+                    required: true, type: "email", autocomplete: "email", hint: "Never shown." })}
+          ${field({ name: "order", label: "Order number", value: values.order, error: errors.order,
+                    required: true, hint: "Like FLR-ABC123, from your confirmation email." })}
+        </div>`}
     <div class="visually-hidden" aria-hidden="true">
       <label for="f-company">Company</label>
       <input id="f-company" name="company" type="text" tabindex="-1" autocomplete="off">
     </div>
     ${back ? html`<input type="hidden" name="back" value="${back}">` : ""}
     <button class="btn" type="submit">Post the review</button>
-    <p class="formfield__hint">Reviews are read by a person before they appear.</p>
+    <p class="formfield__hint">Only customers with a paid order can review. Reviews are read by a person before they appear.</p>
   </form>`;
 }
 
-function reviewsPage({ reviews, summary, values, errors, sent }) {
+function reviewsPage({ reviews, summary, values, errors, sent, signedIn = false }) {
   const trail = [{ label: "Home", href: "/" }, { label: "Reviews" }];
   return html`
   <section class="section section--tight">
@@ -229,14 +238,15 @@ function reviewsPage({ reviews, summary, values, errors, sent }) {
         <h2>Leave a review</h2>
         <p class="measure">
           Tell people what you ordered and how it went. Good or bad, we read
-          every one, and we would rather hear it than not.
+          every one and we would rather hear it than not. You'll need the
+          order number from your confirmation email.
         </p>
       </div>
       ${sent
         ? html`<p class="notice" role="status">
             Thank you. Your review is with us and will appear once someone has read it.
           </p>`
-        : reviewForm({ values, errors })}
+        : reviewForm({ values, errors, signedIn })}
     </div>
   </section>`;
 }
@@ -245,7 +255,7 @@ function reviewsPage({ reviews, summary, values, errors, sent }) {
 
 /**
  * The lookbook: everything Florence has made, without prices. The shop is the
- * short list; this is the long one, and every picture leads to a request for
+ * short list; this is the long one and every picture leads to a request for
  * something like it.
  */
 function catalogue({ images, products, currency }) {
@@ -253,7 +263,7 @@ function catalogue({ images, products, currency }) {
   <section class="section section--tight">
     ${pageHead({
       title: "OUR CATALOGUE",
-      subtitle: "Arrangements we've made, in no particular order. See one you like and we'll make it, or something close to it, for you.",
+      subtitle: "Arrangements we've made, in no particular order. See one you like and we'll make it or something close to it, for you.",
       trail: [{ label: "Home", href: "/" }, { label: "Flowers", href: "/collections" }, { label: "Our catalogue" }],
     })}
     <div class="wrap">

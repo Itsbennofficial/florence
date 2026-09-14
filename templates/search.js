@@ -6,7 +6,7 @@ const { pageHead } = require("./shop");
 
 /**
  * Search results, grouped by what they are. The form sits at the top on
- * every state so a miss is one keystroke from a second try, and an empty
+ * every state so a miss is one keystroke from a second try and an empty
  * query is the same page with nothing under it rather than an error.
  */
 function searchForm(query) {
@@ -76,7 +76,7 @@ function searchPage({ result, currency, suggestions }) {
     <div class="wrap">
       ${searchForm(query)}
       ${query && !total
-        ? html`<p class="search-empty">Nothing matched that. Try a single word, or start from one of these:</p>`
+        ? html`<p class="search-empty">Nothing matched that. Try a single word or start from one of these:</p>`
         : ""}
       ${!total
         ? html`<nav class="card-cats" aria-label="Suggestions">

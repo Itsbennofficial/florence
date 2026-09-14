@@ -142,12 +142,12 @@ class UploadError extends Error {
 }
 
 /**
- * Accept a customer photo: sniff it, re-encode it, and record it.
+ * Accept a customer photo: sniff it, re-encode it and record it.
  *
  * Re-encoding is the point. It strips EXIF (which carries GPS and camera
- * serials the customer did not mean to send us, and which we would otherwise
+ * serials the customer did not mean to send us and which we would otherwise
  * embed in a printed card), applies the orientation tag so the photo is not
- * printed sideways, and guarantees the bytes we later hand a renderer are a
+ * printed sideways and guarantees the bytes we later hand a renderer are a
  * real image produced by our own converter rather than whatever was uploaded.
  */
 async function addUpload(buf, { designId = null, filename = "photo" } = {}) {

@@ -12,7 +12,7 @@ const shipping = require("./shipping");
  * Turning a cart into something payable.
  *
  * Two jobs live here and nothing else does them: `quote()` prices a basket
- * including shipping, and `validate()` checks what the customer typed. Both are
+ * including shipping and `validate()` checks what the customer typed. Both are
  * pure — they read the database but write nothing — so the checkout page, the
  * form POST and the order writer all price the basket the same way instead of
  * each doing their own arithmetic.
@@ -74,7 +74,7 @@ function isIsoDate(v) {
  * `choices` carries whatever the customer has picked so far — a delivery zone,
  * a destination country — so the same function serves the empty first render
  * and the fully filled form. A group whose fee is not yet decidable reports
- * `fee: null`, and the quote is `payable: false` until every charged group has
+ * `fee: null` and the quote is `payable: false` until every charged group has
  * a fee. Nothing is ever treated as free because it is unknown.
  */
 function quote(summary, currency, choices = {}) {
@@ -131,7 +131,7 @@ function quote(summary, currency, choices = {}) {
  *
  * Paystack settles KES and USD but not GBP, EUR or AUD, so a visitor browsing
  * in pounds is charged in dollars. The conversion goes through the base
- * currency because that is the only pair the rate table holds, and the rate
+ * currency because that is the only pair the rate table holds and the rate
  * used is returned so the order can record what it was at the time.
  */
 function settlementQuote(totalMinor, currency) {
