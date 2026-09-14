@@ -2,25 +2,25 @@
   "wide": [
     {
       "w": 1200,
-      "src": "/img/hero/hero-wide-1200.webp"
+      "src": "/img/hero/hero-wide-1200-779b6f15.webp"
     },
     {
       "w": 1426,
-      "src": "/img/hero/hero-wide-1426.webp"
+      "src": "/img/hero/hero-wide-1426-779b6f15.webp"
     }
   ],
   "tall": [
     {
       "w": 600,
-      "src": "/img/hero/hero-tall-600.webp"
+      "src": "/img/hero/hero-tall-600-779b6f15.webp"
     },
     {
       "w": 900,
-      "src": "/img/hero/hero-tall-900.webp"
+      "src": "/img/hero/hero-tall-900-779b6f15.webp"
     },
     {
       "w": 1400,
-      "src": "/img/hero/hero-tall-1400.webp"
+      "src": "/img/hero/hero-tall-1400-779b6f15.webp"
     }
   ]
 }

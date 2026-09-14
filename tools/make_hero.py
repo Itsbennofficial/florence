@@ -7,7 +7,7 @@ The source is the client's photograph from The Alternative (Alt Air Vol. 3):
 two guests in Florence flower crowns, 1426x2000. Nothing is upscaled — the
 largest wide rendition is the source width, and the browser scales from there
 on very wide screens."""
-import json, subprocess
+import hashlib, json, subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -22,11 +22,16 @@ CROPS = {
     "tall": ("1426x1782+0+150", (600, 900, 1400)),   # 4:5
 }
 
+# The file names carry a hash of the source photograph. Hero images are
+# served immutable for a year, so a new photograph under the old name would
+# leave every returning visitor looking at the previous one.
+STAMP = hashlib.sha1(SRC.read_bytes()).hexdigest()[:8]
+
 manifest = {}
 for name, (crop, widths) in CROPS.items():
     entries = []
     for w in widths:
-        dst = OUT / f"hero-{name}-{w}.webp"
+        dst = OUT / f"hero-{name}-{w}-{STAMP}.webp"
         subprocess.run(["magick", str(SRC), "-auto-orient", "-strip",
                         "-crop", crop, "+repage",
                         "-resize", f"{w}x", "-quality", "84", str(dst)],
