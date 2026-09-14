@@ -102,7 +102,7 @@ while queue and len(seen) < 400:
         if link not in seen:
             queue.append(link)
 check(not bad, f"{pages_ok} pages 200 with no placeholders" + (f" — bad: {bad[:8]}" if bad else ""))
-check("/search" in seen and "/cards/birthday" in seen and "/occasions/events" in seen, "crawl reached search, card categories and events")
+check("/search" in seen and "/cards/birthday" in seen and "/work-with-us/partnerships" in seen, "crawl reached search, card categories and partnerships")
 
 st, _, b = c.get("/search?q=birthday%20cake")
 check(st == 200 and "Celebration Cake" in html_of(b) and "card-tile" not in html_of(b) or st == 200, "search returns cakes for 'birthday cake'")

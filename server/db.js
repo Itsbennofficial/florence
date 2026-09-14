@@ -801,6 +801,32 @@ const MIGRATIONS = [
       CREATE INDEX idx_card_videos_design ON card_videos(design_id, id);
     `,
   },
+  {
+    name: "019-work-sections-reviews",
+    up: `
+      -- The event work now lives under two menus: Occasions (weddings,
+      -- birthdays, graduations, airport pickups) for people, and Work With Us
+      -- (partnerships, corporate) for brands. The section decides the URL a
+      -- category is served at; the slug stays unique across both.
+      ALTER TABLE work_categories ADD COLUMN section TEXT NOT NULL DEFAULT 'occasions';
+
+      -- Customer reviews, written on the site. Nothing shows until someone
+      -- approves it in admin: a review form on a public page is a spam target
+      -- and one invented five-star review does more harm than none.
+      CREATE TABLE reviews (
+        id          INTEGER PRIMARY KEY,
+        name        TEXT NOT NULL,
+        location    TEXT NOT NULL DEFAULT '',
+        ordered     TEXT NOT NULL DEFAULT '',   -- what they bought, in their words
+        rating      INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+        body        TEXT NOT NULL,
+        email       TEXT NOT NULL DEFAULT '',   -- never shown; for follow-up only
+        status      TEXT NOT NULL DEFAULT 'pending',   -- pending | approved | hidden
+        created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+      CREATE INDEX idx_reviews_status ON reviews(status, created_at DESC);
+    `,
+  },
 ];
 
 function migrate() {

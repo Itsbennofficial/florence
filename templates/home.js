@@ -1,8 +1,9 @@
 "use strict";
 
 const { html } = require("../server/render");
-const { image, picture, carousel, productCard, faq, icons, sectionHead, mediaPlaceholder } =
+const { image, picture, carousel, productCard, faq, sectionHead, mediaPlaceholder } =
   require("./components");
+const { reviewList, reviewForm, stars } = require("./content");
 
 /** Muted, looping background clip. Below the fold, so nothing preloads. */
 function clipVideo(clip) {
@@ -11,7 +12,8 @@ function clipVideo(clip) {
     autoplay muted loop playsinline preload="none" disablepictureinpicture></video>`;
 }
 
-function home({ content, featured, gallery, clips, hero, currency, cases = [] }) {
+function home({ content, featured, mustHaves = [], gallery, clips, hero, currency, cases = [],
+                reviews = [], reviewSummary = { n: 0, avg: null }, reviewNotice = false }) {
   const h = content.home;
 
   return html`
@@ -34,12 +36,16 @@ function home({ content, featured, gallery, clips, hero, currency, cases = [] })
     </div>
   </section>
 
-  <!-- 2. Press row. -->
+  <!-- 2. Trusted by: the brands whose events Florence has dressed. -->
   <section class="section section--tight">
     <div class="wrap text-center" data-reveal>
-      <h2 class="heading-2">${h.press.title}</h2>
-      <ul class="press__list">
-        ${h.press.items.map((name) => html`<li class="press__item">${name}</li>`)}
+      <h2 class="heading-2">${h.press.href ? html`<a class="press__title" href="${h.press.href}">${h.press.title}</a>` : h.press.title}</h2>
+      <ul class="press__list press__list--logos">
+        ${h.press.items.map((p) => html`<li class="press__item">
+          ${p.href
+            ? html`<a href="${p.href}" title="${p.name}"><img src="${p.src}" alt="${p.name}" width="${p.w}" height="${p.h}" loading="lazy"></a>`
+            : html`<img src="${p.src}" alt="${p.name}" title="${p.name}" width="${p.w}" height="${p.h}" loading="lazy">`}
+        </li>`)}
       </ul>
     </div>
   </section>
@@ -95,13 +101,15 @@ function home({ content, featured, gallery, clips, hero, currency, cases = [] })
     </div>
   </section>
 
-  <!-- 7. Card studio pitch. -->
+  <!-- 7. Must haves: five named products, with prices. -->
   <section class="section section--tight">
     <div class="wrap richtext" data-reveal>
-      <h2>${h.cards.title}</h2>
-      <p class="measure richtext__body">${h.cards.body}</p>
-      <div class="btn-row btn-row--center">
-        <a class="btn" href="/cards">Start designing</a>
+      <h2>${h.must_haves.title}</h2>
+      <p class="measure richtext__body">${h.must_haves.body}</p>
+    </div>
+    <div class="wrap">
+      <div class="must-haves" data-reveal>
+        ${mustHaves.map((p) => productCard(p, currency))}
       </div>
     </div>
   </section>
@@ -141,13 +149,13 @@ function home({ content, featured, gallery, clips, hero, currency, cases = [] })
   ${cases.length
     ? html`<section class="section section--tight section--flush-top">
         <div class="wrap">
-          ${sectionHead({ label: "Recent work", href: "/occasions/events" })}
+          ${sectionHead({ label: "Recent work", href: "/work-with-us/partnerships" })}
         </div>
         ${carousel({
           id: "cases",
           bleed: true,
           cardWidth: "clamp(16rem, 30vw, 24rem)",
-          items: cases.map((c) => html`<a class="case-tile" href="/occasions/${c.slug}">
+          items: cases.map((c) => html`<a class="case-tile" href="${c.href}">
             <span class="case-tile__media">
               ${c.hero
                 ? image({ srcset: c.hero.srcset, alt: "", sizes: "(min-width: 60rem) 30vw, 80vw",
@@ -184,6 +192,31 @@ function home({ content, featured, gallery, clips, hero, currency, cases = [] })
         </form>
         <p class="newsletter__note">By signing up you agree to receive our emails. Unsubscribe any time.</p>
       </div>
+    </div>
+  </section>
+
+  <!-- 12. Reviews. The page ends on other people's words, not ours. -->
+  <section class="section section--tight" id="reviews">
+    <div class="wrap">
+      <div class="reviews-head" data-reveal>
+        <h2 class="heading-2">${h.reviews.title}</h2>
+        ${reviewSummary.n
+          ? html`<p class="reviews-head__summary">${stars(Math.round(reviewSummary.avg))}
+              <span>${reviewSummary.avg} out of 5 from ${reviewSummary.n} ${reviewSummary.n === 1 ? "review" : "reviews"}</span>
+              <a class="btn-text" href="/reviews">Read them all</a></p>`
+          : html`<p class="reviews-head__summary">${h.reviews.body}</p>`}
+      </div>
+      ${reviewNotice
+        ? html`<p class="notice" role="status">Thank you. Your review is with us and will appear once someone has read it.</p>`
+        : ""}
+      ${reviewList(reviews)}
+      <details class="review-toggle">
+        <summary class="btn">${h.reviews.cta}</summary>
+        <div class="review-toggle__body">
+          ${reviewForm({ values: { name: "", location: "", ordered: "", rating: 0, body: "", email: "" },
+                         errors: {}, back: "home" })}
+        </div>
+      </details>
     </div>
   </section>`;
 }

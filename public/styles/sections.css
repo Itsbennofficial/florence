@@ -197,6 +197,118 @@
   text-transform: uppercase;
 }
 .press__item img { height: clamp(1.5rem, 3vw, 2.25rem); width: auto; }
+.press__title { color: inherit; text-decoration: none; }
+.press__title:hover { text-decoration: underline; text-underline-offset: 0.15em; }
+
+/* Partner logos: real marks in their own colours, sized to a common height
+   so eight of them read as one row. */
+.press__list--logos { gap: clamp(1.25rem, 3.5vw, 3rem); row-gap: var(--sp-5); }
+.press__list--logos .press__item img {
+  height: clamp(2.25rem, 4.5vw, 3.5rem);
+  width: auto;
+  max-width: min(11rem, 40vw);
+  object-fit: contain;
+  display: block;
+  transition: transform 0.25s ease;
+}
+.press__list--logos .press__item:hover img,
+.press__list--logos .press__item:focus-within img { transform: translateY(-2px); }
+.press__list--logos a { display: block; }
+
+/* --- Must haves ----------------------------------------------------------- */
+
+.must-haves {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--sp-5) var(--sp-4);
+  margin-top: var(--sp-6);
+}
+@media (max-width: 64rem) { .must-haves { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 40rem) { .must-haves { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4) var(--sp-3); } }
+
+/* --- Reviews -------------------------------------------------------------- */
+
+.reviews-head { text-align: center; }
+.reviews-head__summary {
+  margin: var(--sp-3) auto 0;
+  max-width: 40rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-4);
+}
+.stars { display: inline-flex; gap: 0.1em; font-size: 1.1em; line-height: 1; letter-spacing: 0; }
+.star { color: var(--c-line); }
+.star.is-on { color: var(--c-fg); }
+
+.review-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: var(--sp-4);
+  margin: var(--sp-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.review {
+  display: grid;
+  gap: var(--sp-3);
+  align-content: start;
+  padding: var(--sp-5);
+  border: 1px solid var(--c-line-soft);
+  background: var(--c-bg);
+}
+.review__body {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  quotes: "\201C" "\201D";
+}
+.review__body::before { content: open-quote; }
+.review__body::after { content: close-quote; }
+.review__who { margin: 0; font-size: var(--fs-body-sm); color: var(--c-fg-muted); }
+.review__ordered { display: block; margin-top: 0.15em; }
+
+.review-toggle { margin-top: var(--sp-6); text-align: center; }
+.review-toggle > summary { display: inline-flex; list-style: none; cursor: pointer; }
+.review-toggle > summary::-webkit-details-marker { display: none; }
+.review-toggle[open] > summary { display: none; }
+.review-toggle__body { max-width: 40rem; margin: 0 auto; text-align: left; }
+.review-form { display: grid; gap: var(--sp-4); }
+.review-form-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: var(--sp-7);
+  align-items: start;
+}
+@media (max-width: 52rem) { .review-form-wrap { grid-template-columns: 1fr; gap: var(--sp-5); } }
+
+/* Star picker: the radios sit reversed so a plain sibling selector lights
+   every star up to the one hovered or chosen. */
+.rating { border: 0; margin: 0; padding: 0; }
+.rating legend { font-size: var(--fs-body-sm); margin-bottom: var(--sp-2); }
+.rating__stars { display: inline-flex; flex-direction: row-reverse; gap: 0.15em; }
+.rating__stars input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.rating__stars label { font-size: 2rem; line-height: 1; color: var(--c-line); cursor: pointer; transition: color 0.12s ease; }
+.rating__stars label:hover,
+.rating__stars label:hover ~ label,
+.rating__stars input:checked ~ label { color: var(--c-fg); }
+.rating__stars input:focus-visible + label { outline: 2px solid var(--c-fg); outline-offset: 2px; }
+
+/* --- Catalogue ------------------------------------------------------------ */
+
+.catalogue__actions { margin-bottom: var(--sp-6); }
+.catalogue-grid {
+  columns: 4 14rem;
+  column-gap: var(--sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.catalogue__cell { break-inside: avoid; margin: 0 0 var(--sp-3); }
+.catalogue__cell a { display: block; background: var(--c-placeholder); }
+.catalogue__cell img { width: 100%; height: auto; display: block; transition: opacity 0.25s ease; }
+.catalogue__cell a:hover img { opacity: 0.88; }
 
 /* --- Rich text ----------------------------------------------------------- */
 

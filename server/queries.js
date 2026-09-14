@@ -29,6 +29,15 @@ function productsByCollection(collection, currency, limit = 24) {
     .all(currency, collection, limit);
 }
 
+/** Named products in the order given, for a curated rail. Unknown slugs are skipped. */
+function productsBySlugs(slugs, currency) {
+  if (!slugs.length) return [];
+  const rows = db.prepare(`${LIST_SQL} AND p.slug IN (${slugs.map(() => "?").join(",")})
+                           GROUP BY p.id`).all(currency, ...slugs);
+  const bySlug = new Map(rows.map((r) => [r.slug, r]));
+  return slugs.map((slug) => bySlug.get(slug)).filter(Boolean);
+}
+
 function allProducts(currency, limit = 60) {
   return db.prepare(`${LIST_SQL} GROUP BY p.id ORDER BY p.sort_order LIMIT ?`)
     .all(currency, limit);
@@ -292,17 +301,25 @@ function hydrateImage(row) {
  * A case study borrows nothing from its parent: it has its own photographs, so
  * the hero query is the same either way.
  */
-function workCategories(kind = null) {
-  const rows = (kind
-    ? db.prepare("SELECT * FROM work_categories WHERE kind = ? AND active = 1 ORDER BY sort_order")
-      .all(kind)
-    : db.prepare("SELECT * FROM work_categories WHERE active = 1 ORDER BY sort_order").all());
+/** The URL a work category is served at: its section picks the prefix. */
+function workHref(c) {
+  return `${c.section === "work" ? "/work-with-us" : "/occasions"}/${c.slug}`;
+}
+
+function workCategories(kind = null, section = null) {
+  const where = ["active = 1"];
+  const args = [];
+  if (kind) { where.push("kind = ?"); args.push(kind); }
+  if (section) { where.push("section = ?"); args.push(section); }
+  const rows = db.prepare(
+    `SELECT * FROM work_categories WHERE ${where.join(" AND ")} ORDER BY sort_order`).all(...args);
 
   const hero = db.prepare(HERO_SQL);
   const count = db.prepare("SELECT COUNT(*) AS n FROM work_images WHERE category = ?");
 
   return rows.map((c) => ({
     ...c,
+    href: workHref(c),
     made: safeList(c.made),
     hero: hydrateImage(hero.get(c.slug, c.slug, c.slug)),
     image_count: count.get(c.slug).n,
@@ -325,6 +342,7 @@ function workCategory(slug) {
 
   return {
     ...c,
+    href: workHref(c),
     made: safeList(c.made),
     images,
     // A service page shows its own photographs; the events page has none of
@@ -332,14 +350,19 @@ function workCategory(slug) {
     // a parent with no images.
     children: children.map((k) => ({
       ...k,
+      href: workHref(k),
       made: safeList(k.made),
       hero: hydrateImage(hero.get(k.slug, k.slug, k.slug)),
       image_count: count.get(k.slug).n,
     })),
     parent_category: c.parent
-      ? db.prepare("SELECT slug, title FROM work_categories WHERE slug = ?").get(c.parent)
+      ? withHref(db.prepare("SELECT slug, title, section FROM work_categories WHERE slug = ?").get(c.parent))
       : null,
   };
+}
+
+function withHref(c) {
+  return c ? { ...c, href: workHref(c) } : null;
 }
 
 function safeList(raw) {
@@ -352,6 +375,7 @@ function safeList(raw) {
 }
 
 module.exports = {
+  productsBySlugs, workHref,
   productsByCollection, allProducts, collections, media, videosByFile,
   productBySlug, variantId, collectionsWithCovers, collectionBySlug,
   cardTemplate, cardLayoutSlugs, cardTemplates, cardTemplateForProduct,

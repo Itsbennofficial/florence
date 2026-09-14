@@ -28,6 +28,7 @@ const workTpl = require("../templates/work");
 const searchTpl = require("../templates/search");
 const siteSearch = require("./search");
 const enquiries = require("./enquiries");
+const reviews = require("./reviews");
 const mailTpl = require("../templates/mail");
 const accounts = require("./accounts");
 const admin = require("./admin");
@@ -74,12 +75,12 @@ function sendJson(res, value, status = 200) {
  * are honoured — anything else (a scheme, a host, a protocol-relative "//")
  * would turn our own forms into an open redirect.
  */
-function redirect(res, target, fallback = "/") {
+function redirect(res, target, fallback = "/", status = 303) {
   const safe =
     typeof target === "string" && /^\/(?!\/)/.test(target) && !target.includes("\\")
       ? target
       : fallback;
-  res.writeHead(303, { Location: safe, "Cache-Control": "no-store" });
+  res.writeHead(status, { Location: safe, "Cache-Control": "no-store" });
   res.end();
 }
 
@@ -182,9 +183,15 @@ function cardsNavColumns() {
 function navFor() {
   return site.nav.map((item) => {
     if (item.href !== "/cards") return item;
+    // The desktop menu opens the whole taxonomy in columns; the phone drawer
+    // keeps to the two links site.json names, since forty rows in a drawer
+    // is a list nobody scrolls.
     return {
       ...item,
-      columns: cardsNavColumns(),
+      columns: [
+        ...(item.children ? [{ title: "Cards", items: item.children }] : []),
+        ...cardsNavColumns(),
+      ],
       promo: {
         href: "/cards/blank-canvas",
         kicker: "Free to design",
@@ -225,12 +232,98 @@ function routeHome(req, res, url, ctx) {
     body: home({
       content: site,
       featured,
+      mustHaves: q.productsBySlugs(site.home.must_haves.products, ctx.currency),
       gallery: q.media("gallery", 30),
       clips: q.videosByFile(),
       hero,
       currency: ctx.currency,
       // The named jobs, for the case carousel.
       cases: q.workCategories("case"),
+      reviews: reviews.approved(6),
+      reviewSummary: reviews.summary(),
+      reviewNotice: url.searchParams.get("notice") === "review_thanks",
+    }),
+  }));
+}
+
+/* --- Reviews -------------------------------------------------------------- */
+
+const EMPTY_REVIEW = { name: "", location: "", ordered: "", rating: 0, body: "", email: "" };
+
+function reviewValues(form) {
+  const clean = (k, max) => String(form.get(k) || "")
+    .replace(/[^\P{C}\n]/gu, " ").trim().slice(0, max);
+  return {
+    name: clean("name", reviews.NAME_MAX),
+    location: clean("location", reviews.LOCATION_MAX),
+    ordered: clean("ordered", reviews.ORDERED_MAX),
+    rating: Number(form.get("rating")) || 0,
+    body: clean("body", reviews.BODY_MAX),
+    email: clean("email", 320),
+  };
+}
+
+function renderReviews(res, url, ctx, extra = {}) {
+  sendHtml(res, layout({
+    ...shell(ctx, url),
+    title: "Reviews",
+    description: "What people say about Florence, and where to say it.",
+    body: contentTpl.reviewsPage({
+      reviews: reviews.approved(60),
+      summary: reviews.summary(),
+      values: EMPTY_REVIEW, errors: {}, sent: false,
+      ...extra,
+    }),
+  }));
+}
+
+function routeReviews(req, res, url, ctx) {
+  renderReviews(res, url, ctx);
+}
+
+async function routeReviewSubmit(req, res, url, ctx) {
+  const form = await readForm(req);
+  if (!form) return redirect(res, "/reviews");
+  const values = reviewValues(form);
+  const errors = reviews.validate(values);
+  // Bots fill the hidden field; they get the thank-you and nothing is stored.
+  const trapped = String(form.get("company") || "").length > 0;
+  if (Object.keys(errors).length && !trapped) {
+    return renderReviews(res, url, ctx, { values, errors });
+  }
+  if (!trapped) {
+    const saved = reviews.create(values);
+    jobs.sendMail({
+      to: config.brand.email,
+      subject: `New review from ${values.name} (${values.rating}/5)`,
+      text: [
+        `${values.name}${values.location ? `, ${values.location}` : ""} left a ${values.rating}-star review.`,
+        values.ordered ? `Ordered: ${values.ordered}` : "",
+        "",
+        values.body,
+        "",
+        `It is waiting for approval at ${config.siteOrigin}/admin/reviews.`,
+      ].filter(Boolean).join("\n"),
+      key: `review:${saved.id}`,
+    });
+  }
+  const back = String(form.get("back") || "") === "home" ? "/?notice=review_thanks#reviews" : null;
+  if (back) return redirect(res, back);
+  return renderReviews(res, url, ctx, { sent: true });
+}
+
+/* --- Catalogue ------------------------------------------------------------ */
+
+/** Everything we've made, unpriced: the lookbook behind the shop. */
+function routeCatalogue(req, res, url, ctx) {
+  sendHtml(res, layout({
+    ...shell(ctx, url),
+    title: "Our catalogue",
+    description: "A lookbook of Florence arrangements. See something you like and we'll make it for you.",
+    body: contentTpl.catalogue({
+      images: q.media("gallery", 60),
+      products: q.allProducts(ctx.currency, 60).filter((p) => p.kind === "physical"),
+      currency: ctx.currency,
     }),
   }));
 }
@@ -251,7 +344,7 @@ function routeCollectionsIndex(req, res, url, ctx) {
 const COLLECTION_WORK = {
   cakes: "wedding-cakes",
   seasonal: "weddings",
-  "gallery-edit": "events",
+  "gallery-edit": "partnerships",
 };
 
 function routeCollection(req, res, url, ctx, slug) {
@@ -1291,6 +1384,7 @@ function routeSearch(req, res, url, ctx) {
         { label: "Birthday cards", href: "/cards/birthday" },
         { label: "Design your own card", href: "/cards/blank-canvas" },
         { label: "Weddings", href: "/occasions/weddings" },
+        { label: "Work with us", href: "/work-with-us" },
         { label: "Delivery", href: "/pages/delivery" },
       ],
     }),
@@ -1563,6 +1657,7 @@ const ADMIN_NOTICES = {
   notes_saved: "Notes saved.",
   job_retried: "Job put back in the queue.",
   print_queued: "Print job queued.",
+  review_status: "Review updated.",
 };
 
 /* --- Sign in -------------------------------------------------------------- */
@@ -1749,6 +1844,31 @@ const routeAdminEnquiryStatus = guarded(async (req, res, url) => {
   return redirect(res, "/admin/enquiries?notice=status_changed");
 });
 
+const routeAdminReviews = guarded((req, res, url) => {
+  const status = url.searchParams.get("status") || null;
+  adminPage(res, {
+    title: "Reviews",
+    active: "/admin/reviews",
+    notice: ADMIN_NOTICES[url.searchParams.get("notice")] || null,
+    body: adminTpl.reviews({
+      rows: reviews.list({ status }),
+      status,
+      statuses: reviews.STATUSES,
+      counts: reviews.counts(),
+    }),
+  });
+});
+
+const routeAdminReviewStatus = guarded(async (req, res, url) => {
+  const form = await readForm(req);
+  const id = Number(form?.get("id"));
+  const status = form?.get("status");
+  if (Number.isInteger(id) && reviews.setStatus(id, status).ok) {
+    admin.logAction("review_status", `review ${id}`, status);
+  }
+  return redirect(res, "/admin/reviews?notice=review_status");
+});
+
 const routeAdminPrices = guarded((req, res, url) => {
   const collection = url.searchParams.get("collection") || null;
   adminPage(res, {
@@ -1897,13 +2017,67 @@ function routeOccasions(req, res, url, ctx) {
   sendHtml(res, layout({
     ...shell(ctx, url),
     title: "Occasions",
-    description: "Weddings, wedding cakes, birthdays, airport welcomes and brand activations — flowers for the days people plan for.",
-    body: workTpl.occasions({ services: q.workCategories("service") }),
+    description: "Weddings, wedding cakes, birthdays, graduations and airport welcomes. Flowers for the days people plan for.",
+    body: workTpl.occasions({
+      services: q.workCategories("service", "occasions").map((c) => withBorrowedHero(c, ctx.currency)),
+    }),
   }));
 }
 
+function withBorrowedHero(c, currency) {
+  if (c.hero || !BORROWED_HERO[c.slug]) return c;
+  return { ...c, hero: borrowedHero(BORROWED_HERO[c.slug], currency) };
+}
+
+/**
+ * A product photograph standing in as a page's lead image, for the pages that
+ * have no photography of their own yet: the corporate page borrows the gift
+ * box, the quote page borrows a bouquet.
+ */
+function borrowedHero(slug, currency) {
+  const [p] = q.productsBySlugs([slug], currency);
+  return p && p.srcset ? { srcset: p.srcset, alt: p.alt, width: null, height: null } : null;
+}
+
+function routeWorkWithUs(req, res, url, ctx) {
+  const quote = workTpl.REQUESTS.quote;
+  const services = q.workCategories("service", "work").map((c) => withBorrowedHero(c, ctx.currency));
+  sendHtml(res, layout({
+    ...shell(ctx, url),
+    title: "Work with us",
+    description: "Partnerships, corporate gifting and custom quotes: Florence for brands and companies.",
+    body: workTpl.workWithUs({
+      services,
+      partners: site.home.press.items,
+      quote: { ...quote, hero: borrowedHero("rose-cask-arrangement", ctx.currency), cta: "Ask for a quote" },
+    }),
+  }));
+}
+
+/** Pages with no photography yet, and the product whose picture leads them meanwhile. */
+const BORROWED_HERO = { corporate: "florence-luxe-box", graduations: "sunlit-garden" };
+
+/** What the corporate page shows in place of photography until some arrives. */
+const CORPORATE_PRODUCTS = [
+  "florence-luxe-box", "the-grand-gesture", "sweet-indulgence", "love-note",
+  "bento-box", "celebration-cake",
+];
+
 function renderWork(res, url, ctx, category, extra = {}) {
   const isCase = category.kind === "case";
+  // A parent with no photographs of its own opens on its first case's lead
+  // picture rather than a bare heading: the partnerships page is the gigs.
+  if (!isCase && !category.images.length) {
+    const lead = category.children.map((k) => k.hero).find(Boolean)
+      || (BORROWED_HERO[category.slug] ? borrowedHero(BORROWED_HERO[category.slug], ctx.currency) : null);
+    if (lead) category = { ...category, images: [{ ...lead, featured: 1 }] };
+  }
+  if (category.slug === "corporate") {
+    extra = { products: q.productsBySlugs(CORPORATE_PRODUCTS, ctx.currency), currency: ctx.currency, ...extra };
+  }
+  if (category.slug === "partnerships") {
+    extra = { partners: site.home.press.items, ...extra };
+  }
   sendHtml(res, layout({
     ...shell(ctx, url),
     title: category.title,
@@ -1917,11 +2091,24 @@ function renderWork(res, url, ctx, category, extra = {}) {
   }));
 }
 
-function routeWork(req, res, url, ctx, slug) {
-  const category = q.workCategory(slug);
-  if (!category) return routeNotFound(req, res, url, ctx);
-  renderWork(res, url, ctx, category);
+/** The old events page moved when Work With Us arrived. */
+const WORK_MOVED = { events: "/work-with-us/partnerships" };
+
+/**
+ * A work page is served under the prefix its section names; the other prefix
+ * redirects rather than duplicating the page, so there is one URL to share.
+ */
+function workUnder(prefix) {
+  return (req, res, url, ctx, slug) => {
+    if (WORK_MOVED[slug]) return redirect(res, WORK_MOVED[slug], "/work-with-us", 301);
+    const category = q.workCategory(slug);
+    if (!category) return routeNotFound(req, res, url, ctx);
+    if (!category.href.startsWith(prefix + "/")) return redirect(res, category.href, "/", 301);
+    renderWork(res, url, ctx, category);
+  };
 }
+const routeWork = workUnder("/occasions");
+const routeWorkBrand = workUnder("/work-with-us");
 
 /**
  * An enquiry about a service.
@@ -1936,7 +2123,7 @@ async function routeEnquire(req, res, url, ctx, slug) {
   if (!category) return routeNotFound(req, res, url, ctx);
 
   const form = await readForm(req);
-  if (!form) return redirect(res, `/occasions/${slug}`);
+  if (!form) return redirect(res, category.href);
 
   const clean = (k, max = 200) => String(form.get(k) || "")
     .replace(/[^\P{C}\n]/gu, " ").trim().slice(0, max);
@@ -1971,7 +2158,7 @@ async function routeEnquire(req, res, url, ctx, slug) {
     // The form's labels, shortened for the email: a form can afford
     // "Flight number, if you have it" and a column of colons cannot.
     const labels = Object.fromEntries(
-      (workTpl.FIELDS[slug] || workTpl.FIELDS.events)
+      (workTpl.FIELDS[slug] || workTpl.FIELDS.partnerships)
         .map(([name, label]) => [name, label.split(",")[0]])
     );
     const used = ["event_date", "venue", "guests"].filter((k) => values[k]);
@@ -2001,6 +2188,67 @@ async function routeEnquire(req, res, url, ctx, slug) {
   // Re-render the page with the form replaced by the thank-you, rather than
   // redirecting: the customer stays with the photographs they were looking at.
   return renderWork(res, url, ctx, category, { sent: true });
+}
+
+/* --- Request forms: custom flowers, custom card, a quote ------------------ */
+
+function renderRequest(res, url, ctx, r, extra = {}) {
+  sendHtml(res, layout({
+    ...shell(ctx, url),
+    title: r.title,
+    description: r.lede,
+    body: workTpl.request({ req: r, brand: config.brand, ...extra }),
+  }));
+}
+
+function requestRoute(key) {
+  const r = workTpl.REQUESTS[key];
+  return (req, res, url, ctx) => renderRequest(res, url, ctx, r);
+}
+
+function requestSubmit(key) {
+  const r = workTpl.REQUESTS[key];
+  return async (req, res, url, ctx) => {
+    const form = await readForm(req);
+    if (!form) return redirect(res, r.href);
+    const clean = (k, max = 200) => String(form.get(k) || "")
+      .replace(/[^\P{C}\n]/gu, " ").trim().slice(0, max);
+    const values = {
+      name: clean("name", 120), email: clean("email", 320), phone: clean("phone", 40),
+      event_date: clean("event_date", 40), venue: clean("venue", 200),
+      guests: clean("guests", 120), message: clean("message", 4000),
+    };
+    const errors = {};
+    if (values.name.length < 2) errors.name = "Tell us your name.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(values.email)) errors.email = "We need a working email to reply to.";
+    if (values.message.length < 10) errors.message = "A little more detail, please.";
+    const trapped = String(form.get("company") || "").length > 0;
+    if (Object.keys(errors).length && !trapped) return renderRequest(res, url, ctx, r, { values, errors });
+    if (!trapped) {
+      const saved = enquiries.create({ category: r.slug, ...values });
+      const labels = Object.fromEntries(workTpl.FIELDS[r.slug].map(([n, l]) => [n, l.split(",")[0]]));
+      const used = ["event_date", "venue", "guests"].filter((k) => values[k]);
+      const pad = Math.max(6, ...used.map((k) => labels[k].length));
+      jobs.sendMail({
+        to: config.brand.email,
+        replyTo: { name: values.name, email: values.email },
+        subject: `${r.title} request from ${values.name} (${saved.reference})`,
+        text: [
+          `${r.title} request. ${saved.reference}`,
+          "",
+          `${"From".padEnd(pad)} : ${values.name} <${values.email}>`,
+          values.phone ? `${"Phone".padEnd(pad)} : ${values.phone}` : "",
+          ...used.map((k) => `${labels[k].padEnd(pad)} : ${values[k]}`),
+          "",
+          values.message,
+          "",
+          `Saved as ${saved.reference}. Reply to this email to answer them directly.`,
+        ].filter(Boolean).join("\n"),
+        key: `enquiry:${saved.id}`,
+      });
+    }
+    return renderRequest(res, url, ctx, r, { sent: true });
+  };
 }
 
 function routeNotFound(req, res, url, ctx) {
@@ -2052,6 +2300,8 @@ const ROUTES = [
   { method: "GET",  pattern: /^\/admin\/print\/([a-f0-9]{32})$/, handler: routeAdminPrintFile },
   { method: "GET",  pattern: /^\/admin\/enquiries$/,          handler: routeAdminEnquiries },
   { method: "POST", pattern: /^\/admin\/enquiries\/status$/,   handler: routeAdminEnquiryStatus },
+  { method: "GET",  pattern: /^\/admin\/reviews$/,            handler: routeAdminReviews },
+  { method: "POST", pattern: /^\/admin\/reviews\/status$/,     handler: routeAdminReviewStatus },
   { method: "GET",  pattern: /^\/admin\/prices$/,             handler: routeAdminPrices },
   { method: "POST", pattern: /^\/admin\/prices$/,             handler: routeAdminPricesSave },
   { method: "GET",  pattern: /^\/admin\/shipping$/,           handler: routeAdminShipping },
@@ -2070,6 +2320,18 @@ const ROUTES = [
   { method: "GET",  pattern: /^\/occasions$/,                    handler: routeOccasions },
   { method: "GET",  pattern: /^\/occasions\/([a-z0-9-]+)$/,       handler: routeWork },
   { method: "POST", pattern: /^\/occasions\/([a-z0-9-]+)$/,       handler: routeEnquire },
+  { method: "GET",  pattern: /^\/work-with-us$/,                 handler: routeWorkWithUs },
+  { method: "GET",  pattern: /^\/work-with-us\/quote$/,          handler: requestRoute("quote") },
+  { method: "POST", pattern: /^\/work-with-us\/quote$/,          handler: requestSubmit("quote") },
+  { method: "GET",  pattern: /^\/work-with-us\/([a-z0-9-]+)$/,    handler: routeWorkBrand },
+  { method: "POST", pattern: /^\/work-with-us\/([a-z0-9-]+)$/,    handler: routeEnquire },
+  { method: "GET",  pattern: /^\/flowers\/custom$/,              handler: requestRoute("custom-flowers") },
+  { method: "POST", pattern: /^\/flowers\/custom$/,              handler: requestSubmit("custom-flowers") },
+  { method: "GET",  pattern: /^\/cards\/custom$/,                handler: requestRoute("custom-card") },
+  { method: "POST", pattern: /^\/cards\/custom$/,                handler: requestSubmit("custom-card") },
+  { method: "GET",  pattern: /^\/catalogue$/,                    handler: routeCatalogue },
+  { method: "GET",  pattern: /^\/reviews$/,                      handler: routeReviews },
+  { method: "POST", pattern: /^\/reviews$/,                      handler: routeReviewSubmit },
   { method: "GET",  pattern: /^\/contact$/,              handler: routeContact },
   { method: "POST", pattern: /^\/contact$/,              handler: routeContactSubmit },
   { method: "GET",  pattern: /^\/pages\/([a-z0-9-]+)$/,  handler: routeContentPage },

@@ -39,7 +39,7 @@ function header({ nav, overHero, cartCount = 0, currency }) {
             <a class="header__nav-link" href="${item.href}">${item.label}${
               item.children || item.columns ? icons.caret : ""
             }</a>
-            ${item.children
+            ${item.children && !item.columns
               ? html`<ul class="header__submenu">
                   ${item.children.map((child) => html`<li>
                     <a href="${child.href}">${child.label}</a>
@@ -88,7 +88,7 @@ function header({ nav, overHero, cartCount = 0, currency }) {
                 </li>`)}
               </ul>`
             : ""}
-          ${item.columns
+          ${item.columns && !item.children
             ? item.columns.map((col) => html`<ul class="drawer__sublist">
                 <li class="drawer__subtitle">${col.title}</li>
                 ${col.items.map((child) => html`<li>
@@ -104,7 +104,7 @@ function header({ nav, overHero, cartCount = 0, currency }) {
               ${currencySwitcher({ ...currency, id: "currency-menu-drawer" })}
             </div>`
           : ""}
-        <a class="btn btn--block" href="/cards">Design a card</a>
+        <a class="btn btn--block" href="/work-with-us">Work with Florence</a>
       </div>
     </nav>
   </div>`;

@@ -1,195 +1,250 @@
 {
-  "_comment": "Copy for Florence's event work. `featured` lists 1-based image numbers within the category, in the order data/work.json holds them; the first is the page hero. `made` is what we actually supply, kept short enough to scan. Written from the photographs — every detail named here is visible in them. `enquiry_heading` is the line above the form. `gallery_heading` is the heading over the photographs.",
-  "categories": [
-    {
-      "slug": "weddings",
-      "title": "Weddings",
-      "kind": "service",
-      "sort_order": 10,
-      "kicker": "The whole day, dressed",
-      "lede": "The arch you walk under, the tables people sit at, the cake everybody photographs — and the small things nobody notices until they are missing.",
-      "body": "We build the ceremony first: white arches threaded with greenery and roses, an aisle laid down the middle of a lawn, an altar table at the end of it. Then the reception — bowls of garden roses on the tables, the top table, the cake stand. The cake travels in a closed case and is dressed once it is standing where it will stay, because a four-tier cake and a Nairobi road are not friends.\n\nWe set up before the first guest arrives and we come back for the stands the next morning. You do not need to think about either.",
-      "made": [
-        "Ceremony arch, aisle and altar table",
-        "Bouquets for the bride and the bridal party",
-        "Boutonnières, corsages and flower girl baskets",
-        "Reception tables, the top table and the cake stand",
-        "The cake itself, dressed on arrival",
-        "Set-up before guests arrive, and collection afterwards"
-      ],
-      "featured": [
-        14,
-        6,
-        7,
-        11,
-        16,
-        4
-      ],
-      "enquiry_heading": "Tell us about your wedding",
-      "gallery_heading": "Weddings we've done"
-    },
-    {
-      "slug": "wedding-cakes",
-      "title": "Wedding cakes",
-      "kind": "service",
-      "sort_order": 20,
-      "kicker": "Real flowers, placed at the venue",
-      "lede": "Two to five tiers, piped or left bare, with a cascade of fresh roses down one side.",
-      "body": "The house style is a white tier with texture piped into it and a spiral of red roses and gypsophila running from the top down to the board. We also make naked cakes — the ones with the sides scraped back so the crumb shows — dressed in orange and white garden roses and a little greenery.\n\nFlowers go on at the venue, never before. They are cut that morning, conditioned, and placed once the cake is standing on its own stand in its own room. A monogram or a figure on top if you want one. A separate cutting cake if the display tier is dummy.",
-      "made": [
-        "Two to five tiers, piped or naked",
-        "A cascade of fresh roses and gypsophila",
-        "Monogram, initials or a figure on top",
-        "Carried in a closed case, dressed on arrival",
-        "Cutting cakes and tasting tiers to match",
-        "Delivery anywhere we can drive to"
-      ],
-      "featured": [
-        13,
-        3,
-        4,
-        12,
-        20,
-        15
-      ],
-      "enquiry_heading": "Tell us about the cake",
-      "gallery_heading": "Cakes we've made"
-    },
-    {
-      "slug": "celebrations",
-      "title": "Birthdays and celebrations",
-      "kind": "service",
-      "sort_order": 30,
-      "kicker": "A corner people queue to photograph",
-      "lede": "Balloon numbers, a greenery wall, somewhere to sit, and flowers for whoever it is for.",
-      "body": "Most of a birthday happens in one corner of the room. We build that corner: a hedge wall with silver fringe behind it, the number in balloons, a couch pulled in front, and a bouquet in the hands of the person whose day it is. Everything else in the room can look after itself.\n\nWe come early, build it, and take it down when you have gone home.",
-      "made": [
-        "Balloon numbers, letters and clusters",
-        "Greenery wall, fringe and backdrop",
-        "Seating and a photo corner",
-        "A bouquet for whoever it is for",
-        "Table flowers and a cake if you want one",
-        "Built before guests arrive, cleared afterwards"
-      ],
-      "featured": [
-        4,
-        2,
-        6,
-        1
-      ],
-      "enquiry_heading": "Tell us about the day",
-      "gallery_heading": "Days we've built"
-    },
-    {
-      "slug": "airport-welcomes",
-      "title": "Airport welcomes",
-      "kicker": "Karibu Kenya, with their name on the ribbon",
-      "kind": "service",
-      "sort_order": 40,
-      "lede": "Somebody lands at four in the morning and there are flowers waiting with their name on them.",
-      "body": "We meet the flight at JKIA arrivals and hand them over in the hall. The ribbon is printed with their name — Karibu Kenya, and then whoever they are — in the flag colours. Usually white roses; sometimes the whole bouquet in red, white and green.\n\nWe send you a photograph of the handover, because you are almost never the person standing there. If they are going straight on somewhere, we can carry the flowers to the car or on to the hotel.",
-      "made": [
-        "Met at arrivals, timed to the flight",
-        "A ribbon printed with their name",
-        "White roses, or the flag in flowers",
-        "A photograph of the handover, sent to you",
-        "Onward delivery to a hotel or a car",
-        "Any hour the flight lands"
-      ],
-      "featured": [
-        1,
-        5,
-        4,
-        2
-      ],
-      "enquiry_heading": "Who are we meeting?",
-      "gallery_heading": "Arrivals we've met"
-    },
-    {
-      "slug": "events",
-      "title": "Events and brand activations",
-      "kind": "service",
-      "sort_order": 50,
-      "kicker": "Flowers people wear, and photograph",
-      "lede": "Wrist corsages, flower crowns and garlands, made the morning of and handed to guests at the door.",
-      "body": "A brand hands out a tote and it goes in a cupboard. Hand somebody flowers to wear and they are in every photograph taken that night, on their arm, in your colours.\n\nWe make them the morning of the event — petals hold about a day, so there is no making them in advance — and we bring enough for everyone. Two hundred is an ordinary number for us. We can be at the door handing them out, or leave them in trays for your team.\n\nWe also do the rest of it: bar and table flowers, an entrance, a backdrop worth standing in front of.",
-      "made": [
-        "Wrist corsages, crowns and garlands",
-        "Made the morning of, in your colours",
-        "Two hundred guests is an ordinary night",
-        "Handed out at the door, or left in trays",
-        "Bar, table and entrance flowers",
-        "A backdrop worth standing in front of"
-      ],
-      "featured": [],
-      "enquiry_heading": "Tell us about the event"
-    },
-    {
-      "slug": "am-beats",
-      "title": "AM Beats",
-      "kind": "case",
-      "parent": "events",
-      "client": "@ambeats_ke",
-      "sort_order": 60,
-      "kicker": "Brand activation",
-      "lede": "Pink and yellow petal corsages for a morning club takeover.",
-      "body": "A daytime social in a coffee shop, football on in the background, board games on the tables. We made the wrist corsages in the brand's pink and yellow and they were handed out as people came in — which is why everyone in the photographs is wearing one.",
-      "made": [
-        "Wrist corsages in the brand's pink and yellow",
-        "Made that morning, brought in trays",
-        "Handed out on the door"
-      ],
-      "featured": [
-        4,
-        1,
-        10,
-        5
-      ],
-      "gallery_heading": "The whole night"
-    },
-    {
-      "slug": "sandwich",
-      "title": "Sandwich",
-      "kind": "case",
-      "parent": "events",
-      "sort_order": 70,
-      "kicker": "Two editions",
-      "lede": "Deep red corsages for an evening series, run twice.",
-      "body": "An evening social that runs across a restaurant and a bar — eating, painting, a live set later on. We did the first one in deep red wrist corsages and were asked back for the second. They photograph well in low light, which is most of the night.",
-      "made": [
-        "Deep red wrist corsages, both editions",
-        "Enough for the room, twice",
-        "Delivered before doors"
-      ],
-      "featured": [
-        11,
-        3,
-        13,
-        24
-      ],
-      "gallery_heading": "Both editions"
-    },
-    {
-      "slug": "the-alternative",
-      "title": "The Alternative",
-      "kind": "case",
-      "parent": "events",
-      "sort_order": 80,
-      "kicker": "Outdoor festival",
-      "lede": "Orange and red flower crowns for a day out on the grass.",
-      "body": "A daytime festival on open ground with acacia behind it. Crowns rather than corsages, because there was nothing to knock them against, and they read from a distance — which matters when the photographs are wide.",
-      "made": [
-        "Flower crowns in orange and red",
-        "Wristbands to match",
-        "Built on site, in the shade"
-      ],
-      "featured": [
-        11,
-        9,
-        15,
-        2
-      ],
-      "gallery_heading": "The whole day"
-    }
-  ]
+ "_comment": "Copy for Florence's event work. `featured` lists 1-based image numbers within the category, in the order data/work.json holds them; the first is the page hero. `made` is what we actually supply, kept short enough to scan. Written from the photographs and every detail named here is visible in them. `section` is `occasions` or `work` and picks the URL prefix (/occasions or /work-with-us); a case inherits its parent's. `enquiry_heading` is the line above the form. `gallery_heading` is the heading over the photographs.",
+ "categories": [
+  {
+   "slug": "weddings",
+   "title": "Weddings",
+   "kind": "service",
+   "sort_order": 10,
+   "kicker": "The whole day, dressed",
+   "lede": "The arch you walk under, the tables people sit at, the cake everybody photographs — and the small things nobody notices until they are missing.",
+   "body": "We build the ceremony first: white arches threaded with greenery and roses, an aisle laid down the middle of a lawn, an altar table at the end of it. Then the reception — bowls of garden roses on the tables, the top table, the cake stand. The cake travels in a closed case and is dressed once it is standing where it will stay, because a four-tier cake and a Nairobi road are not friends.\n\nWe set up before the first guest arrives and we come back for the stands the next morning. You do not need to think about either.",
+   "made": [
+    "Ceremony arch, aisle and altar table",
+    "Bouquets for the bride and the bridal party",
+    "Boutonnières, corsages and flower girl baskets",
+    "Reception tables, the top table and the cake stand",
+    "The cake itself, dressed on arrival",
+    "Set-up before guests arrive, and collection afterwards"
+   ],
+   "featured": [
+    14,
+    6,
+    7,
+    11,
+    16,
+    4
+   ],
+   "enquiry_heading": "Tell us about your wedding",
+   "gallery_heading": "Weddings we've done",
+   "section": "occasions"
+  },
+  {
+   "slug": "wedding-cakes",
+   "title": "Wedding cakes",
+   "kind": "service",
+   "sort_order": 20,
+   "kicker": "Real flowers, placed at the venue",
+   "lede": "Two to five tiers, piped or left bare, with a cascade of fresh roses down one side.",
+   "body": "The house style is a white tier with texture piped into it and a spiral of red roses and gypsophila running from the top down to the board. We also make naked cakes — the ones with the sides scraped back so the crumb shows — dressed in orange and white garden roses and a little greenery.\n\nFlowers go on at the venue, never before. They are cut that morning, conditioned, and placed once the cake is standing on its own stand in its own room. A monogram or a figure on top if you want one. A separate cutting cake if the display tier is dummy.",
+   "made": [
+    "Two to five tiers, piped or naked",
+    "A cascade of fresh roses and gypsophila",
+    "Monogram, initials or a figure on top",
+    "Carried in a closed case, dressed on arrival",
+    "Cutting cakes and tasting tiers to match",
+    "Delivery anywhere we can drive to"
+   ],
+   "featured": [
+    13,
+    3,
+    4,
+    12,
+    20,
+    15
+   ],
+   "enquiry_heading": "Tell us about the cake",
+   "gallery_heading": "Cakes we've made",
+   "section": "occasions"
+  },
+  {
+   "slug": "celebrations",
+   "title": "Birthdays and celebrations",
+   "kind": "service",
+   "sort_order": 30,
+   "kicker": "A corner people queue to photograph",
+   "lede": "Balloon numbers, a greenery wall, somewhere to sit, and flowers for whoever it is for.",
+   "body": "Most of a birthday happens in one corner of the room. We build that corner: a hedge wall with silver fringe behind it, the number in balloons, a couch pulled in front, and a bouquet in the hands of the person whose day it is. Everything else in the room can look after itself.\n\nWe come early, build it, and take it down when you have gone home.",
+   "made": [
+    "Balloon numbers, letters and clusters",
+    "Greenery wall, fringe and backdrop",
+    "Seating and a photo corner",
+    "A bouquet for whoever it is for",
+    "Table flowers and a cake if you want one",
+    "Built before guests arrive, cleared afterwards"
+   ],
+   "featured": [
+    4,
+    2,
+    6,
+    1
+   ],
+   "enquiry_heading": "Tell us about the day",
+   "gallery_heading": "Days we've built",
+   "section": "occasions"
+  },
+  {
+   "slug": "graduations",
+   "title": "Graduations",
+   "kind": "service",
+   "section": "occasions",
+   "sort_order": 35,
+   "kicker": "For the walk across the stage",
+   "lede": "A bouquet waiting when they come off the stage, a sash of flowers, and a table dressed for the lunch afterwards.",
+   "body": "Graduation is the one day the whole family is in the same photograph. We make the bouquet they hold in it: roses in the faculty colours or the colours they love, wrapped so it survives a morning in a hall and an afternoon in the sun.\n\nWe also make flower leis and sashes to go over the gown, a cake for the lunch, and a corner at home or the restaurant with their name and the year in balloons. Tell us the date and the venue and we'll have it ready the morning of.",
+   "made": [
+    "A graduation bouquet in their colours",
+    "Flower leis and sashes over the gown",
+    "A cake for the lunch afterwards",
+    "Balloons with the name and the year",
+    "Delivered to the venue, the house or the restaurant",
+    "Ready the morning of"
+   ],
+   "featured": [],
+   "enquiry_heading": "Tell us about the graduation",
+   "gallery_heading": "Graduations we've dressed",
+   "_note": "No photographs yet. The page opens on a text head until the client sends some."
+  },
+  {
+   "slug": "airport-welcomes",
+   "title": "Airport welcomes",
+   "kicker": "Karibu Kenya, with their name on the ribbon",
+   "kind": "service",
+   "sort_order": 40,
+   "lede": "Somebody lands at four in the morning and there are flowers waiting with their name on them.",
+   "body": "We meet the flight at JKIA arrivals and hand them over in the hall. The ribbon is printed with their name — Karibu Kenya, and then whoever they are — in the flag colours. Usually white roses; sometimes the whole bouquet in red, white and green.\n\nWe send you a photograph of the handover, because you are almost never the person standing there. If they are going straight on somewhere, we can carry the flowers to the car or on to the hotel.",
+   "made": [
+    "Met at arrivals, timed to the flight",
+    "A ribbon printed with their name",
+    "White roses, or the flag in flowers",
+    "A photograph of the handover, sent to you",
+    "Onward delivery to a hotel or a car",
+    "Any hour the flight lands"
+   ],
+   "featured": [
+    1,
+    5,
+    4,
+    2
+   ],
+   "enquiry_heading": "Who are we meeting?",
+   "gallery_heading": "Arrivals we've met",
+   "section": "occasions"
+  },
+  {
+   "slug": "partnerships",
+   "title": "Partnerships",
+   "kind": "service",
+   "sort_order": 50,
+   "kicker": "Events and brand activations",
+   "lede": "Wrist corsages, flower crowns and garlands, made the morning of and handed to guests at the door. Every gig we've done is below.",
+   "body": "A brand hands out a tote and it goes in a cupboard. Hand somebody flowers to wear and they are in every photograph taken that night, on their arm, in your colours.\n\nWe make them the morning of the event. Petals hold about a day, so there is no making them in advance, and we bring enough for everyone. Two hundred is an ordinary number for us. We can be at the door handing them out, or leave them in trays for your team.\n\nWe also do the rest of it: bar and table flowers, an entrance, a backdrop worth standing in front of.",
+   "made": [
+    "Wrist corsages, crowns and garlands",
+    "Made the morning of, in your colours",
+    "Two hundred guests is an ordinary night",
+    "Handed out at the door, or left in trays",
+    "Bar, table and entrance flowers",
+    "A backdrop worth standing in front of"
+   ],
+   "featured": [],
+   "enquiry_heading": "Tell us about the event",
+   "section": "work",
+   "gallery_heading": "Who we've worked with"
+  },
+  {
+   "slug": "corporate",
+   "title": "Corporate",
+   "kind": "service",
+   "section": "work",
+   "sort_order": 55,
+   "kicker": "Hampers, gifts and the things we make",
+   "lede": "Gift hampers, desk flowers, welcome boxes and cakes for the office, in your colours and at your numbers.",
+   "body": "Fifty hampers for the clients at Christmas. Flowers on reception every Monday. A box for every new hire, a cake for every birthday in the team, a bouquet on stage for the speaker. This is the work we do for companies: repeatable, on time, and branded where it should be.\n\nWe build the hamper around what you want in it: our own flowers, a cake or a bento box, wine or chocolates, a printed card with your message and logo. Tell us the number, the budget per head and the date, and we'll come back with two or three options to choose from.",
+   "made": [
+    "Gift hampers and welcome boxes, from ten to five hundred",
+    "Weekly flowers for reception and meeting rooms",
+    "Cakes and bento boxes for the office",
+    "Printed cards with your logo and message",
+    "Bouquets for speakers, guests and send-offs",
+    "Invoiced, delivered and set up by us"
+   ],
+   "featured": [],
+   "enquiry_heading": "Tell us what you need",
+   "gallery_heading": "Things we've made for companies",
+   "_note": "No dedicated photographs yet. The page shows the gift products from the shop until the client sends hamper photography."
+  },
+  {
+   "slug": "am-beats",
+   "title": "AM Beats",
+   "kind": "case",
+   "parent": "partnerships",
+   "client": "@ambeats_ke",
+   "sort_order": 60,
+   "kicker": "Brand activation",
+   "lede": "Pink and yellow petal corsages for a morning club takeover.",
+   "body": "A daytime social in a coffee shop, football on in the background, board games on the tables. We made the wrist corsages in the brand's pink and yellow and they were handed out as people came in — which is why everyone in the photographs is wearing one.",
+   "made": [
+    "Wrist corsages in the brand's pink and yellow",
+    "Made that morning, brought in trays",
+    "Handed out on the door"
+   ],
+   "featured": [
+    14,
+    3,
+    1,
+    20,
+    5
+   ],
+   "gallery_heading": "The whole night",
+   "section": "work"
+  },
+  {
+   "slug": "sandwich",
+   "title": "Sandwich",
+   "kind": "case",
+   "parent": "partnerships",
+   "sort_order": 70,
+   "kicker": "Two editions",
+   "lede": "Deep red corsages for an evening series, run twice.",
+   "body": "An evening social that runs across a restaurant and a bar — eating, painting, a live set later on. We did the first one in deep red wrist corsages and were asked back for the second. They photograph well in low light, which is most of the night.",
+   "made": [
+    "Deep red wrist corsages, both editions",
+    "Enough for the room, twice",
+    "Delivered before doors"
+   ],
+   "featured": [
+    13,
+    3,
+    24,
+    11
+   ],
+   "gallery_heading": "Both editions",
+   "section": "work"
+  },
+  {
+   "slug": "the-alternative",
+   "title": "The Alternative",
+   "kind": "case",
+   "parent": "partnerships",
+   "sort_order": 80,
+   "kicker": "Alt Air Vol. 3",
+   "lede": "Orange and red flower crowns for a day out on the grass.",
+   "body": "A daytime festival on open ground with acacia behind it. Crowns rather than corsages, because there was nothing to knock them against, and they read from a distance — which matters when the photographs are wide.",
+   "made": [
+    "Flower crowns in orange and red",
+    "Wristbands to match",
+    "Built on site, in the shade"
+   ],
+   "featured": [
+    9,
+    11,
+    15,
+    2
+   ],
+   "gallery_heading": "The whole day",
+   "section": "work",
+   "client": "@alt.air"
+  }
+ ]
 }

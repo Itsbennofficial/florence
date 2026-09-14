@@ -1,5 +1,5 @@
 {
-  "announcement": "Same-day delivery across Nairobi — order before 5pm",
+  "announcement": "Same-day delivery across Nairobi. Order before 5pm",
   "nav": [
     {
       "label": "Home",
@@ -7,23 +7,19 @@
     },
     {
       "label": "Flowers",
-      "href": "/collections/seasonal",
+      "href": "/collections",
       "children": [
         {
-          "label": "Shop All",
+          "label": "Shop all",
           "href": "/collections"
         },
         {
-          "label": "Seasonal",
-          "href": "/collections/seasonal"
+          "label": "Our catalogue",
+          "href": "/catalogue"
         },
         {
-          "label": "Gallery Edit",
-          "href": "/collections/gallery-edit"
-        },
-        {
-          "label": "Girlfriends Day",
-          "href": "/collections/girlfriends-day"
+          "label": "Custom",
+          "href": "/flowers/custom"
         }
       ]
     },
@@ -32,38 +28,58 @@
       "href": "/collections/cakes"
     },
     {
-      "label": "Occasions",
-      "href": "/occasions",
+      "label": "Cards",
+      "href": "/cards",
       "children": [
         {
-          "label": "Weddings",
-          "href": "/occasions/weddings"
+          "label": "General",
+          "href": "/cards"
         },
         {
-          "label": "Wedding cakes",
-          "href": "/occasions/wedding-cakes"
-        },
+          "label": "Custom",
+          "href": "/cards/custom"
+        }
+      ]
+    },
+    {
+      "label": "Occasion",
+      "href": "/occasions",
+      "children": [
         {
           "label": "Birthdays",
           "href": "/occasions/celebrations"
         },
         {
-          "label": "Airport welcomes",
-          "href": "/occasions/airport-welcomes"
+          "label": "Graduations",
+          "href": "/occasions/graduations"
         },
         {
-          "label": "Events & activations",
-          "href": "/occasions/events"
+          "label": "Weddings",
+          "href": "/occasions/weddings"
+        },
+        {
+          "label": "Airport Pickups",
+          "href": "/occasions/airport-welcomes"
         }
       ]
     },
     {
-      "label": "Date Night",
-      "href": "/collections/date-night-stays"
-    },
-    {
-      "label": "Cards",
-      "href": "/cards"
+      "label": "Work with us",
+      "href": "/work-with-us",
+      "children": [
+        {
+          "label": "Partnerships",
+          "href": "/work-with-us/partnerships"
+        },
+        {
+          "label": "Corporate",
+          "href": "/work-with-us/corporate"
+        },
+        {
+          "label": "Custom order quote",
+          "href": "/work-with-us/quote"
+        }
+      ]
     }
   ],
   "home": {
@@ -76,20 +92,84 @@
       },
       "image": {
         "wide_min_width": "48rem",
-        "alt": "A Florence bouquet of deep red and coral roses with baby's breath"
+        "alt": "Two guests at The Alternative wearing Florence flower crowns, taking a selfie"
       }
     },
     "press": {
       "title": "TRUSTED BY",
+      "href": "/work-with-us/partnerships",
       "items": [
-        "Sephora",
-        "Netflix",
-        "L'Oréal",
-        "Puma"
+        {
+          "slug": "the-alternative",
+          "name": "Alt",
+          "src": "/img/brand/partners/alt.webp",
+          "w": 196,
+          "h": 220,
+          "blurb": "Nairobi creative collective behind the Alt Air daytime festival series. Florence made the orange and red flower crowns for Vol. 3.",
+          "href": "/work-with-us/the-alternative"
+        },
+        {
+          "slug": "sandwich-podcast",
+          "name": "The Sandwich Podcast",
+          "src": "/img/brand/partners/sandwich-podcast.webp",
+          "w": 220,
+          "h": 220,
+          "blurb": "Nairobi's most listened-to podcast, a comedy ensemble running since 2020 with 280+ episodes. Florence dressed two editions of their evening socials.",
+          "href": "/work-with-us/sandwich"
+        },
+        {
+          "slug": "am-beats",
+          "name": "AM Beats",
+          "src": "/img/brand/partners/am-beats.webp",
+          "w": 220,
+          "h": 220,
+          "blurb": "A 9am to 2pm disco and Afro house session at Cafe Cassia, Langata Road. Wrist corsages in the brand's pink and yellow.",
+          "href": "/work-with-us/am-beats"
+        },
+        {
+          "slug": "elevateher",
+          "name": "ElevateHer Sports & Entertainment",
+          "src": "/img/brand/partners/elevateher.webp",
+          "w": 684,
+          "h": 220,
+          "blurb": "Africa's specialist marketing agency for women's sport, founded in Nairobi in 2026 by Claire Wamboi. Visibility. Revenue. Legacy."
+        },
+        {
+          "slug": "ggi",
+          "name": "Green Generation Initiative",
+          "src": "/img/brand/partners/ggi.webp",
+          "w": 627,
+          "h": 220,
+          "blurb": "Elizabeth Wathuti's youth environmental movement, founded in 2016, greening Kenyan schools and planting millions of tree seedlings."
+        },
+        {
+          "slug": "make-it-count",
+          "name": "Make It Count Digital",
+          "src": "/img/brand/partners/make-it-count.webp",
+          "w": 219,
+          "h": 220,
+          "blurb": "A Nairobi studio helping brands achieve more with social media, content and design."
+        },
+        {
+          "slug": "nairobi-yetu",
+          "name": "Nairobi Yetu",
+          "src": "/img/brand/partners/nairobi-yetu.webp",
+          "w": 373,
+          "h": 220,
+          "blurb": "A Nairobi fashion house founded in 2022, seen at Fame in East Fashion Week 2025."
+        },
+        {
+          "slug": "b",
+          "name": "B",
+          "src": "/img/brand/partners/b.webp",
+          "w": 220,
+          "h": 220,
+          "blurb": ""
+        }
       ]
     },
     "intro": {
-      "body": "Tired flowers wrapped in cellophane? Not here. Florence builds arrangements worth photographing — fresh, styled and delivered the same day across Nairobi. Send them to someone, or keep them for yourself.",
+      "body": "Tired flowers wrapped in cellophane? Not here. Florence builds arrangements worth photographing: fresh, styled and delivered the same day across Nairobi. Send them to someone, or keep them for yourself.",
       "ctas": [
         {
           "label": "Send flowers",
@@ -97,14 +177,14 @@
           "style": "solid"
         },
         {
-          "label": "Design a card",
-          "href": "/cards",
+          "label": "Work with Florence",
+          "href": "/work-with-us",
           "style": "solid"
         }
       ]
     },
     "featured": {
-      "label": "Shop all",
+      "label": "Latest drops",
       "href": "/collections",
       "collection": "gallery-edit"
     },
@@ -117,7 +197,7 @@
       }
     },
     "why": {
-      "title": "Why Nairobi orders from Florence",
+      "title": "Moments that end up unforgettable",
       "points": [
         "Same-day delivery across the city",
         "Arranged to order, never pre-made",
@@ -127,15 +207,12 @@
         "label": "Send flowers",
         "href": "/collections/seasonal"
       },
-      "video": "clip-05.mp4"
-    },
-    "cards": {
-      "title": "DESIGN YOUR OWN CARD",
-      "body": "Say it in your own words. Choose a design, write the message, add your photos and stickers, then see exactly how it prints before you send it. Pair it with flowers or send the card on its own."
+      "video": "clip-05.mp4",
+      "_note": "The client is sending a new clip for this section. Swap `video` when it arrives."
     },
     "gallery": {
-      "label": "From our Instagram",
-      "href": "https://www.instagram.com/"
+      "label": "From your lens",
+      "href": "https://www.instagram.com/7lorence"
     },
     "events": {
       "title": "BRING FLORENCE TO YOUR EVENT",
@@ -143,17 +220,18 @@
       "body": "From brand launches and influencer gifting to pop-ups and press days, Florence builds floral moments that get shared. We work with teams across Nairobi to style spaces and surprise guests.",
       "close": "Planning something? We'd love to hear about it.",
       "cta": {
-        "label": "See the event work",
-        "href": "/occasions/events"
+        "label": "See the partnerships",
+        "href": "/work-with-us/partnerships"
       },
-      "video": "clip-03.mp4"
+      "video": "clip-03.mp4",
+      "_note": "The client is sending a new description and clip for this section."
     },
     "faq": {
       "title": "Got questions?",
       "items": [
         {
-          "q": "How many stems will I receive?",
-          "a": "Every bouquet carries at least 15–24 stems, depending on the blooms in season. Premium and deluxe sizes carry more."
+          "q": "What can I order from Florence?",
+          "a": "From beautiful floral arrangements and gifts to event styling, bespoke experiences and special celebrations, Florence creates thoughtful moments tailored to you."
         },
         {
           "q": "Do you deliver the same day?",
@@ -161,15 +239,15 @@
         },
         {
           "q": "Can I choose a delivery date?",
-          "a": "You can. Pick any date at checkout — we recommend ordering ahead for holidays, which sell out early."
+          "a": "You can. Pick any date at checkout. We recommend ordering ahead for holidays, which sell out early."
         },
         {
           "q": "Can I add a personalised card?",
-          "a": "Yes. Design it yourself in the card studio, preview exactly how it prints, and we'll include it with the delivery."
+          "a": "Yes. Send us your specifications and the message you want written, and we will make the card and include it with the delivery. You can also design one yourself in the card studio."
         },
         {
           "q": "Do you deliver outside Nairobi?",
-          "a": "Flowers and cakes are Nairobi only for freshness. Personalised cards and e-cards can be sent anywhere."
+          "a": "Yes. Outside Nairobi we send orders with Wells Fargo courier. Transport is priced separately because the package is perishable, and we will confirm the cost before anything leaves."
         }
       ]
     },
@@ -177,10 +255,26 @@
       "title": "JOIN THE FLORENCE LIST",
       "kicker": "+ 10% off your first order",
       "body": "Be first to hear about new drops, seasonal editions and offers."
+    },
+    "must_haves": {
+      "title": "OUR MUST HAVES",
+      "body": "The five people come back for. Arranged to order and delivered the same day across Nairobi.",
+      "products": [
+        "red-velvet-bloom",
+        "florence-luxe-box",
+        "crimson-crown",
+        "sunset-ember",
+        "the-grand-gesture"
+      ]
+    },
+    "reviews": {
+      "title": "WHAT PEOPLE SAY",
+      "body": "Ordered from Florence? Tell us how it went.",
+      "cta": "Leave a review"
     }
   },
   "footer": {
-    "mission": "We think buying flowers should be a joy, not an errand. Send them to someone you love — or to yourself, because you deserve them too.",
+    "mission": "We think buying flowers should be a joy, not an errand. Send them to someone you love, or to yourself, because you deserve them too.",
     "columns": [
       {
         "heading": "Shop",
@@ -190,28 +284,24 @@
             "href": "/collections"
           },
           {
-            "label": "Seasonal",
-            "href": "/collections/seasonal"
+            "label": "Our catalogue",
+            "href": "/catalogue"
           },
           {
             "label": "Cakes",
             "href": "/collections/cakes"
           },
           {
-            "label": "Date Night Stays",
-            "href": "/collections/date-night-stays"
-          },
-          {
             "label": "Personalised cards",
             "href": "/cards"
           },
           {
-            "label": "Weddings",
-            "href": "/occasions/weddings"
-          },
-          {
             "label": "Occasions",
             "href": "/occasions"
+          },
+          {
+            "label": "Work with us",
+            "href": "/work-with-us"
           }
         ]
       },
@@ -221,6 +311,10 @@
           {
             "label": "Track your order",
             "href": "/order"
+          },
+          {
+            "label": "Custom order quote",
+            "href": "/work-with-us/quote"
           },
           {
             "label": "Contact us",

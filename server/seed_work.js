@@ -40,6 +40,8 @@ const ALT = {
   "am-beats": "Guests at the AM Beats activation wearing Florence wrist corsages",
   sandwich: "Guests at Sandwich wearing Florence wrist corsages",
   "the-alternative": "Guests at The Alternative wearing Florence flower crowns",
+  graduations: "A graduation bouquet and flowers for the day",
+  corporate: "A Florence gift hamper made for a company",
 };
 
 function seedWork() {
@@ -49,8 +51,8 @@ function seedWork() {
   const upCategory = db.prepare(`
     INSERT INTO work_categories
       (slug, title, kind, kicker, lede, body, client, made, parent, sort_order,
-       enquiry_heading, gallery_heading, active)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+       enquiry_heading, gallery_heading, section, active)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
     ON CONFLICT(slug) DO UPDATE SET title = excluded.title,
                                     kind = excluded.kind,
                                     kicker = excluded.kicker,
@@ -62,6 +64,7 @@ function seedWork() {
                                     sort_order = excluded.sort_order,
                                     enquiry_heading = excluded.enquiry_heading,
                                     gallery_heading = excluded.gallery_heading,
+                                    section = excluded.section,
                                     active = 1`);
 
   // Keyed by category and position so a re-import updates in place. A featured
@@ -81,12 +84,19 @@ function seedWork() {
 
   let total = 0;
   tx(() => {
+    // A category dropped from the content file goes dark rather than away:
+    // enquiries still reference it by slug, and a stale page is better as a
+    // 404 than a foreign-key error.
+    const keep = content.categories.map((c) => c.slug);
+    db.prepare(`UPDATE work_categories SET active = 0
+                WHERE slug NOT IN (${keep.map(() => "?").join(",")})`).run(...keep);
+
     for (const c of content.categories) {
       upCategory.run(
         c.slug, c.title, c.kind || "service", c.kicker || "", c.lede || "",
         c.body || "", c.client || "", JSON.stringify(c.made || []),
         c.parent || null, c.sort_order || 0, c.enquiry_heading || "",
-        c.gallery_heading || ""
+        c.gallery_heading || "", c.section === "work" ? "work" : "occasions"
       );
 
       const list = images[c.slug] || [];

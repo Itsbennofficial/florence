@@ -355,3 +355,28 @@
 }
 .work-crosslink__media { display: block; overflow: hidden; background: var(--c-placeholder); }
 .work-crosslink__media img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+
+/* --- Partners ------------------------------------------------------------- */
+
+.partner-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+  gap: var(--sp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.partner {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: var(--sp-4);
+  align-items: center;
+  padding: var(--sp-4);
+  background: var(--c-bg);
+  border: 1px solid var(--c-line-soft);
+}
+.partner__logo { display: grid; place-items: center; height: 5rem; }
+.partner__logo img { max-height: 4.5rem; max-width: 6rem; width: auto; height: auto; object-fit: contain; }
+.partner__name { display: block; font-family: var(--font-heading); text-transform: uppercase; letter-spacing: 0.02em; }
+.partner__name a { color: inherit; }
+.partner__blurb { display: block; margin-top: var(--sp-1); font-size: var(--fs-body-sm); color: var(--c-fg-muted); line-height: 1.5; }

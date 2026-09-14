@@ -17,6 +17,7 @@ const NAV = [
   ["/admin/orders", "Orders"],
   ["/admin/print", "Print queue"],
   ["/admin/enquiries", "Enquiries"],
+  ["/admin/reviews", "Reviews"],
   ["/admin/prices", "Prices"],
   ["/admin/shipping", "Shipping"],
   ["/admin/cards", "Cards"],
@@ -542,6 +543,63 @@ function enquiries({ rows, status, statuses, counts }) {
     : html`<p class="adm__note">No enquiries yet.</p>`}`;
 }
 
+/* --- Reviews -------------------------------------------------------------- */
+
+function reviews({ rows, status, statuses, counts }) {
+  return html`
+  <p class="adm__note">
+    Reviews written on the site. Nothing shows on the home page until it is set
+    to <strong>approved</strong> here; <strong>hidden</strong> keeps it out of
+    sight without deleting it.
+  </p>
+
+  <div class="adm__cards">
+    ${card("By status", statuses.map((s) => [
+      s, (counts.find((c) => c.status === s) || { n: 0 }).n,
+    ]))}
+  </div>
+
+  <form class="adm__filters" method="get" action="/admin/reviews">
+    <label class="visually-hidden" for="status">Status</label>
+    <select id="status" name="status">
+      <option value="">Any status</option>
+      ${statuses.map((s) => html`<option value="${s}" ${s === status ? raw("selected") : ""}>
+        ${s}
+      </option>`)}
+    </select>
+    <button type="submit">Filter</button>
+    ${status ? html`<a class="adm__link" href="/admin/reviews">Clear</a>` : ""}
+  </form>
+
+  ${rows.length
+    ? html`<table class="adm__table">
+        <thead><tr>
+          <th>When</th><th>Who</th><th>Stars</th><th>Ordered</th><th>Review</th><th>Status</th>
+        </tr></thead>
+        <tbody>
+          ${rows.map((r) => html`<tr>
+            <td class="mono adm__muted">${String(r.created_at).slice(0, 16)}</td>
+            <td>${r.name}${r.location ? html`<br><span class="adm__muted">${r.location}</span>` : ""}
+                ${r.email ? html`<br><a class="adm__link" href="mailto:${r.email}">${r.email}</a>` : ""}</td>
+            <td>${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}</td>
+            <td class="adm__muted">${r.ordered}</td>
+            <td><div class="adm__clip">${r.body}</div></td>
+            <td>
+              <form class="adm__stack" method="post" action="/admin/reviews/status">
+                <input type="hidden" name="id" value="${r.id}">
+                <select name="status">
+                  ${statuses.map((s) => html`<option value="${s}"
+                    ${s === r.status ? raw("selected") : ""}>${s}</option>`)}
+                </select>
+                <button type="submit">Set</button>
+              </form>
+            </td>
+          </tr>`)}
+        </tbody>
+      </table>`
+    : html`<p class="adm__note">No reviews yet.</p>`}`;
+}
+
 /* --- Prices --------------------------------------------------------------- */
 
 function prices({ rows, collections, collection, notice }) {
@@ -735,6 +793,6 @@ function jobs({ rows, kind, kinds }) {
 }
 
 module.exports = {
-  shell, signIn, overview, orders, orderDetail, printQueue, enquiries,
+  shell, signIn, overview, orders, orderDetail, printQueue, enquiries, reviews,
   prices, shippingRates, cards, jobs, NAV,
 };
