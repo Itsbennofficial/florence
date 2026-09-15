@@ -77,9 +77,23 @@ function sendJson(res, value, status = 200) {
  * are honoured — anything else (a scheme, a host, a protocol-relative "//")
  * would turn our own forms into an open redirect.
  */
+// Off-site redirects are refused unless the host is one we hand customers to
+// on purpose. A customer-supplied "next" can never point anywhere else.
+const REDIRECT_HOSTS = new Set(["checkout.paystack.com", "paystack.com"]);
+
+function offsiteAllowed(target) {
+  try {
+    const u = new URL(target);
+    return u.protocol === "https:" && REDIRECT_HOSTS.has(u.hostname);
+  } catch {
+    return false;
+  }
+}
+
 function redirect(res, target, fallback = "/", status = 303) {
   const safe =
-    typeof target === "string" && /^\/(?!\/)/.test(target) && !target.includes("\\")
+    typeof target === "string"
+      && ((/^\/(?!\/)/.test(target) && !target.includes("\\")) || offsiteAllowed(target))
       ? target
       : fallback;
   res.writeHead(status, { Location: safe, "Cache-Control": "no-store" });
