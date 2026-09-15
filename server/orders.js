@@ -180,14 +180,17 @@ function forCart(cartId) {
 /* --- Payments ------------------------------------------------------------- */
 
 const insertPayment = db.prepare(`
-  INSERT INTO payments (order_id, provider, reference, status, amount_minor, currency)
-  VALUES (?, ?, ?, 'pending', ?, ?)
+  INSERT INTO payments (order_id, provider, reference, status, amount_minor, currency, authorization)
+  VALUES (?, ?, ?, 'pending', ?, ?, ?)
   ON CONFLICT(reference) DO NOTHING`);
 
 const paymentByRef = db.prepare("SELECT * FROM payments WHERE reference = ?");
 
-function recordAttempt(order, { provider, reference }) {
-  insertPayment.run(order.id, provider, reference, order.settle_total_minor, order.settle_currency);
+function recordAttempt(order, { provider, reference, accessCode = "", redirectUrl = "" }) {
+  // What the on-site payment page needs to open the popup again on a reload,
+  // and the hosted page as a fallback if the popup cannot open.
+  const auth = accessCode ? JSON.stringify({ access_code: accessCode, url: redirectUrl }) : "";
+  insertPayment.run(order.id, provider, reference, order.settle_total_minor, order.settle_currency, auth);
   db.prepare(
     "UPDATE orders SET payment_state = 'authorizing', updated_at = datetime('now') WHERE id = ? AND payment_state = 'unpaid'"
   ).run(order.id);

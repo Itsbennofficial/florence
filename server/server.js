@@ -1171,6 +1171,10 @@ async function startPayment(req, res, url, ctx, order) {
       event: "initialize", status: "pending",
       amount: order.settle_total_minor, currency: order.settle_currency,
     });
+    // Paystack pays on our own page, in a popup; the sandbox has its own page.
+    if (started.accessCode) {
+      return redirect(res, `/checkout/pay?reference=${encodeURIComponent(started.reference)}`);
+    }
     return redirect(res, started.redirectUrl, "/cart");
   } catch (err) {
     orders.logEvent({
@@ -1189,6 +1193,38 @@ function orderPath(order, notice) {
 }
 
 /* --- Sandbox ------------------------------------------------------------- */
+
+/**
+ * The payment page: the order, and Paystack's popup opened over it. The
+ * customer never leaves the site. The popup resumes the transaction the
+ * server initialised, so the amount and reference are ours, not the page's;
+ * and settlement still happens only through verify() or the webhook.
+ */
+function routeInlinePayment(req, res, url, ctx) {
+  const reference = url.searchParams.get("reference") || "";
+  const payment = orders.paymentByRef.get(reference);
+  if (!payment || payment.provider !== "paystack") return routeNotFound(req, res, url, ctx);
+  const order = orders.load(payment.order_id);
+  if (order.payment_state === "paid") return redirect(res, orderPath(order));
+  let auth = {};
+  try { auth = JSON.parse(payment.authorization || "{}"); } catch { /* fall through */ }
+  const cfg = paystack.readConfig();
+
+  sendHtml(res, layout({
+    ...shell(ctx, url),
+    title: "Payment",
+    head: html`<script src="https://js.paystack.co/v2/inline.js" defer></script>`,
+    body: checkoutTpl.inlinePayment({
+      order, reference,
+      accessCode: auth.access_code || "",
+      hostedUrl: auth.url || "",
+      publicKey: cfg.publicKey,
+      returnUrl: `/checkout/return?reference=${encodeURIComponent(reference)}`,
+      orderUrl: orderPath(order),
+      cancelled: url.searchParams.get("notice") === "cancelled",
+    }),
+  }));
+}
 
 function routeSandboxPayment(req, res, url, ctx) {
   const reference = url.searchParams.get("reference") || "";
@@ -2353,6 +2389,7 @@ const ROUTES = [
   { method: "POST", pattern: /^\/currency$/,             handler: routeSetCurrency },
   { method: "GET",  pattern: /^\/checkout$/,             handler: routeCheckout },
   { method: "POST", pattern: /^\/checkout$/,             handler: routeCheckoutSubmit },
+  { method: "GET",  pattern: /^\/checkout\/pay$/,        handler: routeInlinePayment },
   { method: "GET",  pattern: /^\/checkout\/sandbox$/,    handler: routeSandboxPayment },
   { method: "POST", pattern: /^\/checkout\/sandbox$/,    handler: routeSandboxSettle },
   { method: "GET",  pattern: /^\/checkout\/return$/,     handler: routeCheckoutReturn },

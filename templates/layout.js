@@ -157,7 +157,8 @@ function footer({ content }) {
  * Full document. `overHero` makes the header float transparently over a hero
  * image; pages without a hero get the solid header from the first paint.
  */
-function layout({ title, description, body, nav, footerContent, overHero = false, canonical, state = {} }) {
+function layout({ title, description, body, nav, footerContent, overHero = false, canonical, state = {},
+                  head = "" }) {
   const fullTitle = title ? `${title} | ${config.brand.name}` : config.brand.name;
   return toString(html`<!doctype html>
 <html lang="en"${overHero ? raw(' class="has-over-hero-header"') : ""}>
@@ -167,6 +168,7 @@ function layout({ title, description, body, nav, footerContent, overHero = false
 <title>${fullTitle}</title>
 <meta name="description" content="${description || config.brand.tagline}">
 ${canonical ? html`<link rel="canonical" href="${canonical}">` : ""}
+${head}
 <meta property="og:title" content="${fullTitle}">
 <meta property="og:description" content="${description || config.brand.tagline}">
 <meta property="og:type" content="website">

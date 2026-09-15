@@ -1,6 +1,7 @@
 "use strict";
 
-const { html, raw } = require("../server/render");
+const { html, raw, jsonScript } = require("../server/render");
+const { config } = require("../server/config");
 const { image, mediaPlaceholder } = require("./components");
 const { format } = require("../server/money");
 const { pageHead } = require("./shop");
@@ -335,6 +336,42 @@ function sandboxPayment({ order, reference }) {
   </section>`;
 }
 
+/**
+ * Pay on the site. Paystack's inline script draws its own form in a popup;
+ * this page holds the order under it and a button to reopen it. If the script
+ * cannot load (an ad blocker, a slow connection), the hosted page is one click
+ * away, so nobody is stranded.
+ */
+function inlinePayment({ order, reference, accessCode, hostedUrl, publicKey, returnUrl, orderUrl, cancelled }) {
+  const boot = { accessCode, publicKey, returnUrl, hostedUrl, orderUrl };
+  return html`
+  <section class="section section--tight">
+    ${pageHead({ title: "PAYMENT",
+                 trail: [{ label: "Home", href: "/" }, { label: "Checkout", href: "/checkout" },
+                         { label: "Payment" }] })}
+    <div class="wrap column" data-pay>
+      ${cancelled
+        ? html`<p class="notice" role="status">Nothing was charged. Pay when you're ready, or come back to it from your order page.</p>`
+        : ""}
+      <dl class="ck-totals">
+        <dt>Order</dt><dd>${order.public_id}</dd>
+        <dt>To pay</dt>
+        <dd><strong>${format(order.settle_total_minor, order.settle_currency)}</strong></dd>
+        <dt>Reference</dt><dd class="mono">${reference}</dd>
+      </dl>
+      <p class="pay__status" data-pay-status role="status">Opening the secure payment form&hellip;</p>
+      <div class="btn-row">
+        <button class="btn" type="button" data-pay-open>Pay ${format(order.settle_total_minor, order.settle_currency)}</button>
+        ${hostedUrl ? html`<a class="btn-text" href="${hostedUrl}" data-pay-hosted hidden>Open the payment page instead</a>` : ""}
+      </div>
+      <p class="formfield__hint">Card, M-PESA and bank transfer, handled by Paystack. Your card details never touch our servers.</p>
+      <p><a class="btn-text" href="${orderUrl}">Pay later from your order page</a></p>
+    </div>
+  </section>
+  <script id="pay-boot" type="application/json">${jsonScript(boot)}</script>
+  <script type="module" src="/js/pay.js?v=${config.assetVersion}"></script>`;
+}
+
 /* --- Confirmation and tracking -------------------------------------------- */
 
 const STATUS_COPY = {
@@ -427,4 +464,4 @@ function trackForm({ error }) {
   </section>`;
 }
 
-module.exports = { checkout, sandboxPayment, orderView, trackForm, field, totals };
+module.exports = { checkout, sandboxPayment, inlinePayment, orderView, trackForm, field, totals };

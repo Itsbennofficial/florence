@@ -132,7 +132,11 @@ async function initialize({ order, email, callbackUrl, env = process.env }) {
     },
   });
 
-  return { provider: "paystack", reference: data.reference, redirectUrl: data.authorization_url };
+  return {
+    provider: "paystack", reference: data.reference, redirectUrl: data.authorization_url,
+    // For the on-site popup: the inline script resumes this exact transaction.
+    accessCode: data.access_code, publicKey: cfg.publicKey,
+  };
 }
 
 /** Ask Paystack what actually happened. Used to reconcile a missed webhook. */
