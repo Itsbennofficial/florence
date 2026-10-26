@@ -559,6 +559,8 @@
 .newsletter__form { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
 .newsletter__form .field { flex: 1 1 14rem; }
 .newsletter__note { margin-top: var(--sp-3); font-size: var(--fs-body-xs); color: var(--c-fg-muted); }
+.newsletter__status { margin-top: var(--sp-3); font-size: var(--fs-body-sm); }
+.newsletter__status.is-bad { color: var(--c-error); }
 
 @media (max-width: 52rem) {
   .newsletter { grid-template-columns: 1fr; }

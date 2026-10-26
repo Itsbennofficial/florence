@@ -837,6 +837,37 @@ const MIGRATIONS = [
       CREATE UNIQUE INDEX idx_reviews_order ON reviews(order_id) WHERE order_id IS NOT NULL;
     `,
   },
+  {
+    name: "021-newsletter",
+    up: `
+      -- The Florence list. One row per address, kept after an unsubscribe so a
+      -- second sign-up is a resubscribe rather than a duplicate and so the
+      -- count of people who ever joined stays honest. The token is what the
+      -- unsubscribe link carries; the address never appears in a URL.
+      CREATE TABLE newsletter_subscribers (
+        id               INTEGER PRIMARY KEY,
+        email            TEXT NOT NULL UNIQUE COLLATE NOCASE,
+        token            TEXT NOT NULL UNIQUE,
+        status           TEXT NOT NULL DEFAULT 'subscribed',   -- subscribed | unsubscribed
+        source           TEXT NOT NULL DEFAULT '',             -- which form: home | footer | page
+        signups          INTEGER NOT NULL DEFAULT 1,
+        created_at       TEXT NOT NULL DEFAULT (datetime('now')),
+        updated_at       TEXT NOT NULL DEFAULT (datetime('now')),
+        unsubscribed_at  TEXT
+      );
+      CREATE INDEX idx_newsletter_status ON newsletter_subscribers(status, created_at DESC);
+
+      -- Sign-up attempts by network prefix. The form sends an email to
+      -- whatever address it is given, so without a limit it is a free way to
+      -- mail strangers from Florence's domain.
+      CREATE TABLE newsletter_attempts (
+        id      INTEGER PRIMARY KEY,
+        prefix  TEXT NOT NULL,
+        at      TEXT NOT NULL DEFAULT (datetime('now'))
+      );
+      CREATE INDEX idx_newsletter_attempts ON newsletter_attempts(prefix, at);
+    `,
+  },
 ];
 
 function migrate() {

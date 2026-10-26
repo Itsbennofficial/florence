@@ -65,14 +65,20 @@ queue.register("email", async (payload) => {
     html: payload.html,
     attachments,
     replyTo: payload.replyTo || null,
+    headers: payload.headers || {},
+    idempotencyKey: payload.idempotencyKey || null,
   });
-  return { transport: result.transport, file: result.file || null };
+  return { transport: result.transport, file: result.file || null, id: result.id || null };
 });
 
 /** Queue a message. `key` makes it idempotent; without one it will send again. */
-function sendMail({ to, subject, text, html, attachments = [], replyTo = null, key = null, runAfter = null }) {
+function sendMail({ to, subject, text, html, attachments = [], replyTo = null, headers = {},
+                   key = null, runAfter = null }) {
   return queue.enqueue("email", {
-    to, subject, text, html, replyTo,
+    to, subject, text, html, replyTo, headers,
+    // The queue's own dedupe key, reused as the provider's, so a retry after
+    // a timeout cannot deliver twice. Unkeyed mail gets one per message.
+    idempotencyKey: key || crypto.randomBytes(12).toString("hex"),
     attachments: attachments.map((a) => ({
       filename: a.filename,
       type: a.type,

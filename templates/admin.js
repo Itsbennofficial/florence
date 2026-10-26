@@ -20,6 +20,7 @@ const NAV = [
   ["/admin/print", "Print queue"],
   ["/admin/enquiries", "Enquiries"],
   ["/admin/reviews", "Reviews"],
+  ["/admin/subscribers", "Subscribers"],
   ["/admin/prices", "Prices"],
   ["/admin/shipping", "Shipping"],
   ["/admin/cards", "Cards"],
@@ -794,7 +795,53 @@ function jobs({ rows, kind, kinds }) {
   </table>`;
 }
 
+/* --- Subscribers ---------------------------------------------------------- */
+
+function subscribers({ rows, status, counts }) {
+  return html`
+  <p class="adm__note">
+    Sign-ups from the "Join the Florence list" band on the home page and the
+    Subscribe box in the footer. Each one is sent a welcome email with an
+    unsubscribe link.
+  </p>
+
+  <div class="adm__cards">
+    ${card("The list", [
+      ["subscribed", counts.subscribed],
+      ["unsubscribed", counts.unsubscribed],
+      ["ever signed up", counts.total],
+    ])}
+  </div>
+
+  <form class="adm__filters" method="get" action="/admin/subscribers">
+    <label class="visually-hidden" for="status">Status</label>
+    <select id="status" name="status">
+      <option value="">Any status</option>
+      ${["subscribed", "unsubscribed"].map((s) => html`<option value="${s}"
+        ${s === status ? raw("selected") : ""}>${s}</option>`)}
+    </select>
+    <button type="submit">Filter</button>
+    ${status ? html`<a class="adm__link" href="/admin/subscribers">Clear</a>` : ""}
+    <a class="adm__link" href="/admin/subscribers.csv">Download subscribed as CSV</a>
+  </form>
+
+  ${rows.length
+    ? html`<table class="adm__table">
+        <thead><tr><th>Email</th><th>Signed up</th><th>Form</th><th>Status</th></tr></thead>
+        <tbody>
+          ${rows.map((r) => html`<tr>
+            <td><a class="adm__link" href="mailto:${r.email}">${r.email}</a></td>
+            <td class="mono">${String(r.created_at).slice(0, 16)}</td>
+            <td>${r.source || "—"}</td>
+            <td>${r.status}${r.unsubscribed_at
+              ? html`<br><span class="adm__muted">${String(r.unsubscribed_at).slice(0, 16)}</span>` : ""}</td>
+          </tr>`)}
+        </tbody>
+      </table>`
+    : html`<p class="adm__note">No subscribers yet.</p>`}`;
+}
+
 module.exports = {
-  shell, signIn, overview, orders, orderDetail, printQueue, enquiries, reviews,
+  shell, signIn, overview, orders, orderDetail, printQueue, enquiries, reviews, subscribers,
   prices, shippingRates, cards, jobs, NAV,
 };

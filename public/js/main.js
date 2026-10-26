@@ -278,6 +278,46 @@ function initCheckoutQuote() {
   }
 }
 
+/* --- Newsletter -------------------------------------------------------------
+   Both sign-up forms answer in place. Without JavaScript they post normally
+   and the server returns a page, so this is only the nicer of two paths.
+   ------------------------------------------------------------------------- */
+
+function initNewsletter() {
+  const forms = document.querySelectorAll('form[action="/api/newsletter"]');
+  for (const form of forms) {
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = form.querySelector('button[type="submit"]');
+      let status = form.parentElement.querySelector(".newsletter__status");
+      if (!status) {
+        status = document.createElement("p");
+        status.className = "newsletter__status";
+        status.setAttribute("role", "status");
+        form.after(status);
+      }
+      button.disabled = true;
+      try {
+        const res = await fetch(form.action, {
+          method: "POST",
+          headers: { Accept: "application/json" },
+          body: new URLSearchParams(new FormData(form)),
+        });
+        const data = await res.json();
+        status.textContent = data.message;
+        status.classList.toggle("is-bad", !data.ok);
+        if (data.ok) form.reset();
+      } catch {
+        // Let the browser try the plain post: it shows the server's own page.
+        form.submit();
+        return;
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+}
+
 /* --- Boot ----------------------------------------------------------------- */
 
 initReveal();
@@ -288,5 +328,6 @@ initFaq();
 initCountdown();
 initVariantPrice();
 initCheckoutQuote();
+initNewsletter();
 
 export { nextCutoff };

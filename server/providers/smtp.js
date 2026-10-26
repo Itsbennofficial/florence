@@ -237,7 +237,7 @@ function base64Lines(buf) {
  * multipart/alternative and attachments wrap whatever that produced in
  * multipart/mixed.
  */
-function buildMessage({ from, to, subject, text, html, attachments = [], replyTo, domain }) {
+function buildMessage({ from, to, subject, text, html, attachments = [], replyTo, headers: extra = {}, domain }) {
   const boundary = () => `--=_${crypto.randomBytes(12).toString("hex")}`;
   const headers = [
     `From: ${encodeAddress(from)}`,
@@ -248,6 +248,11 @@ function buildMessage({ from, to, subject, text, html, attachments = [], replyTo
     "MIME-Version: 1.0",
   ];
   if (replyTo) headers.push(`Reply-To: ${encodeAddress(replyTo)}`);
+  for (const [name, value] of Object.entries(extra)) {
+    // Header names are ours (List-Unsubscribe and the like); values are
+    // stripped of line breaks so nothing can inject a header of its own.
+    if (/^[A-Za-z][A-Za-z0-9-]*$/.test(name)) headers.push(`${name}: ${String(value).replace(/[\r\n]+/g, " ")}`);
+  }
 
   let contentHeaders;
   let body;

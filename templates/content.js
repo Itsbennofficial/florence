@@ -295,4 +295,67 @@ function catalogue({ images, products, currency }) {
     : ""}`;
 }
 
-module.exports = { page, contact, reviewsPage, reviewList, reviewForm, stars, catalogue };
+/* --- Newsletter ----------------------------------------------------------- */
+
+const NEWSLETTER_STATES = {
+  thanks: ["YOU'RE ON THE LIST",
+    "Thank you. A welcome email is on its way. If it isn't in your inbox in a few minutes, check the spam folder."],
+  already: ["YOU'RE ALREADY ON THE LIST",
+    "That address is already signed up, so there's nothing more to do."],
+  invalid: ["CHECK YOUR EMAIL",
+    "That doesn't look like a working email address. Please check it and try again."],
+  limited: ["PLEASE TRY LATER",
+    "We've had a lot of sign-ups from your network in the last hour. Please try again a little later."],
+  unsubscribed: ["YOU'RE UNSUBSCRIBED",
+    "You won't get any more emails from the Florence list. Changed your mind? Sign up again any time."],
+  unknown: ["LINK NOT RECOGNISED",
+    "That unsubscribe link doesn't match anyone on our list. It may already have been used."],
+};
+
+function newsletterForm({ email = "" } = {}) {
+  return html`
+  <form class="newsletter__form" method="post" action="/api/newsletter">
+    <label class="visually-hidden" for="nlp-email">Email address</label>
+    <input class="field" id="nlp-email" name="email" type="email" required
+           placeholder="Your email" value="${email}">
+    <input type="hidden" name="source" value="page">
+    <div class="visually-hidden" aria-hidden="true">
+      <label for="nlp-company">Company</label>
+      <input id="nlp-company" name="company" type="text" tabindex="-1" autocomplete="off">
+    </div>
+    <button class="btn" type="submit">Sign up</button>
+  </form>`;
+}
+
+function newsletterResult({ state, email = "", token = "" }) {
+  if (state === "confirm") {
+    // A link in an email is opened by scanners as well as people, so the link
+    // only shows this button. Nothing changes until it is pressed.
+    return html`
+    <section class="section section--tight">
+      ${pageHead({ title: "UNSUBSCRIBE",
+                   trail: [{ label: "Home", href: "/" }, { label: "Unsubscribe" }] })}
+      <div class="wrap column">
+        <p>Stop receiving emails from the Florence list at <strong>${email}</strong>?</p>
+        <form method="post" action="/newsletter/unsubscribe/${token}">
+          <button class="btn" type="submit">Unsubscribe</button>
+        </form>
+      </div>
+    </section>`;
+  }
+
+  const [title, text] = NEWSLETTER_STATES[state] || NEWSLETTER_STATES.invalid;
+  const bad = state === "invalid" || state === "limited" || state === "unknown";
+  return html`
+  <section class="section section--tight">
+    ${pageHead({ title, trail: [{ label: "Home", href: "/" }, { label: "Florence list" }] })}
+    <div class="wrap column">
+      <p class="notice${bad ? " notice--bad" : ""}" role="${bad ? "alert" : "status"}">${text}</p>
+      ${state === "invalid" || state === "unsubscribed" ? newsletterForm({ email }) : ""}
+      <div class="btn-row"><a class="btn" href="/collections">Back to the shop</a></div>
+    </div>
+  </section>`;
+}
+
+module.exports = { page, contact, reviewsPage, reviewList, reviewForm, stars, catalogue,
+                   newsletterResult, NEWSLETTER_STATES };

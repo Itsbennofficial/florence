@@ -131,6 +131,11 @@ function footer({ content }) {
           <form class="footer__subscribe" method="post" action="/api/newsletter">
             <label class="visually-hidden" for="footer-email">Email address</label>
             <input id="footer-email" name="email" type="email" required placeholder="Your email">
+            <input type="hidden" name="source" value="footer">
+            <div class="visually-hidden" aria-hidden="true">
+              <label for="footer-company">Company</label>
+              <input id="footer-company" name="company" type="text" tabindex="-1" autocomplete="off">
+            </div>
             <button type="submit">Subscribe</button>
           </form>
           <div class="footer__social">

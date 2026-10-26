@@ -284,4 +284,47 @@ function reminder({ name, occasion, date, days, url }) {
   return { subject: `${occasion} for ${name} is ${when}`, html, text };
 }
 
-module.exports = { orderConfirmation, ecard, signIn, reminder };
+/* --- Newsletter welcome --------------------------------------------------- */
+
+function newsletterWelcome({ shopUrl, unsubscribeUrl }) {
+  const html = shell({
+    preheader: "You're on the Florence list.",
+    heading: "Welcome to the list",
+    body: `
+      <p style="margin:0 0 16px;font-size:15px;line-height:1.6;">
+        Thank you for joining. You'll be the first to hear about new drops,
+        seasonal editions and offers, straight from our Nairobi studio.
+      </p>
+      <p style="margin:0 0 20px;font-size:15px;line-height:1.6;">
+        Same-day delivery across Nairobi when you order before 5pm.
+      </p>
+      <a href="${esc(shopUrl)}"
+         style="display:inline-block;background:${INK};color:#ffffff;text-decoration:none;
+                padding:14px 24px;font-size:14px;letter-spacing:0.06em;text-transform:uppercase;">
+        Shop Florence
+      </a>
+      <p style="margin:24px 0 0;font-size:13px;color:${MUTED};">
+        You're getting this because this address was signed up at 7lorence.com.
+        Not you, or changed your mind?
+        <a href="${esc(unsubscribeUrl)}" style="color:${MUTED};">Unsubscribe</a>.
+      </p>`,
+  });
+
+  const text = [
+    "Welcome to the Florence list.",
+    "",
+    "Thank you for joining. You'll be the first to hear about new drops,",
+    "seasonal editions and offers, straight from our Nairobi studio.",
+    "",
+    "Same-day delivery across Nairobi when you order before 5pm.",
+    "",
+    `Shop: ${shopUrl}`,
+    "",
+    "You're getting this because this address was signed up at 7lorence.com.",
+    `Unsubscribe: ${unsubscribeUrl}`,
+  ].join("\n");
+
+  return { subject: "Welcome to the Florence list", html, text };
+}
+
+module.exports = { orderConfirmation, ecard, signIn, reminder, newsletterWelcome };

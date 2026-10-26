@@ -29,6 +29,8 @@ const searchTpl = require("../templates/search");
 const siteSearch = require("./search");
 const enquiries = require("./enquiries");
 const reviews = require("./reviews");
+const newsletter = require("./newsletter");
+const geo = require("./geo");
 const mailTpl = require("../templates/mail");
 const accounts = require("./accounts");
 const admin = require("./admin");
@@ -357,6 +359,81 @@ async function routeReviewSubmit(req, res, url, ctx) {
   const back = String(form.get("back") || "") === "home" ? "/?notice=review_thanks#reviews" : null;
   if (back) return redirect(res, back);
   return renderReviews(res, url, ctx, { sent: true });
+}
+
+/* --- Newsletter ----------------------------------------------------------- */
+
+function renderNewsletter(res, url, ctx, state, extra = {}, status = 200) {
+  const [title] = contentTpl.NEWSLETTER_STATES[state] || ["UNSUBSCRIBE"];
+  sendHtml(res, layout({
+    ...shell(ctx, url),
+    title: title.charAt(0) + title.slice(1).toLowerCase(),
+    noindex: true,
+    body: contentTpl.newsletterResult({ state, ...extra }),
+  }), status);
+}
+
+function newsletterUnsubscribeUrl(subscriber) {
+  return `${jobs.siteOrigin()}/newsletter/unsubscribe/${subscriber.token}`;
+}
+
+/**
+ * Both sign-up forms post here: the band on the home page and the footer on
+ * every page. A plain form post gets a page back; main.js posts with
+ * Accept: application/json and shows the answer in place instead.
+ */
+async function routeNewsletterSubscribe(req, res, url, ctx) {
+  const form = await readForm(req);
+  if (!form) return redirect(res, "/");
+  const wantsJson = String(req.headers.accept || "").includes("application/json");
+  const answer = (state, extra = {}, status = 200) => (wantsJson
+    ? sendJson(res, { ok: status < 400, state,
+                      message: contentTpl.NEWSLETTER_STATES[state][1] }, status)
+    : renderNewsletter(res, url, ctx, state, extra, status));
+
+  const email = newsletter.normalise(form.get("email"));
+  // Bots fill the hidden field. They get the thank-you and nothing happens.
+  if (String(form.get("company") || "").length > 0) return answer("thanks");
+  if (!newsletter.valid(email)) return answer("invalid", { email }, 400);
+
+  const prefix = geo.prefixOf(geo.clientIp(req)) || "unknown";
+  if (newsletter.limited(prefix)) return answer("limited", {}, 429);
+  newsletter.recordAttempt(prefix);
+
+  const { outcome, subscriber } = newsletter.subscribe(email, String(form.get("source") || ""));
+  if (outcome !== "already") {
+    const unsubscribeUrl = newsletterUnsubscribeUrl(subscriber);
+    const msg = mailTpl.newsletterWelcome({ shopUrl: `${jobs.siteOrigin()}/collections`, unsubscribeUrl });
+    jobs.sendMail({
+      to: subscriber.email,
+      ...msg,
+      // One-click unsubscribe (RFC 8058): Gmail and Yahoo show their own
+      // unsubscribe button from these and expect them on list mail.
+      headers: {
+        "List-Unsubscribe": `<${unsubscribeUrl}>`,
+        "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+      },
+      key: `newsletter-welcome:${subscriber.id}:${subscriber.signups}`,
+    });
+    console.log(`[newsletter] ${outcome === "new" ? "new subscriber" : "resubscribed"} #${subscriber.id} (${subscriber.source || "unknown form"})`);
+  }
+  return answer(outcome === "already" ? "already" : "thanks");
+}
+
+function routeNewsletterUnsubscribePage(req, res, url, ctx, token) {
+  const sub = newsletter.byToken(token);
+  if (!sub) return renderNewsletter(res, url, ctx, "unknown", {}, 404);
+  if (sub.status !== "subscribed") return renderNewsletter(res, url, ctx, "unsubscribed", { email: sub.email });
+  return renderNewsletter(res, url, ctx, "confirm", { email: sub.email, token: sub.token });
+}
+
+/** The confirm button, and the one-click POST mail clients send for us. */
+async function routeNewsletterUnsubscribe(req, res, url, ctx, token) {
+  await readForm(req).catch(() => null);
+  const sub = newsletter.byToken(token);
+  if (!sub) return renderNewsletter(res, url, ctx, "unknown", {}, 404);
+  if (newsletter.unsubscribe(token)) console.log(`[newsletter] unsubscribed #${sub.id}`);
+  return renderNewsletter(res, url, ctx, "unsubscribed", { email: sub.email });
 }
 
 /* --- Catalogue ------------------------------------------------------------ */
@@ -1928,6 +2005,34 @@ const routeAdminEnquiryStatus = guarded(async (req, res, url) => {
   return redirect(res, "/admin/enquiries?notice=status_changed");
 });
 
+const routeAdminSubscribers = guarded((req, res, url) => {
+  const status = ["subscribed", "unsubscribed"].includes(url.searchParams.get("status"))
+    ? url.searchParams.get("status") : null;
+  adminPage(res, {
+    title: "Subscribers",
+    active: "/admin/subscribers",
+    body: adminTpl.subscribers({
+      rows: newsletter.list({ status, limit: 1000 }),
+      status,
+      counts: newsletter.counts(),
+    }),
+  });
+});
+
+/** Everyone currently subscribed, for importing into a mailing tool. */
+const routeAdminSubscribersCsv = guarded((req, res) => {
+  const cell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const rows = newsletter.list({ status: "subscribed", limit: 100000 });
+  const csv = ["email,signed_up,form", ...rows.map((r) =>
+    [r.email, r.created_at, r.source].map(cell).join(","))].join("\r\n") + "\r\n";
+  res.writeHead(200, {
+    "Content-Type": "text/csv; charset=utf-8",
+    "Content-Disposition": `attachment; filename="florence-subscribers-${new Date().toISOString().slice(0, 10)}.csv"`,
+    "Cache-Control": "no-store",
+  });
+  res.end(csv);
+});
+
 const routeAdminReviews = guarded((req, res, url) => {
   const status = url.searchParams.get("status") || null;
   adminPage(res, {
@@ -2409,6 +2514,8 @@ const ROUTES = [
   { method: "GET",  pattern: /^\/admin\/print\/([a-f0-9]{32})$/, handler: routeAdminPrintFile },
   { method: "GET",  pattern: /^\/admin\/enquiries$/,          handler: routeAdminEnquiries },
   { method: "POST", pattern: /^\/admin\/enquiries\/status$/,   handler: routeAdminEnquiryStatus },
+  { method: "GET",  pattern: /^\/admin\/subscribers$/,        handler: routeAdminSubscribers },
+  { method: "GET",  pattern: /^\/admin\/subscribers\.csv$/,    handler: routeAdminSubscribersCsv },
   { method: "GET",  pattern: /^\/admin\/reviews$/,            handler: routeAdminReviews },
   { method: "POST", pattern: /^\/admin\/reviews\/status$/,     handler: routeAdminReviewStatus },
   { method: "GET",  pattern: /^\/admin\/prices$/,             handler: routeAdminPrices },
@@ -2441,6 +2548,9 @@ const ROUTES = [
   { method: "GET",  pattern: /^\/catalogue$/,                    handler: routeCatalogue },
   { method: "GET",  pattern: /^\/reviews$/,                      handler: routeReviews },
   { method: "POST", pattern: /^\/reviews$/,                      handler: routeReviewSubmit },
+  { method: "POST", pattern: /^\/api\/newsletter$/,               handler: routeNewsletterSubscribe },
+  { method: "GET",  pattern: /^\/newsletter\/unsubscribe\/([A-Za-z0-9_-]{20,40})$/, handler: routeNewsletterUnsubscribePage },
+  { method: "POST", pattern: /^\/newsletter\/unsubscribe\/([A-Za-z0-9_-]{20,40})$/, handler: routeNewsletterUnsubscribe },
   { method: "GET",  pattern: /^\/contact$/,              handler: routeContact },
   { method: "POST", pattern: /^\/contact$/,              handler: routeContactSubmit },
   { method: "GET",  pattern: /^\/pages\/([a-z0-9-]+)$/,  handler: routeContentPage },

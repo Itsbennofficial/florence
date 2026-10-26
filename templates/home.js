@@ -190,6 +190,11 @@ function home({ content, featured, mustHaves = [], gallery, clips, hero, currenc
         <form class="newsletter__form" method="post" action="/api/newsletter">
           <label class="visually-hidden" for="nl-email">Email address</label>
           <input class="field" id="nl-email" name="email" type="email" required placeholder="Your email">
+          <input type="hidden" name="source" value="home">
+          <div class="visually-hidden" aria-hidden="true">
+            <label for="nl-company">Company</label>
+            <input id="nl-company" name="company" type="text" tabindex="-1" autocomplete="off">
+          </div>
           <button class="btn" type="submit">Sign up</button>
         </form>
         <p class="newsletter__note">By signing up you agree to receive our emails. Unsubscribe any time.</p>
