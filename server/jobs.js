@@ -66,7 +66,10 @@ queue.register("email", async (payload) => {
     attachments,
     replyTo: payload.replyTo || null,
     headers: payload.headers || {},
-    idempotencyKey: payload.idempotencyKey || null,
+    // Scoped to this site: the local copy and the live site share one Resend
+    // account and both count orders and subscribers from 1, so a bare
+    // "newsletter-welcome:1:1" from one blocked the other's for 24 hours.
+    idempotencyKey: payload.idempotencyKey ? `${siteOrigin()}|${payload.idempotencyKey}` : null,
   });
   return { transport: result.transport, file: result.file || null, id: result.id || null };
 });
