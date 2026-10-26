@@ -100,6 +100,13 @@
       "href": "/work-with-us/partnerships",
       "items": [
         {
+          "slug": "state-house",
+          "name": "State House, Kenya",
+          "src": "/img/brand/partners/state-house.webp",
+          "w": 220,
+          "h": 220
+        },
+        {
           "slug": "the-alternative",
           "name": "Alt",
           "src": "/img/brand/partners/alt.webp",
