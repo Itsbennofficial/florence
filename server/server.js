@@ -452,13 +452,23 @@ function routeCatalogue(req, res, url, ctx) {
   }));
 }
 
+// Collections that are not flowers. Everything else counts as flowers, so a
+// new flower collection appears on Shop all without touching this.
+const NOT_FLOWERS = new Set(["cakes", "cards", "date-night-stays"]);
+
 function routeCollectionsIndex(req, res, url, ctx) {
+  const all = q.collectionsWithCovers(ctx.currency);
+  const flowerGroups = all
+    .filter((c) => !NOT_FLOWERS.has(c.slug))
+    .map((c) => ({ ...c, products: q.productsByCollection(c.slug, ctx.currency, 200) }))
+    .filter((g) => g.products.length);
   sendHtml(res, layout({
     ...shell(ctx, url),
     title: "Shop all",
-    description: "Every Florence collection — bouquets, cakes and styled stays.",
+    description: "Every Florence flower arrangement with its price, plus cakes, cards and styled stays.",
     body: shop.collectionsIndex({
-      collections: q.collectionsWithCovers(ctx.currency),
+      flowerGroups,
+      others: all.filter((c) => NOT_FLOWERS.has(c.slug)),
       currency: ctx.currency,
     }),
   }));

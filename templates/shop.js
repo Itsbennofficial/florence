@@ -28,33 +28,59 @@ function pageHead({ title, subtitle, trail }) {
 
 /* --- Collection index ----------------------------------------------------- */
 
-function collectionsIndex({ collections, currency }) {
+/**
+ * Shop all. Every flower on one page, priced, grouped by the collection it
+ * belongs to; the collections that are not flowers (cakes, cards, stays) sit
+ * underneath as tiles, since they have their own pages and their own ways of
+ * being bought.
+ */
+function collectionsIndex({ flowerGroups, others, currency }) {
+  const count = flowerGroups.reduce((n, g) => n + g.products.length, 0);
   return html`
   <section class="section section--tight">
-    ${pageHead({ title: "SHOP ALL", subtitle: "Flowers, cakes and styled stays — delivered across Nairobi.",
+    ${pageHead({ title: "SHOP ALL",
+                 subtitle: `All ${count} of our flower arrangements, with prices. Delivered across Nairobi.`,
                  trail: [{ label: "Home", href: "/" }, { label: "Shop all" }] })}
-    <div class="wrap">
-      <ul class="collection-grid" data-reveal>
-        ${collections.map((c) => html`<li>
-          <a class="collection-card" href="/collections/${c.slug}">
-            <div class="collection-card__media">
-              ${c.srcset
-                ? image({ srcset: c.srcset, alt: "",
-                          sizes: "(max-width: 48rem) 92vw, (max-width: 72rem) 45vw, 30rem" })
-                : mediaPlaceholder(c.title)}
-              <div class="collection-card__body">
-                <h2 class="collection-card__title">${c.title}</h2>
-                <p class="collection-card__meta">
-                  ${c.product_count} ${c.product_count === 1 ? "item" : "items"}
-                  ${c.from_minor !== null ? raw(` &middot; from ${format(c.from_minor, currency)}`) : ""}
-                </p>
-              </div>
-            </div>
-          </a>
-        </li>`)}
-      </ul>
+    <div class="wrap shop-all">
+      ${flowerGroups.map((g) => html`<div class="shop-all__group" data-reveal>
+        <div class="shop-all__head">
+          <h2 class="heading-2">${g.title}</h2>
+          <a class="btn-text" href="/collections/${g.slug}">View collection</a>
+        </div>
+        ${g.subtitle ? html`<p class="shop-all__sub">${g.subtitle}</p>` : ""}
+        <div class="product-grid">
+          ${g.products.map((p) => productCard(p, currency))}
+        </div>
+      </div>`)}
     </div>
-  </section>`;
+  </section>
+
+  ${others.length
+    ? html`<section class="section section--tight section--alt">
+        <div class="wrap">
+          <h2 class="heading-2 shop-all__more">More from Florence</h2>
+          <ul class="collection-grid" data-reveal>
+            ${others.map((c) => html`<li>
+              <a class="collection-card" href="/collections/${c.slug}">
+                <div class="collection-card__media">
+                  ${c.srcset
+                    ? image({ srcset: c.srcset, alt: "",
+                              sizes: "(max-width: 48rem) 92vw, (max-width: 72rem) 45vw, 30rem" })
+                    : mediaPlaceholder(c.title)}
+                  <div class="collection-card__body">
+                    <h3 class="collection-card__title">${c.title}</h3>
+                    <p class="collection-card__meta">
+                      ${c.product_count} ${c.product_count === 1 ? "item" : "items"}
+                      ${c.from_minor !== null ? raw(` &middot; from ${format(c.from_minor, currency)}`) : ""}
+                    </p>
+                  </div>
+                </div>
+              </a>
+            </li>`)}
+          </ul>
+        </div>
+      </section>`
+    : ""}`;
 }
 
 /* --- Collection ----------------------------------------------------------- */

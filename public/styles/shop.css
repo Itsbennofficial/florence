@@ -99,6 +99,22 @@
   .product-grid { grid-template-columns: repeat(2, 1fr); gap: var(--sp-4) var(--sp-3); }
 }
 
+.shop-all__group + .shop-all__group { margin-top: var(--sp-7); }
+.shop-all__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-4);
+  margin-bottom: var(--sp-2);
+  padding-bottom: var(--sp-3);
+  border-bottom: 1px solid var(--c-line);
+}
+.shop-all__head h2 { margin: 0; }
+.shop-all__sub { margin: 0 0 var(--sp-5); color: var(--c-fg-muted); }
+.shop-all__head + .product-grid { margin-top: var(--sp-5); }
+.shop-all__more { margin: 0 0 var(--sp-5); }
+
 .collection-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
