@@ -2106,25 +2106,6 @@
       "srcset": [
         {
           "w": 600,
-          "src": "/img/work/weddings/03-600.webp"
-        },
-        {
-          "w": 1000,
-          "src": "/img/work/weddings/03-1000.webp"
-        },
-        {
-          "w": 1600,
-          "src": "/img/work/weddings/03-1600.webp"
-        }
-      ],
-      "width": 854,
-      "height": 1280,
-      "shape": "portrait"
-    },
-    {
-      "srcset": [
-        {
-          "w": 600,
           "src": "/img/work/weddings/04-600.webp"
         },
         {
@@ -2134,25 +2115,6 @@
         {
           "w": 1600,
           "src": "/img/work/weddings/04-1600.webp"
-        }
-      ],
-      "width": 854,
-      "height": 1280,
-      "shape": "portrait"
-    },
-    {
-      "srcset": [
-        {
-          "w": 600,
-          "src": "/img/work/weddings/05-600.webp"
-        },
-        {
-          "w": 1000,
-          "src": "/img/work/weddings/05-1000.webp"
-        },
-        {
-          "w": 1600,
-          "src": "/img/work/weddings/05-1600.webp"
         }
       ],
       "width": 854,
