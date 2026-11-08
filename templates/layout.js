@@ -163,8 +163,14 @@ function footer({ content }) {
  * image; pages without a hero get the solid header from the first paint.
  */
 function layout({ title, description, body, nav, footerContent, overHero = false, canonical, state = {},
-                  head = "" }) {
-  const fullTitle = title ? `${title} | ${config.brand.name}` : config.brand.name;
+                  head = "", noindex = false, structuredData = null }) {
+  // "7lorence" is how people type the brand (it is the domain and the
+  // Instagram handle), so it sits in every title next to "Florence".
+  const fullTitle = title ? `${title} | ${config.brand.name} (${config.brand.handle})`
+    : config.brand.homeTitle;
+  const jsonLd = structuredData
+    ? raw(`<script type="application/ld+json">${JSON.stringify(structuredData).replace(/</g, "\\u003c")}</script>`)
+    : "";
   return toString(html`<!doctype html>
 <html lang="en"${overHero ? raw(' class="has-over-hero-header"') : ""}>
 <head>
@@ -172,7 +178,9 @@ function layout({ title, description, body, nav, footerContent, overHero = false
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${fullTitle}</title>
 <meta name="description" content="${description || config.brand.tagline}">
-${canonical ? html`<link rel="canonical" href="${canonical}">` : ""}
+${noindex ? raw('<meta name="robots" content="noindex">')
+  : canonical ? html`<link rel="canonical" href="${canonical}">` : ""}
+${jsonLd}
 ${head}
 <meta property="og:title" content="${fullTitle}">
 <meta property="og:description" content="${description || config.brand.tagline}">

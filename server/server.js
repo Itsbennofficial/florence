@@ -221,8 +221,16 @@ function navFor() {
   });
 }
 
+// Pages that are personal, transactional or endless (search) stay out of
+// Google; everything else gets a canonical so ?query variants fold into one URL.
+const PRIVATE_PATH = /^\/(cart|checkout|account|order|search|admin|newsletter|v\/|cards\/(sign|upload|video)\/|cards\/[a-z0-9-]+\/design)/;
+
 function shell(ctx, url, extra = {}) {
+  const pathname = url.pathname.replace(/(.)\/$/, "$1");
+  const noindex = PRIVATE_PATH.test(pathname);
   return {
+    canonical: noindex ? undefined : config.siteOrigin + pathname,
+    noindex,
     nav: navFor(),
     footerContent: site.footer,
     state: {
@@ -240,12 +248,55 @@ function shell(ctx, url, extra = {}) {
 
 /* --- Routes --------------------------------------------------------------- */
 
+/** Tells Google the brand's names, so "7lorence" and "Florence" both resolve to this site. */
+function homeStructuredData() {
+  const origin = config.siteOrigin;
+  const b = config.brand;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${origin}/#website`,
+        url: `${origin}/`,
+        name: b.handle,
+        alternateName: [b.name, `${b.name} Flowers`, `${b.name} Nairobi`, "7lorence.com"],
+        publisher: { "@id": `${origin}/#business` },
+        potentialAction: {
+          "@type": "SearchAction",
+          target: { "@type": "EntryPoint", urlTemplate: `${origin}/search?q={search_term_string}` },
+          "query-input": "required name=search_term_string",
+        },
+      },
+      {
+        "@type": "Florist",
+        "@id": `${origin}/#business`,
+        name: b.name,
+        alternateName: [b.handle, b.legalName, `${b.name} Nairobi`],
+        url: `${origin}/`,
+        logo: `${origin}/img/brand/apple-touch-icon.png`,
+        image: `${origin}/img/brand/og.png`,
+        description: b.tagline,
+        slogan: b.strapline,
+        email: b.email,
+        telephone: b.whatsappNumber.replace(/\s+/g, ""),
+        address: { "@type": "PostalAddress", addressLocality: "Nairobi", addressCountry: "KE" },
+        areaServed: { "@type": "City", name: "Nairobi" },
+        currenciesAccepted: "KES, USD",
+        sameAs: [b.instagram, b.tiktok, b.x],
+      },
+    ],
+  };
+}
+
 function routeHome(req, res, url, ctx) {
   const featured = q.productsByCollection(site.home.featured.collection, ctx.currency, 12);
   sendHtml(res, layout({
     ...shell(ctx, url),
     title: null,
-    description: config.brand.tagline,
+    description: "Florence (7lorence) is a Nairobi florist: fresh bouquets, cakes, personalised cards " +
+      "and event flowers, with same-day delivery across Nairobi. Order online or on WhatsApp.",
+    structuredData: homeStructuredData(),
     overHero: true,
     body: home({
       content: site,
@@ -2491,6 +2542,45 @@ function routeQr(req, res, url) {
   res.end(svg);
 }
 
+/* --- Search engines ------------------------------------------------------- */
+
+function routeRobots(req, res) {
+  res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" });
+  res.end([
+    "User-agent: *",
+    "Disallow: /admin",
+    "Disallow: /cart",
+    "Disallow: /checkout",
+    "Disallow: /account",
+    "Disallow: /order/",
+    "Disallow: /api/",
+    "Disallow: /webhooks/",
+    "",
+    `Sitemap: ${config.siteOrigin}/sitemap.xml`,
+    "",
+  ].join("\n"));
+}
+
+/** Every public page, built from the same tables the pages render from. */
+function routeSitemap(req, res) {
+  const paths = new Set(["/", "/collections", "/catalogue", "/cards", "/occasions", "/work-with-us",
+    "/work-with-us/quote", "/flowers/custom", "/cards/custom", "/reviews", "/contact"]);
+  for (const c of q.collections()) paths.add(`/collections/${c.slug}`);
+  for (const p of q.allProducts(fx.availableCurrencies()[0] || "KES", 1000)) paths.add(`/products/${p.slug}`);
+  for (const list of Object.values(q.cardCategories())) for (const c of list) paths.add(`/cards/${c.slug}`);
+  for (const c of q.workCategories()) paths.add(c.href);
+  for (const slug of Object.keys(pages)) if (!slug.startsWith("_")) paths.add(`/pages/${slug}`);
+
+  const esc = (u) => u.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const body = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${[...paths].map((p) => `  <url><loc>${esc(config.siteOrigin + p)}</loc></url>`).join("\n")}
+</urlset>
+`;
+  res.writeHead(200, { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" });
+  res.end(body);
+}
+
 /* --- Routing table -------------------------------------------------------- */
 
 const ROUTES = [
@@ -2584,6 +2674,8 @@ const ROUTES = [
   { method: "POST", pattern: /^\/cards\/sign\/([A-Za-z0-9_-]{16,64})$/, handler: routeCardSignPost },
   { method: "GET",  pattern: /^\/cards\/upload\/([A-Za-z0-9_-]{16,64})$/, handler: routeCardUploadFile },
   { method: "GET",  pattern: /^\/api\/qr$/,                     handler: routeQr },
+  { method: "GET",  pattern: /^\/robots\.txt$/,                 handler: routeRobots },
+  { method: "GET",  pattern: /^\/sitemap\.xml$/,                handler: routeSitemap },
   {
     method: "GET",
     pattern: /^\/api\/health$/,

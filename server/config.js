@@ -20,6 +20,8 @@ const config = {
 
   brand: {
     name: "Florence",
+    handle: "7lorence",
+    homeTitle: "Florence (7lorence) | Flowers, Cakes & Gifts Delivered in Nairobi",
     legalName: "Florence Flowers",
     strapline: "Blossom in the garden of life",
     tagline: "Flowers, cakes and moments — delivered across Nairobi.",
