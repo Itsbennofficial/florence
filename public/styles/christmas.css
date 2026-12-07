@@ -1,0 +1,324 @@
+/* ---------------------------------------------------------------------------
+   The Christmas Edit, plus the priced catalogue.
+
+   The site is monochrome by rule. The one exception is the season's velvet
+   red, taken from the bow in the client's photographs, and it appears only on
+   Christmas things: the nav marker, the kickers and the strip on /christmas.
+   Remove this file's festive rules (or the nav item's "festive" flag) in
+   January and the site is back to black and white.
+   --------------------------------------------------------------------------- */
+
+:root {
+  --c-festive: #9b1426;
+  --c-festive-deep: #6e0d1a;
+}
+
+/* --- Nav marker ----------------------------------------------------------- */
+
+.is-festive > a::before {
+  content: "";
+  display: inline-block;
+  width: 0.45em;
+  height: 0.45em;
+  margin-right: 0.45em;
+  vertical-align: 0.12em;
+  background: var(--c-festive);
+  border-radius: 50%;
+  box-shadow: 0 0 0 0 rgba(155, 20, 38, 0.55);
+  animation: xmas-glow 2.8s var(--ease) infinite;
+}
+.header--over-hero:not(.is-stuck) .is-festive > a::before { background: #ff5a6e; }
+@keyframes xmas-glow {
+  0%, 60%, 100% { box-shadow: 0 0 0 0 rgba(155, 20, 38, 0); }
+  30% { box-shadow: 0 0 0 0.35em rgba(155, 20, 38, 0.18); }
+}
+
+.xmas-kicker { color: var(--c-festive); }
+.on-invert .xmas-kicker { color: #ff8796; }
+
+/* --- Hero ----------------------------------------------------------------- */
+
+.xmas-hero .hero__content { position: relative; z-index: 1; }
+.xmas-sleeps {
+  display: inline-block;
+  padding: 0.35rem 0.75rem;
+  background: var(--c-festive);
+  color: #fff;
+  font-family: var(--font-heading);
+  font-size: var(--fs-body-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+.xmas-hero__ctas { align-items: center; justify-content: flex-end; gap: var(--sp-5); }
+.xmas-hero .hero__sub { max-width: 34ch; }
+@media (max-width: 48rem) {
+  .xmas-hero__ctas { justify-content: center; }
+  .xmas-hero .hero__sub { margin-inline: auto; }
+}
+
+/* Snow: three tiled layers of dots drifting at different speeds. Each layer
+   moves exactly one tile, so the loop has no seam. */
+.xmas-snow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.9) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 70% 60%, rgba(255, 255, 255, 0.75) 0 2px, transparent 3px),
+    radial-gradient(circle at 40% 80%, rgba(255, 255, 255, 0.6) 0 2.5px, transparent 3.5px);
+  background-size: 140px 140px, 220px 220px, 320px 320px;
+  animation: xmas-snow 18s linear infinite;
+  opacity: 0.85;
+}
+@keyframes xmas-snow {
+  from { background-position: 0 0, 0 0, 0 0; }
+  to   { background-position: 40px 140px, -60px 220px, 30px 320px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xmas-snow { display: none; }
+  .is-festive > a::before { animation: none; }
+}
+
+/* --- Sections ------------------------------------------------------------- */
+
+.xmas-head { display: grid; gap: var(--sp-3); margin-bottom: var(--sp-6); }
+
+.xmas-installed__grid {
+  display: grid;
+  gap: var(--sp-6);
+  align-items: center;
+}
+@media (min-width: 60rem) {
+  .xmas-installed__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-7); }
+}
+.xmas-installed__lead { margin: 0; }
+.xmas-installed__lead img { width: 100%; height: auto; display: block; }
+.xmas-installed__text { display: grid; gap: var(--sp-4); align-content: start; }
+.xmas-installed__pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--sp-3);
+}
+.xmas-installed__pair figure { margin: 0; aspect-ratio: 4 / 5; overflow: hidden; background: var(--c-placeholder); }
+.xmas-installed__pair img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.xmas-clip { padding-block: var(--section-pad-tight); }
+.xmas-clip__inner {
+  display: grid;
+  gap: var(--sp-6);
+  align-items: center;
+}
+@media (min-width: 48rem) {
+  .xmas-clip__inner { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--sp-7); }
+}
+.xmas-clip__video { max-width: 26rem; width: 100%; margin-inline: auto; aspect-ratio: 480 / 704; background: #111; }
+.xmas-clip__video video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.xmas-clip__text { display: grid; gap: var(--sp-4); justify-items: start; }
+.xmas-clip__price { font-family: var(--font-heading); font-size: var(--fs-h3); }
+
+/* --- Planner -------------------------------------------------------------- */
+
+.xmas-plan { display: grid; gap: var(--sp-6); }
+@media (min-width: 60rem) {
+  .xmas-plan { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--sp-7); align-items: start; }
+  .xmas-plan__intro { position: sticky; top: calc(var(--header-h) + var(--sp-5)); }
+}
+.xmas-plan__intro { display: grid; gap: var(--sp-4); }
+.xmas-plan__note { color: var(--c-fg-muted); font-size: var(--fs-body-sm); }
+.xmas-plan__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--c-line-soft); }
+.xmas-plan__row {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+  gap: var(--sp-3);
+  align-items: center;
+  padding-block: var(--sp-3);
+  border-bottom: 1px solid var(--c-line-soft);
+}
+.xmas-plan__thumb { width: 3.5rem; aspect-ratio: 1; overflow: hidden; background: var(--c-placeholder); }
+.xmas-plan__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.xmas-plan__name { display: grid; gap: 0.1rem; cursor: pointer; }
+.xmas-plan__name > span:first-child {
+  font-family: var(--font-heading);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+.xmas-plan__unit { font-size: var(--fs-body-sm); color: var(--c-fg-muted); }
+.xmas-plan__qty { display: flex; align-items: stretch; border: 1px solid var(--c-line); }
+.xmas-plan__qty input {
+  width: 3.25rem;
+  border: 0;
+  text-align: center;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  background: transparent;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.xmas-plan__qty input::-webkit-inner-spin-button,
+.xmas-plan__qty input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.xmas-plan__step {
+  width: 2.25rem;
+  min-height: 2.5rem;
+  border: 0;
+  background: transparent;
+  font-size: 1.15rem;
+  cursor: pointer;
+}
+.xmas-plan__step:hover { background: var(--c-bg-alt); }
+.xmas-plan__row.is-chosen .xmas-plan__qty { border-color: var(--c-festive); }
+.xmas-plan__total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-block: var(--sp-4) var(--sp-2);
+}
+.xmas-plan__total strong {
+  font-family: var(--font-heading);
+  font-size: var(--fs-h3);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.xmas-plan__fine { font-size: var(--fs-body-xs); color: var(--c-fg-muted); margin-bottom: var(--sp-4); }
+
+.xmas-strip { background: var(--c-festive-deep); padding-block: var(--sp-6); }
+.xmas-strip__inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3) var(--sp-6);
+  justify-content: space-between;
+  align-items: center;
+}
+.xmas-strip__inner p { font-family: var(--font-heading); font-size: var(--fs-h3); }
+
+.xmas-home .carousel__label { color: var(--c-festive); }
+
+/* --- Catalogue ------------------------------------------------------------ */
+
+.cat-filter {
+  display: flex;
+  gap: var(--sp-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: var(--sp-2);
+  margin-inline: calc(var(--page-gutter) * -1);
+  padding-inline: var(--page-gutter);
+}
+.cat-filter::-webkit-scrollbar { display: none; }
+@media (min-width: 60rem) {
+  .cat-filter { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; }
+}
+.cat-filter__chip {
+  flex: none;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--c-line);
+  font-family: var(--font-heading);
+  font-size: var(--fs-body-sm);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.cat-filter__chip span { color: var(--c-fg-muted); margin-left: 0.25em; }
+.cat-filter__chip:hover { border-color: var(--c-fg); }
+.cat-filter__chip[aria-current="true"] { background: var(--c-fg); color: var(--c-fg-invert); border-color: var(--c-fg); }
+.cat-filter__chip[aria-current="true"] span { color: var(--c-fg-invert-muted); }
+.cat-addons { margin-top: var(--sp-4); font-size: var(--fs-body-sm); color: var(--c-fg-muted); }
+.cat-addons strong { color: var(--c-fg); font-weight: 600; }
+
+.cat-band { padding-top: 0; }
+.cat-band + .cat-band { border-top: 1px solid var(--c-line-soft); padding-top: var(--section-pad-tight); }
+.cat-band__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-2) var(--sp-4); }
+.cat-band__count { color: var(--c-fg-muted); font-size: var(--fs-body-sm); }
+.cat-band .lede { margin-top: var(--sp-2); }
+
+.cat-grid {
+  list-style: none;
+  margin: var(--sp-5) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr));
+  gap: var(--sp-5) var(--sp-4);
+}
+@media (max-width: 34rem) {
+  .cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4) var(--sp-3); }
+}
+.cat-item__link { display: grid; gap: var(--sp-2); }
+.cat-item__media {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--c-placeholder);
+}
+.cat-item__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform var(--dur-slow) var(--ease);
+}
+.cat-item__order {
+  position: absolute;
+  left: var(--sp-3);
+  bottom: var(--sp-3);
+  padding: 0.35rem 0.65rem;
+  background: var(--c-bg);
+  font-family: var(--font-heading);
+  font-size: var(--fs-body-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translateY(0.4rem);
+  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.cat-item__link:hover .cat-item__media img { transform: scale(1.03); }
+.cat-item__link:hover .cat-item__order,
+.cat-item__link:focus-visible .cat-item__order { opacity: 1; transform: none; }
+@media (hover: none) {
+  .cat-item__order { opacity: 1; transform: none; }
+}
+.cat-item__meta { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-2); }
+.cat-item__price {
+  font-family: var(--font-heading);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+.cat-item__ref { font-size: var(--fs-body-xs); color: var(--c-fg-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cat-item__note { font-size: var(--fs-body-xs); color: var(--c-fg-muted); }
+
+/* Filtered by the chips (main.js). */
+.cat-band.is-filtered-out { display: none; }
+
+/* --- The design you picked, on the request form ---------------------------- */
+
+.picked {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: var(--sp-4);
+  align-items: start;
+  margin: var(--sp-5) 0 0;
+  padding: var(--sp-3);
+  border: 1px solid var(--c-line-soft);
+}
+.picked img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block; height: auto; }
+.picked figcaption { display: grid; gap: var(--sp-1); }
+.picked__note { font-size: var(--fs-body-sm); color: var(--c-fg-muted); }
+.picked a { font-size: var(--fs-body-sm); text-decoration: underline; text-underline-offset: 0.2em; }
+
+/* Seven nav items is one more than the header was drawn for. Between the
+   burger breakpoint and a wide screen, close the gaps a little so the list
+   stops short of the centred logo. */
+@media (min-width: 60rem) and (max-width: 80rem) {
+  .header__nav-list { gap: var(--sp-4); }
+}
+@media (min-width: 60rem) and (max-width: 72rem) {
+  .header__nav-list { gap: var(--sp-3); }
+  .header__nav-link .caret { display: none; }
+}
+@media (min-width: 60rem) and (max-width: 66rem) {
+  .header__nav-link { letter-spacing: 0; font-size: 0.875rem; }
+}
+
+.xmas-installed__text .btn-row,
+.xmas-hero__ctas { align-items: center; }

@@ -318,6 +318,80 @@ function initNewsletter() {
   }
 }
 
+/* --- Christmas planner ----------------------------------------------------
+   The form works as a plain GET without this. Here we add the +/- steppers,
+   keep the running total and drop the zero rows from the submitted URL.
+   ------------------------------------------------------------------------- */
+
+function initXmasPlan() {
+  const form = document.querySelector("[data-xmas-plan]");
+  if (!form) return;
+  const { sym, dec, gap } = form.dataset;
+  const decimals = Number(dec) || 0;
+  const out = form.querySelector("[data-plan-total]");
+  const inputs = [...form.querySelectorAll("input[data-minor]")];
+  const fmt = (minor) => sym + gap + (minor / 10 ** decimals).toLocaleString("en", {
+    minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  const qty = (input) => Math.min(99, Math.max(0, parseInt(input.value, 10) || 0));
+
+  function update() {
+    let total = 0;
+    for (const input of inputs) {
+      const n = qty(input);
+      total += n * Number(input.dataset.minor);
+      input.closest(".xmas-plan__row").classList.toggle("is-chosen", n > 0);
+    }
+    out.textContent = fmt(total);
+  }
+
+  for (const btn of form.querySelectorAll("[data-step]")) {
+    btn.hidden = false;
+    btn.addEventListener("click", () => {
+      const input = btn.parentElement.querySelector("input");
+      input.value = Math.min(99, Math.max(0, qty(input) + Number(btn.dataset.step)));
+      update();
+    });
+  }
+  form.addEventListener("input", update);
+  form.addEventListener("submit", () => {
+    for (const input of inputs) if (!qty(input)) input.disabled = true;
+  });
+  // Back from the form page: the browser restores the numbers and the
+  // disabled flags, so put both right.
+  window.addEventListener("pageshow", () => { for (const i of inputs) i.disabled = false; update(); });
+  update();
+}
+
+/* --- Catalogue filter -------------------------------------------------------
+   The chips are links to each price section. With the script they filter in
+   place instead, and the hash keeps the choice shareable.
+   ------------------------------------------------------------------------- */
+
+function initCatalogueFilter() {
+  const nav = document.querySelector("[data-cat-filter]");
+  if (!nav) return;
+  const chips = [...nav.querySelectorAll("[data-filter]")];
+  const bands = [...document.querySelectorAll("[data-cat-band]")];
+
+  function apply(slug, scroll) {
+    const known = slug === "all" || bands.some((b) => b.dataset.catBand === slug);
+    if (!known) slug = "all";
+    for (const c of chips) c.setAttribute("aria-current", String(c.dataset.filter === slug));
+    for (const b of bands) b.classList.toggle("is-filtered-out", slug !== "all" && b.dataset.catBand !== slug);
+    if (scroll) nav.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  for (const chip of chips) {
+    chip.addEventListener("click", (e) => {
+      e.preventDefault();
+      const slug = chip.dataset.filter;
+      history.replaceState(null, "", slug === "all" ? location.pathname : `#${slug}`);
+      apply(slug, true);
+    });
+  }
+  apply(location.hash.slice(1) || "all", false);
+}
+
 /* --- Boot ----------------------------------------------------------------- */
 
 initReveal();
@@ -329,5 +403,7 @@ initCountdown();
 initVariantPrice();
 initCheckoutQuote();
 initNewsletter();
+initXmasPlan();
+initCatalogueFilter();
 
 export { nextCutoff };

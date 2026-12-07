@@ -1,9 +1,24 @@
 {
-  "announcement": "Same-day delivery across Nairobi. Order before 5pm",
+  "announcement": "The Christmas Edit is here. Same-day delivery across Nairobi before 5pm",
   "nav": [
     {
-      "label": "Home",
-      "href": "/"
+      "label": "Christmas",
+      "href": "/christmas",
+      "festive": true,
+      "children": [
+        {
+          "label": "Shop the edit",
+          "href": "/christmas#shop"
+        },
+        {
+          "label": "Plan your decor",
+          "href": "/christmas#plan"
+        },
+        {
+          "label": "Book an installation",
+          "href": "/christmas/installation"
+        }
+      ]
     },
     {
       "label": "Flowers",
@@ -14,7 +29,7 @@
           "href": "/collections"
         },
         {
-          "label": "Our catalogue",
+          "label": "Catalogue & prices",
           "href": "/catalogue"
         },
         {
@@ -84,16 +99,17 @@
   ],
   "home": {
     "hero": {
-      "title": "THE FLORENCE EDIT",
-      "subtitle": "Made to be remembered.",
+      "title": "THE CHRISTMAS EDIT",
+      "subtitle": "Straight from Santa's workshop.",
       "cta": {
-        "label": "Shop now",
-        "href": "/collections"
+        "label": "Shop the Christmas edit",
+        "href": "/christmas"
       },
       "image": {
         "wide_min_width": "48rem",
-        "alt": "Two guests at The Alternative wearing Florence flower crowns, taking a selfie"
-      }
+        "alt": "A red velvet bow and bauble garland over a shop window, dressed for Christmas by Florence"
+      },
+      "season": "christmas"
     },
     "press": {
       "title": "TRUSTED BY",
@@ -291,7 +307,7 @@
             "href": "/collections"
           },
           {
-            "label": "Our catalogue",
+            "label": "Catalogue & prices",
             "href": "/catalogue"
           },
           {

@@ -35,7 +35,7 @@ function header({ nav, overHero, cartCount = 0, currency }) {
     <div class="wrap header__inner">
       <nav class="header__nav" aria-label="Primary">
         <ul class="header__nav-list">
-          ${nav.map((item) => html`<li class="${cx(item.children && "has-menu", item.columns && "has-menu has-mega")}">
+          ${nav.map((item) => html`<li class="${cx(item.children && "has-menu", item.columns && "has-menu has-mega", item.festive && "is-festive")}">
             <a class="header__nav-link" href="${item.href}">${item.label}${
               item.children || item.columns ? icons.caret : ""
             }</a>
@@ -79,7 +79,7 @@ function header({ nav, overHero, cartCount = 0, currency }) {
         </button>
       </div>
       <ul class="drawer__list">
-        ${nav.map((item) => html`<li>
+        ${nav.map((item) => html`<li class="${cx(item.festive && "is-festive")}">
           <a class="drawer__link" href="${item.href}">${item.label}</a>
           ${item.children
             ? html`<ul class="drawer__sublist">
@@ -205,6 +205,7 @@ ${canonical ? html`<meta property="og:url" content="${canonical}">` : ""}
 <link rel="stylesheet" href="/styles/shop.css?v=${config.assetVersion}">
 <link rel="stylesheet" href="/styles/checkout.css?v=${config.assetVersion}">
 <link rel="stylesheet" href="/styles/work.css?v=${config.assetVersion}">
+<link rel="stylesheet" href="/styles/christmas.css?v=${config.assetVersion}">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>

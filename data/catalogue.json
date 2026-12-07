@@ -1,0 +1,5819 @@
+{
+ "bands": [
+  {
+   "slug": "under-1500",
+   "min": 0,
+   "max": 1500
+  },
+  {
+   "slug": "1600-2000",
+   "min": 1600,
+   "max": 2000
+  },
+  {
+   "slug": "2100-2500",
+   "min": 2100,
+   "max": 2500
+  },
+  {
+   "slug": "2600-3500",
+   "min": 2600,
+   "max": 3500
+  },
+  {
+   "slug": "3600-5500",
+   "min": 3600,
+   "max": 5500
+  },
+  {
+   "slug": "6000-up",
+   "min": 6000,
+   "max": null
+  }
+ ],
+ "addons": [
+  {
+   "label": "Customised ribbon",
+   "kes": 500
+  },
+  {
+   "label": "Plain ribbon",
+   "kes": 300
+  }
+ ],
+ "items": [
+  {
+   "id": "pdf-p01-01",
+   "ref": "P0101",
+   "price": 1000,
+   "price_kind": "fixed",
+   "band": "under-1500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p01-01-400-62b7e1ed.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p01-01-800-62b7e1ed.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p01-02",
+   "ref": "P0102",
+   "price": 1000,
+   "price_kind": "fixed",
+   "band": "under-1500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p01-02-400-f0ee0da8.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p01-02-800-f0ee0da8.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p01-03",
+   "ref": "P0103",
+   "price": 1000,
+   "price_kind": "fixed",
+   "band": "under-1500",
+   "note": "Including ribbon",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p01-03-400-f708944f.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p01-03-800-f708944f.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 640
+   }
+  },
+  {
+   "id": "pdf-p01-04",
+   "ref": "P0104",
+   "price": 1000,
+   "price_kind": "fixed",
+   "band": "under-1500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p01-04-400-03fca1e0.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p01-04-800-03fca1e0.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 640
+   }
+  },
+  {
+   "id": "pdf-p01-05",
+   "ref": "P0105",
+   "price": 1000,
+   "price_kind": "fixed",
+   "band": "under-1500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p01-05-400-a5d4b423.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p01-05-800-a5d4b423.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p03-19",
+   "ref": "P0319",
+   "price": 1000,
+   "price_kind": "fixed",
+   "band": "under-1500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p03-19-400-3d53f562.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p03-19-800-3d53f562.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p05-07",
+   "ref": "P0507",
+   "price": 1000,
+   "price_kind": "fixed",
+   "band": "under-1500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p05-07-400-cc5fc9b2.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p05-07-800-cc5fc9b2.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p09-16",
+   "ref": "P0916",
+   "price": 1000,
+   "price_kind": "fixed",
+   "band": "under-1500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p09-16-400-3b127a1d.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p09-16-800-3b127a1d.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 480
+   }
+  },
+  {
+   "id": "pdf-p09-18",
+   "ref": "P0918",
+   "price": 1000,
+   "price_kind": "fixed",
+   "band": "under-1500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p09-18-400-90789877.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p09-18-800-90789877.webp"
+    }
+   ],
+   "natural": {
+    "w": 386,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p10-19",
+   "ref": "P1019",
+   "price": 1000,
+   "price_kind": "fixed",
+   "band": "under-1500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p10-19-400-d5b3b5eb.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p10-19-800-d5b3b5eb.webp"
+    }
+   ],
+   "natural": {
+    "w": 364,
+    "h": 640
+   }
+  },
+  {
+   "id": "pdf-p11-03",
+   "ref": "P1103",
+   "price": 1000,
+   "price_kind": "fixed",
+   "band": "under-1500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p11-03-400-f18ec2d8.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p11-03-800-f18ec2d8.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 480
+   }
+  },
+  {
+   "id": "pdf-p11-06",
+   "ref": "P1106",
+   "price": 1000,
+   "price_kind": "fixed",
+   "band": "under-1500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p11-06-400-9af38361.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p11-06-800-9af38361.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p11-08",
+   "ref": "P1108",
+   "price": 1000,
+   "price_kind": "fixed",
+   "band": "under-1500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p11-08-400-d868a465.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p11-08-800-d868a465.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 640
+   }
+  },
+  {
+   "id": "pdf-p01-07",
+   "ref": "P0107",
+   "price": 1200,
+   "price_kind": "fixed",
+   "band": "under-1500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p01-07-400-44b449f1.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p01-07-800-44b449f1.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p02-06",
+   "ref": "P0206",
+   "price": 1200,
+   "price_kind": "fixed",
+   "band": "under-1500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p02-06-400-bf43c1e5.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p02-06-800-bf43c1e5.webp"
+    }
+   ],
+   "natural": {
+    "w": 480,
+    "h": 360
+   }
+  },
+  {
+   "id": "pdf-p11-07",
+   "ref": "P1107",
+   "price": 1200,
+   "price_kind": "fixed",
+   "band": "under-1500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p11-07-400-8a3afda2.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p11-07-800-8a3afda2.webp"
+    }
+   ],
+   "natural": {
+    "w": 397,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p01-06",
+   "ref": "P0106",
+   "price": 1300,
+   "price_kind": "fixed",
+   "band": "under-1500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p01-06-400-369c3e8a.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p01-06-800-369c3e8a.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p01-08",
+   "ref": "P0108",
+   "price": 1300,
+   "price_kind": "fixed",
+   "band": "under-1500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p01-08-400-2850ed6d.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p01-08-800-2850ed6d.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p02-07",
+   "ref": "P0207",
+   "price": 1300,
+   "price_kind": "fixed",
+   "band": "under-1500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p02-07-400-20ef0ed3.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p02-07-800-20ef0ed3.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p02-08",
+   "ref": "P0208",
+   "price": 1300,
+   "price_kind": "fixed",
+   "band": "under-1500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p02-08-400-4d108d1a.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p02-08-800-4d108d1a.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p02-14",
+   "ref": "P0214",
+   "price": 1300,
+   "price_kind": "fixed",
+   "band": "under-1500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p02-14-400-084633f6.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p02-14-800-084633f6.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "wa-038",
+   "ref": "W038",
+   "price": 1500,
+   "price_kind": "fixed",
+   "band": "under-1500",
+   "note": "",
+   "source": "whatsapp",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/wa-038-400-a2f828ac.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/wa-038-800-a2f828ac.webp"
+    }
+   ],
+   "natural": {
+    "w": 720,
+    "h": 1600
+   }
+  },
+  {
+   "id": "wa-040",
+   "ref": "W040",
+   "price": 1500,
+   "price_kind": "fixed",
+   "band": "under-1500",
+   "note": "",
+   "source": "whatsapp",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/wa-040-400-a59fa185.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/wa-040-800-a59fa185.webp"
+    }
+   ],
+   "natural": {
+    "w": 800,
+    "h": 1067
+   }
+  },
+  {
+   "id": "pdf-p01-13",
+   "ref": "P0113",
+   "price": 1500,
+   "price_kind": "fixed",
+   "band": "under-1500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p01-13-400-c50dbe71.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p01-13-800-c50dbe71.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 480
+   }
+  },
+  {
+   "id": "pdf-p01-14",
+   "ref": "P0114",
+   "price": 1500,
+   "price_kind": "fixed",
+   "band": "under-1500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p01-14-400-1868f261.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p01-14-800-1868f261.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p03-06",
+   "ref": "P0306",
+   "price": 1500,
+   "price_kind": "fixed",
+   "band": "under-1500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p03-06-400-b5c1f3e4.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p03-06-800-b5c1f3e4.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 800
+   }
+  },
+  {
+   "id": "pdf-p10-06",
+   "ref": "P1006",
+   "price": 1500,
+   "price_kind": "fixed",
+   "band": "under-1500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p10-06-400-b542381d.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p10-06-800-b542381d.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 443
+   }
+  },
+  {
+   "id": "pdf-p11-02",
+   "ref": "P1102",
+   "price": 1500,
+   "price_kind": "fixed",
+   "band": "under-1500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p11-02-400-b8d479d5.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p11-02-800-b8d479d5.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 480
+   }
+  },
+  {
+   "id": "pdf-p01-15",
+   "ref": "P0115",
+   "price": 1550,
+   "price_kind": "fixed",
+   "band": "1600-2000",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p01-15-400-cde67ef4.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p01-15-800-cde67ef4.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 640
+   }
+  },
+  {
+   "id": "pdf-p01-16",
+   "ref": "P0116",
+   "price": 1600,
+   "price_kind": "fixed",
+   "band": "1600-2000",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p01-16-400-d0eeb7a0.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p01-16-800-d0eeb7a0.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 640
+   }
+  },
+  {
+   "id": "pdf-p01-17",
+   "ref": "P0117",
+   "price": 1600,
+   "price_kind": "fixed",
+   "band": "1600-2000",
+   "note": "Hot red roses",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p01-17-400-90483e0c.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p01-17-800-90483e0c.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 640
+   }
+  },
+  {
+   "id": "pdf-p02-01",
+   "ref": "P0201",
+   "price": 1600,
+   "price_kind": "fixed",
+   "band": "1600-2000",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p02-01-400-c22111e8.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p02-01-800-c22111e8.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p01-18",
+   "ref": "P0118",
+   "price": 1700,
+   "price_kind": "fixed",
+   "band": "1600-2000",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p01-18-400-23521d7e.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p01-18-800-23521d7e.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 640
+   }
+  },
+  {
+   "id": "pdf-p02-20",
+   "ref": "P0220",
+   "price": 1700,
+   "price_kind": "fixed",
+   "band": "1600-2000",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p02-20-400-aa57fb1d.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p02-20-800-aa57fb1d.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 640
+   }
+  },
+  {
+   "id": "pdf-p03-17",
+   "ref": "P0317",
+   "price": 1700,
+   "price_kind": "fixed",
+   "band": "1600-2000",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p03-17-400-c8e703cd.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p03-17-800-c8e703cd.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p09-02",
+   "ref": "P0902",
+   "price": 1700,
+   "price_kind": "fixed",
+   "band": "1600-2000",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p09-02-400-fb9ffcfa.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p09-02-800-fb9ffcfa.webp"
+    }
+   ],
+   "natural": {
+    "w": 624,
+    "h": 832
+   }
+  },
+  {
+   "id": "pdf-p10-05",
+   "ref": "P1005",
+   "price": 1700,
+   "price_kind": "fixed",
+   "band": "1600-2000",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p10-05-400-155e1617.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p10-05-800-155e1617.webp"
+    }
+   ],
+   "natural": {
+    "w": 468,
+    "h": 468
+   }
+  },
+  {
+   "id": "wa-044",
+   "ref": "W044",
+   "price": 1800,
+   "price_kind": "fixed",
+   "band": "1600-2000",
+   "note": "",
+   "source": "whatsapp",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/wa-044-400-8d909e1b.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/wa-044-800-8d909e1b.webp"
+    }
+   ],
+   "natural": {
+    "w": 800,
+    "h": 1067
+   }
+  },
+  {
+   "id": "wa-045",
+   "ref": "W045",
+   "price": 1800,
+   "price_kind": "fixed",
+   "band": "1600-2000",
+   "note": "",
+   "source": "whatsapp",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/wa-045-400-8945d44c.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/wa-045-800-8945d44c.webp"
+    }
+   ],
+   "natural": {
+    "w": 800,
+    "h": 1067
+   }
+  },
+  {
+   "id": "wa-046",
+   "ref": "W046",
+   "price": 1800,
+   "price_kind": "fixed",
+   "band": "1600-2000",
+   "note": "",
+   "source": "whatsapp",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/wa-046-400-e9a85076.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/wa-046-800-e9a85076.webp"
+    }
+   ],
+   "natural": {
+    "w": 800,
+    "h": 1067
+   }
+  },
+  {
+   "id": "pdf-p01-19",
+   "ref": "P0119",
+   "price": 1800,
+   "price_kind": "fixed",
+   "band": "1600-2000",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p01-19-400-cf591e25.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p01-19-800-cf591e25.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p01-20",
+   "ref": "P0120",
+   "price": 1800,
+   "price_kind": "fixed",
+   "band": "1600-2000",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p01-20-400-aa278bf5.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p01-20-800-aa278bf5.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 480
+   }
+  },
+  {
+   "id": "pdf-p10-17",
+   "ref": "P1017",
+   "price": 1800,
+   "price_kind": "fixed",
+   "band": "1600-2000",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p10-17-400-f1af7820.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p10-17-800-f1af7820.webp"
+    }
+   ],
+   "natural": {
+    "w": 512,
+    "h": 411
+   }
+  },
+  {
+   "id": "pdf-p11-12",
+   "ref": "P1112",
+   "price": 1800,
+   "price_kind": "fixed",
+   "band": "1600-2000",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p11-12-400-cfbbb8b1.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p11-12-800-cfbbb8b1.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 640
+   }
+  },
+  {
+   "id": "wa-051",
+   "ref": "W051",
+   "price": 2000,
+   "price_kind": "fixed",
+   "band": "1600-2000",
+   "note": "",
+   "source": "whatsapp",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/wa-051-400-a745e6f2.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/wa-051-800-a745e6f2.webp"
+    }
+   ],
+   "natural": {
+    "w": 800,
+    "h": 1091
+   }
+  },
+  {
+   "id": "wa-055",
+   "ref": "W055",
+   "price": 2000,
+   "price_kind": "fixed",
+   "band": "1600-2000",
+   "note": "",
+   "source": "whatsapp",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/wa-055-400-1041a933.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/wa-055-800-1041a933.webp"
+    }
+   ],
+   "natural": {
+    "w": 800,
+    "h": 1067
+   }
+  },
+  {
+   "id": "wa-056",
+   "ref": "W056",
+   "price": 2000,
+   "price_kind": "fixed",
+   "band": "1600-2000",
+   "note": "",
+   "source": "whatsapp",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/wa-056-400-c2c32158.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/wa-056-800-c2c32158.webp"
+    }
+   ],
+   "natural": {
+    "w": 800,
+    "h": 1067
+   }
+  },
+  {
+   "id": "wa-057",
+   "ref": "W057",
+   "price": 2000,
+   "price_kind": "fixed",
+   "band": "1600-2000",
+   "note": "",
+   "source": "whatsapp",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/wa-057-400-c2435969.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/wa-057-800-c2435969.webp"
+    }
+   ],
+   "natural": {
+    "w": 800,
+    "h": 1067
+   }
+  },
+  {
+   "id": "wa-058",
+   "ref": "W058",
+   "price": 2000,
+   "price_kind": "fixed",
+   "band": "1600-2000",
+   "note": "",
+   "source": "whatsapp",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/wa-058-400-7a8a33ce.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/wa-058-800-7a8a33ce.webp"
+    }
+   ],
+   "natural": {
+    "w": 800,
+    "h": 1067
+   }
+  },
+  {
+   "id": "wa-059",
+   "ref": "W059",
+   "price": 2000,
+   "price_kind": "fixed",
+   "band": "1600-2000",
+   "note": "",
+   "source": "whatsapp",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/wa-059-400-14e34665.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/wa-059-800-14e34665.webp"
+    }
+   ],
+   "natural": {
+    "w": 800,
+    "h": 1067
+   }
+  },
+  {
+   "id": "wa-060",
+   "ref": "W060",
+   "price": 2000,
+   "price_kind": "fixed",
+   "band": "1600-2000",
+   "note": "",
+   "source": "whatsapp",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/wa-060-400-e9b70c76.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/wa-060-800-e9b70c76.webp"
+    }
+   ],
+   "natural": {
+    "w": 800,
+    "h": 1067
+   }
+  },
+  {
+   "id": "wa-063",
+   "ref": "W063",
+   "price": 2000,
+   "price_kind": "fixed",
+   "band": "1600-2000",
+   "note": "",
+   "source": "whatsapp",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/wa-063-400-77fe33d4.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/wa-063-800-77fe33d4.webp"
+    }
+   ],
+   "natural": {
+    "w": 800,
+    "h": 1067
+   }
+  },
+  {
+   "id": "wa-064",
+   "ref": "W064",
+   "price": 2000,
+   "price_kind": "fixed",
+   "band": "1600-2000",
+   "note": "",
+   "source": "whatsapp",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/wa-064-400-7f8d3fc3.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/wa-064-800-7f8d3fc3.webp"
+    }
+   ],
+   "natural": {
+    "w": 800,
+    "h": 1067
+   }
+  },
+  {
+   "id": "wa-065",
+   "ref": "W065",
+   "price": 2000,
+   "price_kind": "fixed",
+   "band": "1600-2000",
+   "note": "",
+   "source": "whatsapp",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/wa-065-400-dbcf41a4.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/wa-065-800-dbcf41a4.webp"
+    }
+   ],
+   "natural": {
+    "w": 800,
+    "h": 1067
+   }
+  },
+  {
+   "id": "wa-066",
+   "ref": "W066",
+   "price": 2000,
+   "price_kind": "fixed",
+   "band": "1600-2000",
+   "note": "",
+   "source": "whatsapp",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/wa-066-400-943630ac.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/wa-066-800-943630ac.webp"
+    }
+   ],
+   "natural": {
+    "w": 800,
+    "h": 1067
+   }
+  },
+  {
+   "id": "wa-067",
+   "ref": "W067",
+   "price": 2000,
+   "price_kind": "fixed",
+   "band": "1600-2000",
+   "note": "",
+   "source": "whatsapp",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/wa-067-400-73e787e3.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/wa-067-800-73e787e3.webp"
+    }
+   ],
+   "natural": {
+    "w": 800,
+    "h": 1067
+   }
+  },
+  {
+   "id": "wa-068",
+   "ref": "W068",
+   "price": 2000,
+   "price_kind": "fixed",
+   "band": "1600-2000",
+   "note": "",
+   "source": "whatsapp",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/wa-068-400-2b5ecccf.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/wa-068-800-2b5ecccf.webp"
+    }
+   ],
+   "natural": {
+    "w": 800,
+    "h": 1067
+   }
+  },
+  {
+   "id": "pdf-p02-02",
+   "ref": "P0202",
+   "price": 2000,
+   "price_kind": "fixed",
+   "band": "1600-2000",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p02-02-400-f2e18f81.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p02-02-800-f2e18f81.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p02-03",
+   "ref": "P0203",
+   "price": 2000,
+   "price_kind": "fixed",
+   "band": "1600-2000",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p02-03-400-03b972cc.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p02-03-800-03b972cc.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p02-04",
+   "ref": "P0204",
+   "price": 2000,
+   "price_kind": "fixed",
+   "band": "1600-2000",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p02-04-400-7307fc26.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p02-04-800-7307fc26.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p02-13",
+   "ref": "P0213",
+   "price": 2000,
+   "price_kind": "fixed",
+   "band": "1600-2000",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p02-13-400-c037a7a0.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p02-13-800-c037a7a0.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 800
+   }
+  },
+  {
+   "id": "pdf-p02-15",
+   "ref": "P0215",
+   "price": 2000,
+   "price_kind": "fixed",
+   "band": "1600-2000",
+   "note": "Flowers only",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p02-15-400-7a320f7c.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p02-15-800-7a320f7c.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p02-18",
+   "ref": "P0218",
+   "price": 2000,
+   "price_kind": "fixed",
+   "band": "1600-2000",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p02-18-400-b360237f.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p02-18-800-b360237f.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 800
+   }
+  },
+  {
+   "id": "pdf-p03-03",
+   "ref": "P0303",
+   "price": 2000,
+   "price_kind": "fixed",
+   "band": "1600-2000",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p03-03-400-ccd633b0.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p03-03-800-ccd633b0.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p03-04",
+   "ref": "P0304",
+   "price": 2000,
+   "price_kind": "fixed",
+   "band": "1600-2000",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p03-04-400-2dc17818.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p03-04-800-2dc17818.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p03-08",
+   "ref": "P0308",
+   "price": 2000,
+   "price_kind": "fixed",
+   "band": "1600-2000",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p03-08-400-e8aea521.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p03-08-800-e8aea521.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 800
+   }
+  },
+  {
+   "id": "pdf-p05-01",
+   "ref": "P0501",
+   "price": 2000,
+   "price_kind": "fixed",
+   "band": "1600-2000",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p05-01-400-fb359a20.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p05-01-800-fb359a20.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 640
+   }
+  },
+  {
+   "id": "pdf-p07-02",
+   "ref": "P0702",
+   "price": 2000,
+   "price_kind": "fixed",
+   "band": "1600-2000",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p07-02-400-d620acb1.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p07-02-800-d620acb1.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 484
+   }
+  },
+  {
+   "id": "pdf-p09-15",
+   "ref": "P0915",
+   "price": 2000,
+   "price_kind": "fixed",
+   "band": "1600-2000",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p09-15-400-5945ad25.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p09-15-800-5945ad25.webp"
+    }
+   ],
+   "natural": {
+    "w": 303,
+    "h": 672
+   }
+  },
+  {
+   "id": "pdf-p11-11",
+   "ref": "P1111",
+   "price": 2000,
+   "price_kind": "fixed",
+   "band": "1600-2000",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p11-11-400-ae0e85bd.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p11-11-800-ae0e85bd.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p06-19",
+   "ref": "P0619",
+   "price": 2050,
+   "price_kind": "fixed",
+   "band": "2100-2500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p06-19-400-6c7837eb.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p06-19-800-6c7837eb.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p08-15",
+   "ref": "P0815",
+   "price": 2100,
+   "price_kind": "fixed",
+   "band": "2100-2500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p08-15-400-283dc912.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p08-15-800-283dc912.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 800
+   }
+  },
+  {
+   "id": "pdf-p02-05",
+   "ref": "P0205",
+   "price": 2300,
+   "price_kind": "fixed",
+   "band": "2100-2500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p02-05-400-40e1d903.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p02-05-800-40e1d903.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p04-01",
+   "ref": "P0401",
+   "price": 2300,
+   "price_kind": "fixed",
+   "band": "2100-2500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p04-01-400-5ccdf52d.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p04-01-800-5ccdf52d.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 800
+   }
+  },
+  {
+   "id": "pdf-p04-03",
+   "ref": "P0403",
+   "price": 2300,
+   "price_kind": "fixed",
+   "band": "2100-2500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p04-03-400-2c5a13ed.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p04-03-800-2c5a13ed.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p04-10",
+   "ref": "P0410",
+   "price": 2300,
+   "price_kind": "fixed",
+   "band": "2100-2500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p04-10-400-1fa63fa9.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p04-10-800-1fa63fa9.webp"
+    }
+   ],
+   "natural": {
+    "w": 332,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p05-03",
+   "ref": "P0503",
+   "price": 2300,
+   "price_kind": "fixed",
+   "band": "2100-2500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p05-03-400-2a4989b5.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p05-03-800-2a4989b5.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 480
+   }
+  },
+  {
+   "id": "pdf-p12-03",
+   "ref": "P1203",
+   "price": 2300,
+   "price_kind": "fixed",
+   "band": "2100-2500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p12-03-400-be3c22bc.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p12-03-800-be3c22bc.webp"
+    }
+   ],
+   "natural": {
+    "w": 342,
+    "h": 327
+   }
+  },
+  {
+   "id": "wa-072",
+   "ref": "W072",
+   "price": 2500,
+   "price_kind": "fixed",
+   "band": "2100-2500",
+   "note": "",
+   "source": "whatsapp",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/wa-072-400-c91db83b.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/wa-072-800-c91db83b.webp"
+    }
+   ],
+   "natural": {
+    "w": 736,
+    "h": 981
+   }
+  },
+  {
+   "id": "wa-074",
+   "ref": "W074",
+   "price": 2500,
+   "price_kind": "fixed",
+   "band": "2100-2500",
+   "note": "",
+   "source": "whatsapp",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/wa-074-400-98bb9694.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/wa-074-800-98bb9694.webp"
+    }
+   ],
+   "natural": {
+    "w": 800,
+    "h": 1067
+   }
+  },
+  {
+   "id": "wa-076",
+   "ref": "W076",
+   "price": 2500,
+   "price_kind": "fixed",
+   "band": "2100-2500",
+   "note": "",
+   "source": "whatsapp",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/wa-076-400-cdc37a3e.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/wa-076-800-cdc37a3e.webp"
+    }
+   ],
+   "natural": {
+    "w": 800,
+    "h": 1067
+   }
+  },
+  {
+   "id": "wa-077",
+   "ref": "W077",
+   "price": 2500,
+   "price_kind": "fixed",
+   "band": "2100-2500",
+   "note": "",
+   "source": "whatsapp",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/wa-077-400-fa675078.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/wa-077-800-fa675078.webp"
+    }
+   ],
+   "natural": {
+    "w": 800,
+    "h": 1067
+   }
+  },
+  {
+   "id": "wa-078",
+   "ref": "W078",
+   "price": 2500,
+   "price_kind": "fixed",
+   "band": "2100-2500",
+   "note": "",
+   "source": "whatsapp",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/wa-078-400-c894756d.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/wa-078-800-c894756d.webp"
+    }
+   ],
+   "natural": {
+    "w": 800,
+    "h": 1067
+   }
+  },
+  {
+   "id": "pdf-p02-17",
+   "ref": "P0217",
+   "price": 2500,
+   "price_kind": "fixed",
+   "band": "2100-2500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p02-17-400-815bb1c8.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p02-17-800-815bb1c8.webp"
+    }
+   ],
+   "natural": {
+    "w": 800,
+    "h": 360
+   }
+  },
+  {
+   "id": "pdf-p02-19",
+   "ref": "P0219",
+   "price": 2500,
+   "price_kind": "fixed",
+   "band": "2100-2500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p02-19-400-b2c511b5.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p02-19-800-b2c511b5.webp"
+    }
+   ],
+   "natural": {
+    "w": 368,
+    "h": 491
+   }
+  },
+  {
+   "id": "pdf-p03-01",
+   "ref": "P0301",
+   "price": 2500,
+   "price_kind": "fixed",
+   "band": "2100-2500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p03-01-400-2194be98.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p03-01-800-2194be98.webp"
+    }
+   ],
+   "natural": {
+    "w": 346,
+    "h": 768
+   }
+  },
+  {
+   "id": "pdf-p03-02",
+   "ref": "P0302",
+   "price": 2500,
+   "price_kind": "fixed",
+   "band": "2100-2500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p03-02-400-e3bebbf6.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p03-02-800-e3bebbf6.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p03-05",
+   "ref": "P0305",
+   "price": 2500,
+   "price_kind": "fixed",
+   "band": "2100-2500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p03-05-400-6a2ae243.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p03-05-800-6a2ae243.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 800
+   }
+  },
+  {
+   "id": "pdf-p03-09",
+   "ref": "P0309",
+   "price": 2500,
+   "price_kind": "fixed",
+   "band": "2100-2500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p03-09-400-c78abdb4.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p03-09-800-c78abdb4.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 800
+   }
+  },
+  {
+   "id": "pdf-p03-18",
+   "ref": "P0318",
+   "price": 2500,
+   "price_kind": "fixed",
+   "band": "2100-2500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p03-18-400-b60d6f23.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p03-18-800-b60d6f23.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p03-20",
+   "ref": "P0320",
+   "price": 2500,
+   "price_kind": "fixed",
+   "band": "2100-2500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p03-20-400-bd127c56.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p03-20-800-bd127c56.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p04-02",
+   "ref": "P0402",
+   "price": 2500,
+   "price_kind": "fixed",
+   "band": "2100-2500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p04-02-400-fc6747b1.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p04-02-800-fc6747b1.webp"
+    }
+   ],
+   "natural": {
+    "w": 346,
+    "h": 768
+   }
+  },
+  {
+   "id": "pdf-p04-04",
+   "ref": "P0404",
+   "price": 2500,
+   "price_kind": "fixed",
+   "band": "2100-2500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p04-04-400-925333fa.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p04-04-800-925333fa.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p04-07",
+   "ref": "P0407",
+   "price": 2500,
+   "price_kind": "fixed",
+   "band": "2100-2500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p04-07-400-09983691.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p04-07-800-09983691.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p04-09",
+   "ref": "P0409",
+   "price": 2500,
+   "price_kind": "fixed",
+   "band": "2100-2500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p04-09-400-e0905294.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p04-09-800-e0905294.webp"
+    }
+   ],
+   "natural": {
+    "w": 512,
+    "h": 384
+   }
+  },
+  {
+   "id": "pdf-p05-04",
+   "ref": "P0504",
+   "price": 2500,
+   "price_kind": "fixed",
+   "band": "2100-2500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p05-04-400-d2f856d0.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p05-04-800-d2f856d0.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p06-04",
+   "ref": "P0604",
+   "price": 2500,
+   "price_kind": "fixed",
+   "band": "2100-2500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p06-04-400-d9e23e3e.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p06-04-800-d9e23e3e.webp"
+    }
+   ],
+   "natural": {
+    "w": 624,
+    "h": 832
+   }
+  },
+  {
+   "id": "pdf-p06-20",
+   "ref": "P0620",
+   "price": 2500,
+   "price_kind": "fixed",
+   "band": "2100-2500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p06-20-400-a1096256.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p06-20-800-a1096256.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p10-16",
+   "ref": "P1016",
+   "price": 2500,
+   "price_kind": "fixed",
+   "band": "2100-2500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p10-16-400-37aa4688.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p10-16-800-37aa4688.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 480
+   }
+  },
+  {
+   "id": "pdf-p04-08",
+   "ref": "P0408",
+   "price": 2800,
+   "price_kind": "fixed",
+   "band": "2600-3500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p04-08-400-249acf92.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p04-08-800-249acf92.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "wa-081",
+   "ref": "W081",
+   "price": 3000,
+   "price_kind": "fixed",
+   "band": "2600-3500",
+   "note": "",
+   "source": "whatsapp",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/wa-081-400-aac8678e.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/wa-081-800-aac8678e.webp"
+    }
+   ],
+   "natural": {
+    "w": 800,
+    "h": 1067
+   }
+  },
+  {
+   "id": "wa-082",
+   "ref": "W082",
+   "price": 3000,
+   "price_kind": "fixed",
+   "band": "2600-3500",
+   "note": "",
+   "source": "whatsapp",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/wa-082-400-30da732f.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/wa-082-800-30da732f.webp"
+    }
+   ],
+   "natural": {
+    "w": 800,
+    "h": 1067
+   }
+  },
+  {
+   "id": "wa-083",
+   "ref": "W083",
+   "price": 3000,
+   "price_kind": "fixed",
+   "band": "2600-3500",
+   "note": "",
+   "source": "whatsapp",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/wa-083-400-d40b6e30.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/wa-083-800-d40b6e30.webp"
+    }
+   ],
+   "natural": {
+    "w": 800,
+    "h": 1067
+   }
+  },
+  {
+   "id": "wa-086",
+   "ref": "W086",
+   "price": 3000,
+   "price_kind": "fixed",
+   "band": "2600-3500",
+   "note": "",
+   "source": "whatsapp",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/wa-086-400-ab7e0255.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/wa-086-800-ab7e0255.webp"
+    }
+   ],
+   "natural": {
+    "w": 800,
+    "h": 1067
+   }
+  },
+  {
+   "id": "pdf-p04-18",
+   "ref": "P0418",
+   "price": 3000,
+   "price_kind": "fixed",
+   "band": "2600-3500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p04-18-400-0cf8092e.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p04-18-800-0cf8092e.webp"
+    }
+   ],
+   "natural": {
+    "w": 350,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p05-02",
+   "ref": "P0502",
+   "price": 3000,
+   "price_kind": "fixed",
+   "band": "2600-3500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p05-02-400-b5b70b94.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p05-02-800-b5b70b94.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 800
+   }
+  },
+  {
+   "id": "pdf-p06-18",
+   "ref": "P0618",
+   "price": 3000,
+   "price_kind": "fixed",
+   "band": "2600-3500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p06-18-400-e2d3b2b8.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p06-18-800-e2d3b2b8.webp"
+    }
+   ],
+   "natural": {
+    "w": 800,
+    "h": 600
+   }
+  },
+  {
+   "id": "pdf-p10-09",
+   "ref": "P1009",
+   "price": 3000,
+   "price_kind": "fixed",
+   "band": "2600-3500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p10-09-400-a2c50a2f.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p10-09-800-a2c50a2f.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p10-10",
+   "ref": "P1010",
+   "price": 3000,
+   "price_kind": "fixed",
+   "band": "2600-3500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p10-10-400-4b6c4b7c.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p10-10-800-4b6c4b7c.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 480
+   }
+  },
+  {
+   "id": "pdf-p11-05",
+   "ref": "P1105",
+   "price": 3000,
+   "price_kind": "fixed",
+   "band": "2600-3500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p11-05-400-4f2ab15b.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p11-05-800-4f2ab15b.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 480
+   }
+  },
+  {
+   "id": "pdf-p06-01",
+   "ref": "P0601",
+   "price": 3300,
+   "price_kind": "fixed",
+   "band": "2600-3500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p06-01-400-e8858669.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p06-01-800-e8858669.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p06-02",
+   "ref": "P0602",
+   "price": 3300,
+   "price_kind": "fixed",
+   "band": "2600-3500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p06-02-400-92329300.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p06-02-800-92329300.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "wa-088",
+   "ref": "W088",
+   "price": 3500,
+   "price_kind": "fixed",
+   "band": "2600-3500",
+   "note": "",
+   "source": "whatsapp",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/wa-088-400-c1a32b9b.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/wa-088-800-c1a32b9b.webp"
+    }
+   ],
+   "natural": {
+    "w": 735,
+    "h": 980
+   }
+  },
+  {
+   "id": "wa-089",
+   "ref": "W089",
+   "price": 3500,
+   "price_kind": "fixed",
+   "band": "2600-3500",
+   "note": "",
+   "source": "whatsapp",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/wa-089-400-b8c9ccd4.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/wa-089-800-b8c9ccd4.webp"
+    }
+   ],
+   "natural": {
+    "w": 720,
+    "h": 1600
+   }
+  },
+  {
+   "id": "wa-090",
+   "ref": "W090",
+   "price": 3500,
+   "price_kind": "fixed",
+   "band": "2600-3500",
+   "note": "",
+   "source": "whatsapp",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/wa-090-400-f302a9c1.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/wa-090-800-f302a9c1.webp"
+    }
+   ],
+   "natural": {
+    "w": 800,
+    "h": 1067
+   }
+  },
+  {
+   "id": "pdf-p03-10",
+   "ref": "P0310",
+   "price": 3500,
+   "price_kind": "fixed",
+   "band": "2600-3500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p03-10-400-42425237.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p03-10-800-42425237.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 800
+   }
+  },
+  {
+   "id": "pdf-p03-11",
+   "ref": "P0311",
+   "price": 3500,
+   "price_kind": "fixed",
+   "band": "2600-3500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p03-11-400-a8dd6ee4.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p03-11-800-a8dd6ee4.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 800
+   }
+  },
+  {
+   "id": "pdf-p04-17",
+   "ref": "P0417",
+   "price": 3500,
+   "price_kind": "fixed",
+   "band": "2600-3500",
+   "note": "KSh 4,500 with a bottle of wine",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p04-17-400-a5ed94c8.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p04-17-800-a5ed94c8.webp"
+    }
+   ],
+   "natural": {
+    "w": 353,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p04-19",
+   "ref": "P0419",
+   "price": 3500,
+   "price_kind": "fixed",
+   "band": "2600-3500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p04-19-400-a8cd5ad4.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p04-19-800-a8cd5ad4.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 480
+   }
+  },
+  {
+   "id": "pdf-p05-18",
+   "ref": "P0518",
+   "price": 3500,
+   "price_kind": "fixed",
+   "band": "2600-3500",
+   "note": "Without jewellery",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p05-18-400-7db598c6.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p05-18-800-7db598c6.webp"
+    }
+   ],
+   "natural": {
+    "w": 512,
+    "h": 384
+   }
+  },
+  {
+   "id": "pdf-p05-19",
+   "ref": "P0519",
+   "price": 3500,
+   "price_kind": "fixed",
+   "band": "2600-3500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p05-19-400-392bfff1.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p05-19-800-392bfff1.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p06-03",
+   "ref": "P0603",
+   "price": 3500,
+   "price_kind": "fixed",
+   "band": "2600-3500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p06-03-400-7301dd3f.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p06-03-800-7301dd3f.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p10-08",
+   "ref": "P1008",
+   "price": 3500,
+   "price_kind": "fixed",
+   "band": "2600-3500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p10-08-400-2af23d3d.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p10-08-800-2af23d3d.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "wa-092",
+   "ref": "W092",
+   "price": 4000,
+   "price_kind": "fixed",
+   "band": "3600-5500",
+   "note": "",
+   "source": "whatsapp",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/wa-092-400-2cd04dc3.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/wa-092-800-2cd04dc3.webp"
+    }
+   ],
+   "natural": {
+    "w": 720,
+    "h": 1280
+   }
+  },
+  {
+   "id": "wa-093",
+   "ref": "W093",
+   "price": 4000,
+   "price_kind": "fixed",
+   "band": "3600-5500",
+   "note": "",
+   "source": "whatsapp",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/wa-093-400-67365bfb.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/wa-093-800-67365bfb.webp"
+    }
+   ],
+   "natural": {
+    "w": 720,
+    "h": 1600
+   }
+  },
+  {
+   "id": "wa-094",
+   "ref": "W094",
+   "price": 4000,
+   "price_kind": "fixed",
+   "band": "3600-5500",
+   "note": "",
+   "source": "whatsapp",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/wa-094-400-d4f94351.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/wa-094-800-d4f94351.webp"
+    }
+   ],
+   "natural": {
+    "w": 800,
+    "h": 1067
+   }
+  },
+  {
+   "id": "pdf-p04-20",
+   "ref": "P0420",
+   "price": 4500,
+   "price_kind": "fixed",
+   "band": "3600-5500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p04-20-400-eb7ec96e.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p04-20-800-eb7ec96e.webp"
+    }
+   ],
+   "natural": {
+    "w": 379,
+    "h": 480
+   }
+  },
+  {
+   "id": "pdf-p05-20",
+   "ref": "P0520",
+   "price": 4500,
+   "price_kind": "fixed",
+   "band": "3600-5500",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p05-20-400-839e4ab1.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p05-20-800-839e4ab1.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "wa-096",
+   "ref": "W096",
+   "price": 5500,
+   "price_kind": "fixed",
+   "band": "3600-5500",
+   "note": "",
+   "source": "whatsapp",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/wa-096-400-35d06603.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/wa-096-800-35d06603.webp"
+    }
+   ],
+   "natural": {
+    "w": 736,
+    "h": 981
+   }
+  },
+  {
+   "id": "wa-097",
+   "ref": "W097",
+   "price": 5500,
+   "price_kind": "fixed",
+   "band": "3600-5500",
+   "note": "",
+   "source": "whatsapp",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/wa-097-400-cca09b3a.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/wa-097-800-cca09b3a.webp"
+    }
+   ],
+   "natural": {
+    "w": 800,
+    "h": 998
+   }
+  },
+  {
+   "id": "wa-098",
+   "ref": "W098",
+   "price": 5500,
+   "price_kind": "fixed",
+   "band": "3600-5500",
+   "note": "",
+   "source": "whatsapp",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/wa-098-400-20e54b21.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/wa-098-800-20e54b21.webp"
+    }
+   ],
+   "natural": {
+    "w": 800,
+    "h": 1067
+   }
+  },
+  {
+   "id": "wa-100",
+   "ref": "W100",
+   "price": 5500,
+   "price_kind": "fixed",
+   "band": "3600-5500",
+   "note": "",
+   "source": "whatsapp",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/wa-100-400-27f73ca2.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/wa-100-800-27f73ca2.webp"
+    }
+   ],
+   "natural": {
+    "w": 800,
+    "h": 1067
+   }
+  },
+  {
+   "id": "wa-101",
+   "ref": "W101",
+   "price": 5500,
+   "price_kind": "fixed",
+   "band": "3600-5500",
+   "note": "",
+   "source": "whatsapp",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/wa-101-400-0db849b3.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/wa-101-800-0db849b3.webp"
+    }
+   ],
+   "natural": {
+    "w": 800,
+    "h": 1067
+   }
+  },
+  {
+   "id": "wa-102",
+   "ref": "W102",
+   "price": 5500,
+   "price_kind": "fixed",
+   "band": "3600-5500",
+   "note": "",
+   "source": "whatsapp",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/wa-102-400-28017f48.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/wa-102-800-28017f48.webp"
+    }
+   ],
+   "natural": {
+    "w": 800,
+    "h": 1067
+   }
+  },
+  {
+   "id": "pdf-p12-04",
+   "ref": "P1204",
+   "price": 6000,
+   "price_kind": "fixed",
+   "band": "6000-up",
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p12-04-400-eafa197c.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p12-04-800-eafa197c.webp"
+    }
+   ],
+   "natural": {
+    "w": 332,
+    "h": 483
+   }
+  },
+  {
+   "id": "wa-104",
+   "ref": "W104",
+   "price": 6200,
+   "price_kind": "fixed",
+   "band": "6000-up",
+   "note": "100 roses",
+   "source": "whatsapp",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/wa-104-400-fec3f35c.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/wa-104-800-fec3f35c.webp"
+    }
+   ],
+   "natural": {
+    "w": 800,
+    "h": 1067
+   }
+  },
+  {
+   "id": "wa-106",
+   "ref": "W106",
+   "price": 8000,
+   "price_kind": "fixed",
+   "band": "6000-up",
+   "note": "",
+   "source": "whatsapp",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/wa-106-400-c1f313af.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/wa-106-800-c1f313af.webp"
+    }
+   ],
+   "natural": {
+    "w": 720,
+    "h": 1280
+   }
+  },
+  {
+   "id": "pdf-p12-01",
+   "ref": "P1201",
+   "price": 9000,
+   "price_kind": "fixed",
+   "band": "6000-up",
+   "note": "Flowers, bento cake, wine, Sanura, card, jewellery and face masks included",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p12-01-400-c191c0c1.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p12-01-800-c191c0c1.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p12-02",
+   "ref": "P1202",
+   "price": 9500,
+   "price_kind": "fixed",
+   "band": "6000-up",
+   "note": "100 roses and gypsophila, with a customised ribbon, a customised giant card and a bar of chocolate",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p12-02-400-7d37d36a.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p12-02-800-7d37d36a.webp"
+    }
+   ],
+   "natural": {
+    "w": 676,
+    "h": 1200
+   }
+  },
+  {
+   "id": "pdf-p01-09",
+   "ref": "P0109",
+   "price": 700,
+   "price_kind": "from",
+   "band": "under-1500",
+   "note": "Cash bouquet. Arrangement fee from KSh 700, depending on the cash amount and the design",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p01-09-400-e9e3d224.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p01-09-800-e9e3d224.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p01-11",
+   "ref": "P0111",
+   "price": 700,
+   "price_kind": "from",
+   "band": "under-1500",
+   "note": "Snack bouquet. Arrangement fee; final price depends on the bouquet size and the items chosen",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p01-11-400-ef258477.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p01-11-800-ef258477.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p01-10",
+   "ref": "P0110",
+   "price": 1200,
+   "price_kind": "from",
+   "band": "under-1500",
+   "note": "Baby bouquet. Arrangement fee from KSh 1,200, excluding the diapers, shoes, powder and other baby items",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p01-10-400-20525f6f.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p01-10-800-20525f6f.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p05-05",
+   "ref": "P0505",
+   "price": 3000,
+   "price_kind": "from",
+   "band": "2600-3500",
+   "note": "Cash bouquet. Arrangement fee from KSh 3,000; the cash is extra",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p05-05-400-2f964d43.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p05-05-800-2f964d43.webp"
+    }
+   ],
+   "natural": {
+    "w": 387,
+    "h": 473
+   }
+  },
+  {
+   "id": "pdf-p01-12",
+   "ref": "P0112",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "Table centrepiece. Priced to your design",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p01-12-400-064b017f.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p01-12-800-064b017f.webp"
+    }
+   ],
+   "natural": {
+    "w": 702,
+    "h": 1248
+   }
+  },
+  {
+   "id": "pdf-p02-09",
+   "ref": "P0209",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p02-09-400-836ebd7c.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p02-09-800-836ebd7c.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p02-10",
+   "ref": "P0210",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p02-10-400-7d204c81.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p02-10-800-7d204c81.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p02-11",
+   "ref": "P0211",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p02-11-400-f27afd4f.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p02-11-800-f27afd4f.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p02-12",
+   "ref": "P0212",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p02-12-400-54b80976.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p02-12-800-54b80976.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p02-16",
+   "ref": "P0216",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p02-16-400-e734201e.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p02-16-800-e734201e.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p03-12",
+   "ref": "P0312",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p03-12-400-a5fa2d0e.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p03-12-800-a5fa2d0e.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 800
+   }
+  },
+  {
+   "id": "pdf-p03-13",
+   "ref": "P0313",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p03-13-400-0e77a6e8.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p03-13-800-0e77a6e8.webp"
+    }
+   ],
+   "natural": {
+    "w": 612,
+    "h": 816
+   }
+  },
+  {
+   "id": "pdf-p03-14",
+   "ref": "P0314",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p03-14-400-c30f9b0e.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p03-14-800-c30f9b0e.webp"
+    }
+   ],
+   "natural": {
+    "w": 612,
+    "h": 816
+   }
+  },
+  {
+   "id": "pdf-p03-15",
+   "ref": "P0315",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p03-15-400-0c57f356.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p03-15-800-0c57f356.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p03-16",
+   "ref": "P0316",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p03-16-400-0ff47d51.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p03-16-800-0ff47d51.webp"
+    }
+   ],
+   "natural": {
+    "w": 612,
+    "h": 816
+   }
+  },
+  {
+   "id": "pdf-p04-05",
+   "ref": "P0405",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p04-05-400-49ccc223.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p04-05-800-49ccc223.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p04-06",
+   "ref": "P0406",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p04-06-400-6df0e99d.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p04-06-800-6df0e99d.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p04-11",
+   "ref": "P0411",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p04-11-400-9bd75975.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p04-11-800-9bd75975.webp"
+    }
+   ],
+   "natural": {
+    "w": 624,
+    "h": 832
+   }
+  },
+  {
+   "id": "pdf-p04-12",
+   "ref": "P0412",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p04-12-400-9a047f7a.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p04-12-800-9a047f7a.webp"
+    }
+   ],
+   "natural": {
+    "w": 624,
+    "h": 832
+   }
+  },
+  {
+   "id": "pdf-p04-13",
+   "ref": "P0413",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p04-13-400-f4a249ef.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p04-13-800-f4a249ef.webp"
+    }
+   ],
+   "natural": {
+    "w": 624,
+    "h": 832
+   }
+  },
+  {
+   "id": "pdf-p04-14",
+   "ref": "P0414",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p04-14-400-a14babed.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p04-14-800-a14babed.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p04-15",
+   "ref": "P0415",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p04-15-400-146ea4f3.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p04-15-800-146ea4f3.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p04-16",
+   "ref": "P0416",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p04-16-400-efbeb33d.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p04-16-800-efbeb33d.webp"
+    }
+   ],
+   "natural": {
+    "w": 624,
+    "h": 832
+   }
+  },
+  {
+   "id": "pdf-p05-06",
+   "ref": "P0506",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p05-06-400-8cfb5476.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p05-06-800-8cfb5476.webp"
+    }
+   ],
+   "natural": {
+    "w": 318,
+    "h": 286
+   }
+  },
+  {
+   "id": "pdf-p05-08",
+   "ref": "P0508",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p05-08-400-179275da.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p05-08-800-179275da.webp"
+    }
+   ],
+   "natural": {
+    "w": 605,
+    "h": 807
+   }
+  },
+  {
+   "id": "pdf-p05-10",
+   "ref": "P0510",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p05-10-400-4f7dc91b.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p05-10-800-4f7dc91b.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p05-11",
+   "ref": "P0511",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p05-11-400-21cc36f4.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p05-11-800-21cc36f4.webp"
+    }
+   ],
+   "natural": {
+    "w": 612,
+    "h": 816
+   }
+  },
+  {
+   "id": "pdf-p05-12",
+   "ref": "P0512",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p05-12-400-77edd62a.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p05-12-800-77edd62a.webp"
+    }
+   ],
+   "natural": {
+    "w": 612,
+    "h": 816
+   }
+  },
+  {
+   "id": "pdf-p05-13",
+   "ref": "P0513",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p05-13-400-cdf8fdb6.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p05-13-800-cdf8fdb6.webp"
+    }
+   ],
+   "natural": {
+    "w": 612,
+    "h": 816
+   }
+  },
+  {
+   "id": "pdf-p05-14",
+   "ref": "P0514",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p05-14-400-f66fb480.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p05-14-800-f66fb480.webp"
+    }
+   ],
+   "natural": {
+    "w": 605,
+    "h": 807
+   }
+  },
+  {
+   "id": "pdf-p05-15",
+   "ref": "P0515",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p05-15-400-ff765ad9.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p05-15-800-ff765ad9.webp"
+    }
+   ],
+   "natural": {
+    "w": 605,
+    "h": 807
+   }
+  },
+  {
+   "id": "pdf-p05-16",
+   "ref": "P0516",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p05-16-400-e8541c12.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p05-16-800-e8541c12.webp"
+    }
+   ],
+   "natural": {
+    "w": 363,
+    "h": 480
+   }
+  },
+  {
+   "id": "pdf-p05-17",
+   "ref": "P0517",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p05-17-400-15e4e543.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p05-17-800-15e4e543.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p06-05",
+   "ref": "P0605",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p06-05-400-467c37af.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p06-05-800-467c37af.webp"
+    }
+   ],
+   "natural": {
+    "w": 624,
+    "h": 832
+   }
+  },
+  {
+   "id": "pdf-p06-06",
+   "ref": "P0606",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p06-06-400-6f5f95fc.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p06-06-800-6f5f95fc.webp"
+    }
+   ],
+   "natural": {
+    "w": 490,
+    "h": 653
+   }
+  },
+  {
+   "id": "pdf-p06-08",
+   "ref": "P0608",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p06-08-400-0403a5b9.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p06-08-800-0403a5b9.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p06-09",
+   "ref": "P0609",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p06-09-400-b63ea9ec.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p06-09-800-b63ea9ec.webp"
+    }
+   ],
+   "natural": {
+    "w": 800,
+    "h": 600
+   }
+  },
+  {
+   "id": "pdf-p06-10",
+   "ref": "P0610",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p06-10-400-695b95a5.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p06-10-800-695b95a5.webp"
+    }
+   ],
+   "natural": {
+    "w": 612,
+    "h": 816
+   }
+  },
+  {
+   "id": "pdf-p06-12",
+   "ref": "P0612",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p06-12-400-ec8a2627.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p06-12-800-ec8a2627.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p06-13",
+   "ref": "P0613",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p06-13-400-42d43008.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p06-13-800-42d43008.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p06-14",
+   "ref": "P0614",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p06-14-400-c12c1c5a.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p06-14-800-c12c1c5a.webp"
+    }
+   ],
+   "natural": {
+    "w": 605,
+    "h": 807
+   }
+  },
+  {
+   "id": "pdf-p06-15",
+   "ref": "P0615",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p06-15-400-617a5c5f.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p06-15-800-617a5c5f.webp"
+    }
+   ],
+   "natural": {
+    "w": 624,
+    "h": 832
+   }
+  },
+  {
+   "id": "pdf-p06-16",
+   "ref": "P0616",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p06-16-400-93538923.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p06-16-800-93538923.webp"
+    }
+   ],
+   "natural": {
+    "w": 624,
+    "h": 832
+   }
+  },
+  {
+   "id": "pdf-p06-17",
+   "ref": "P0617",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p06-17-400-a68c0bb4.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p06-17-800-a68c0bb4.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p07-01",
+   "ref": "P0701",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p07-01-400-71d5ae68.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p07-01-800-71d5ae68.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p07-03",
+   "ref": "P0703",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p07-03-400-65b27f95.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p07-03-800-65b27f95.webp"
+    }
+   ],
+   "natural": {
+    "w": 359,
+    "h": 478
+   }
+  },
+  {
+   "id": "pdf-p07-04",
+   "ref": "P0704",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p07-04-400-e380eebe.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p07-04-800-e380eebe.webp"
+    }
+   ],
+   "natural": {
+    "w": 800,
+    "h": 600
+   }
+  },
+  {
+   "id": "pdf-p07-06",
+   "ref": "P0706",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p07-06-400-e7a36c1a.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p07-06-800-e7a36c1a.webp"
+    }
+   ],
+   "natural": {
+    "w": 624,
+    "h": 832
+   }
+  },
+  {
+   "id": "pdf-p07-07",
+   "ref": "P0707",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p07-07-400-62f13a6e.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p07-07-800-62f13a6e.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 480
+   }
+  },
+  {
+   "id": "pdf-p07-08",
+   "ref": "P0708",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p07-08-400-23347dd5.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p07-08-800-23347dd5.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 640
+   }
+  },
+  {
+   "id": "pdf-p07-10",
+   "ref": "P0710",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p07-10-400-1995edef.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p07-10-800-1995edef.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p07-11",
+   "ref": "P0711",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p07-11-400-303bd33a.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p07-11-800-303bd33a.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p07-12",
+   "ref": "P0712",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p07-12-400-7116b3a1.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p07-12-800-7116b3a1.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 640
+   }
+  },
+  {
+   "id": "pdf-p07-13",
+   "ref": "P0713",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p07-13-400-06fae1a9.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p07-13-800-06fae1a9.webp"
+    }
+   ],
+   "natural": {
+    "w": 689,
+    "h": 1224
+   }
+  },
+  {
+   "id": "pdf-p07-14",
+   "ref": "P0714",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p07-14-400-bf762e2b.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p07-14-800-bf762e2b.webp"
+    }
+   ],
+   "natural": {
+    "w": 390,
+    "h": 520
+   }
+  },
+  {
+   "id": "pdf-p07-15",
+   "ref": "P0715",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p07-15-400-71549dc6.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p07-15-800-71549dc6.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p07-16",
+   "ref": "P0716",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p07-16-400-e6f52e6c.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p07-16-800-e6f52e6c.webp"
+    }
+   ],
+   "natural": {
+    "w": 346,
+    "h": 768
+   }
+  },
+  {
+   "id": "pdf-p07-17",
+   "ref": "P0717",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p07-17-400-7d82fe7d.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p07-17-800-7d82fe7d.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p07-18",
+   "ref": "P0718",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p07-18-400-d6aec66f.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p07-18-800-d6aec66f.webp"
+    }
+   ],
+   "natural": {
+    "w": 689,
+    "h": 1224
+   }
+  },
+  {
+   "id": "pdf-p07-19",
+   "ref": "P0719",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p07-19-400-eceab655.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p07-19-800-eceab655.webp"
+    }
+   ],
+   "natural": {
+    "w": 381,
+    "h": 480
+   }
+  },
+  {
+   "id": "pdf-p07-20",
+   "ref": "P0720",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p07-20-400-19235eab.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p07-20-800-19235eab.webp"
+    }
+   ],
+   "natural": {
+    "w": 381,
+    "h": 640
+   }
+  },
+  {
+   "id": "pdf-p08-01",
+   "ref": "P0801",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p08-01-400-d3dd3546.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p08-01-800-d3dd3546.webp"
+    }
+   ],
+   "natural": {
+    "w": 624,
+    "h": 832
+   }
+  },
+  {
+   "id": "pdf-p08-02",
+   "ref": "P0802",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p08-02-400-788ca38d.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p08-02-800-788ca38d.webp"
+    }
+   ],
+   "natural": {
+    "w": 624,
+    "h": 832
+   }
+  },
+  {
+   "id": "pdf-p08-03",
+   "ref": "P0803",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p08-03-400-44e85089.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p08-03-800-44e85089.webp"
+    }
+   ],
+   "natural": {
+    "w": 624,
+    "h": 832
+   }
+  },
+  {
+   "id": "pdf-p08-04",
+   "ref": "P0804",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p08-04-400-6911a441.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p08-04-800-6911a441.webp"
+    }
+   ],
+   "natural": {
+    "w": 605,
+    "h": 807
+   }
+  },
+  {
+   "id": "pdf-p08-05",
+   "ref": "P0805",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p08-05-400-b068fded.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p08-05-800-b068fded.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 800
+   }
+  },
+  {
+   "id": "pdf-p08-06",
+   "ref": "P0806",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p08-06-400-d77e9fea.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p08-06-800-d77e9fea.webp"
+    }
+   ],
+   "natural": {
+    "w": 459,
+    "h": 459
+   }
+  },
+  {
+   "id": "pdf-p08-07",
+   "ref": "P0807",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p08-07-400-90080b51.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p08-07-800-90080b51.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p08-08",
+   "ref": "P0808",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p08-08-400-99a6f115.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p08-08-800-99a6f115.webp"
+    }
+   ],
+   "natural": {
+    "w": 346,
+    "h": 768
+   }
+  },
+  {
+   "id": "pdf-p08-09",
+   "ref": "P0809",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p08-09-400-d674f78a.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p08-09-800-d674f78a.webp"
+    }
+   ],
+   "natural": {
+    "w": 624,
+    "h": 832
+   }
+  },
+  {
+   "id": "pdf-p08-10",
+   "ref": "P0810",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p08-10-400-6d075b85.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p08-10-800-6d075b85.webp"
+    }
+   ],
+   "natural": {
+    "w": 605,
+    "h": 807
+   }
+  },
+  {
+   "id": "pdf-p08-11",
+   "ref": "P0811",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p08-11-400-217ca8bb.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p08-11-800-217ca8bb.webp"
+    }
+   ],
+   "natural": {
+    "w": 605,
+    "h": 807
+   }
+  },
+  {
+   "id": "pdf-p08-12",
+   "ref": "P0812",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p08-12-400-ba0f83f5.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p08-12-800-ba0f83f5.webp"
+    }
+   ],
+   "natural": {
+    "w": 550,
+    "h": 734
+   }
+  },
+  {
+   "id": "pdf-p08-13",
+   "ref": "P0813",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p08-13-400-c6fa22be.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p08-13-800-c6fa22be.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 640
+   }
+  },
+  {
+   "id": "pdf-p08-14",
+   "ref": "P0814",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p08-14-400-5ede957d.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p08-14-800-5ede957d.webp"
+    }
+   ],
+   "natural": {
+    "w": 800,
+    "h": 312
+   }
+  },
+  {
+   "id": "pdf-p08-16",
+   "ref": "P0816",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p08-16-400-ccff3b5a.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p08-16-800-ccff3b5a.webp"
+    }
+   ],
+   "natural": {
+    "w": 605,
+    "h": 807
+   }
+  },
+  {
+   "id": "pdf-p08-17",
+   "ref": "P0817",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p08-17-400-6009d75c.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p08-17-800-6009d75c.webp"
+    }
+   ],
+   "natural": {
+    "w": 605,
+    "h": 807
+   }
+  },
+  {
+   "id": "pdf-p08-18",
+   "ref": "P0818",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p08-18-400-002aefed.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p08-18-800-002aefed.webp"
+    }
+   ],
+   "natural": {
+    "w": 605,
+    "h": 807
+   }
+  },
+  {
+   "id": "pdf-p08-19",
+   "ref": "P0819",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p08-19-400-cc768880.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p08-19-800-cc768880.webp"
+    }
+   ],
+   "natural": {
+    "w": 605,
+    "h": 807
+   }
+  },
+  {
+   "id": "pdf-p08-20",
+   "ref": "P0820",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p08-20-400-738fbd40.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p08-20-800-738fbd40.webp"
+    }
+   ],
+   "natural": {
+    "w": 800,
+    "h": 360
+   }
+  },
+  {
+   "id": "pdf-p09-01",
+   "ref": "P0901",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p09-01-400-01127fe5.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p09-01-800-01127fe5.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p09-03",
+   "ref": "P0903",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p09-03-400-81e3e5ba.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p09-03-800-81e3e5ba.webp"
+    }
+   ],
+   "natural": {
+    "w": 624,
+    "h": 832
+   }
+  },
+  {
+   "id": "pdf-p09-04",
+   "ref": "P0904",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p09-04-400-b2a1cb1c.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p09-04-800-b2a1cb1c.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 640
+   }
+  },
+  {
+   "id": "pdf-p09-05",
+   "ref": "P0905",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p09-05-400-c4c1355d.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p09-05-800-c4c1355d.webp"
+    }
+   ],
+   "natural": {
+    "w": 605,
+    "h": 807
+   }
+  },
+  {
+   "id": "pdf-p09-06",
+   "ref": "P0906",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p09-06-400-98f914a0.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p09-06-800-98f914a0.webp"
+    }
+   ],
+   "natural": {
+    "w": 605,
+    "h": 807
+   }
+  },
+  {
+   "id": "pdf-p09-07",
+   "ref": "P0907",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p09-07-400-e92db41c.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p09-07-800-e92db41c.webp"
+    }
+   ],
+   "natural": {
+    "w": 605,
+    "h": 807
+   }
+  },
+  {
+   "id": "pdf-p09-08",
+   "ref": "P0908",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p09-08-400-59d66324.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p09-08-800-59d66324.webp"
+    }
+   ],
+   "natural": {
+    "w": 605,
+    "h": 807
+   }
+  },
+  {
+   "id": "pdf-p09-09",
+   "ref": "P0909",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p09-09-400-16771144.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p09-09-800-16771144.webp"
+    }
+   ],
+   "natural": {
+    "w": 624,
+    "h": 832
+   }
+  },
+  {
+   "id": "pdf-p09-10",
+   "ref": "P0910",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p09-10-400-229e2246.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p09-10-800-229e2246.webp"
+    }
+   ],
+   "natural": {
+    "w": 605,
+    "h": 807
+   }
+  },
+  {
+   "id": "pdf-p09-11",
+   "ref": "P0911",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p09-11-400-841c6bcf.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p09-11-800-841c6bcf.webp"
+    }
+   ],
+   "natural": {
+    "w": 605,
+    "h": 807
+   }
+  },
+  {
+   "id": "pdf-p09-12",
+   "ref": "P0912",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p09-12-400-fa2b22c0.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p09-12-800-fa2b22c0.webp"
+    }
+   ],
+   "natural": {
+    "w": 605,
+    "h": 807
+   }
+  },
+  {
+   "id": "pdf-p09-13",
+   "ref": "P0913",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p09-13-400-0524e7bd.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p09-13-800-0524e7bd.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 480
+   }
+  },
+  {
+   "id": "pdf-p09-14",
+   "ref": "P0914",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p09-14-400-30317fd0.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p09-14-800-30317fd0.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 480
+   }
+  },
+  {
+   "id": "pdf-p09-17",
+   "ref": "P0917",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p09-17-400-841eceab.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p09-17-800-841eceab.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 480
+   }
+  },
+  {
+   "id": "pdf-p09-19",
+   "ref": "P0919",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p09-19-400-b18ca197.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p09-19-800-b18ca197.webp"
+    }
+   ],
+   "natural": {
+    "w": 512,
+    "h": 384
+   }
+  },
+  {
+   "id": "pdf-p09-20",
+   "ref": "P0920",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p09-20-400-29061e5f.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p09-20-800-29061e5f.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p10-01",
+   "ref": "P1001",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p10-01-400-87c63222.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p10-01-800-87c63222.webp"
+    }
+   ],
+   "natural": {
+    "w": 480,
+    "h": 360
+   }
+  },
+  {
+   "id": "pdf-p10-02",
+   "ref": "P1002",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p10-02-400-566fe0d0.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p10-02-800-566fe0d0.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p10-03",
+   "ref": "P1003",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p10-03-400-d8bec188.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p10-03-800-d8bec188.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 480
+   }
+  },
+  {
+   "id": "pdf-p10-04",
+   "ref": "P1004",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p10-04-400-b821d7e0.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p10-04-800-b821d7e0.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p10-07",
+   "ref": "P1007",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p10-07-400-b18a2fe6.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p10-07-800-b18a2fe6.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p10-11",
+   "ref": "P1011",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p10-11-400-ebdc43d7.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p10-11-800-ebdc43d7.webp"
+    }
+   ],
+   "natural": {
+    "w": 512,
+    "h": 384
+   }
+  },
+  {
+   "id": "pdf-p10-13",
+   "ref": "P1013",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p10-13-400-74f494de.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p10-13-800-74f494de.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p10-14",
+   "ref": "P1014",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p10-14-400-1fe7c7f8.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p10-14-800-1fe7c7f8.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p10-15",
+   "ref": "P1015",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p10-15-400-fd09dd42.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p10-15-800-fd09dd42.webp"
+    }
+   ],
+   "natural": {
+    "w": 390,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p10-18",
+   "ref": "P1018",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p10-18-400-b2204439.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p10-18-800-b2204439.webp"
+    }
+   ],
+   "natural": {
+    "w": 365,
+    "h": 640
+   }
+  },
+  {
+   "id": "pdf-p10-20",
+   "ref": "P1020",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p10-20-400-427ef125.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p10-20-800-427ef125.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 480
+   }
+  },
+  {
+   "id": "pdf-p11-01",
+   "ref": "P1101",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p11-01-400-5f768963.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p11-01-800-5f768963.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 480
+   }
+  },
+  {
+   "id": "pdf-p11-04",
+   "ref": "P1104",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p11-04-400-1d8e580c.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p11-04-800-1d8e580c.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 480
+   }
+  },
+  {
+   "id": "pdf-p11-09",
+   "ref": "P1109",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p11-09-400-0fc8831e.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p11-09-800-0fc8831e.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p11-10",
+   "ref": "P1110",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p11-10-400-099583d4.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p11-10-800-099583d4.webp"
+    }
+   ],
+   "natural": {
+    "w": 384,
+    "h": 512
+   }
+  },
+  {
+   "id": "pdf-p11-16",
+   "ref": "P1116",
+   "price": null,
+   "price_kind": "quote",
+   "band": null,
+   "note": "",
+   "source": "pricelist",
+   "widths": [
+    {
+     "w": 400,
+     "src": "/img/catalogue/pdf-p11-16-400-f6240d62.webp"
+    },
+    {
+     "w": 800,
+     "src": "/img/catalogue/pdf-p11-16-800-f6240d62.webp"
+    }
+   ],
+   "natural": {
+    "w": 360,
+    "h": 640
+   }
+  }
+ ]
+}

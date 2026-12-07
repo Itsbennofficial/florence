@@ -12,7 +12,7 @@ function clipVideo(clip) {
     autoplay muted loop playsinline preload="none" disablepictureinpicture></video>`;
 }
 
-function home({ content, featured, mustHaves = [], gallery, clips, hero, currency, cases = [],
+function home({ content, featured, seasonal = [], mustHaves = [], gallery, clips, hero, currency, cases = [],
                 reviews = [], reviewSummary = { n: 0, avg: null }, reviewNotice = false,
                 reviewer = { account: null, canReviewFreely: false } }) {
   const h = content.home;
@@ -60,6 +60,18 @@ function home({ content, featured, mustHaves = [], gallery, clips, hero, currenc
       </div>
     </div>
   </section>
+
+  ${seasonal.length ? html`<!-- 3b. The season's edit, while it lasts (site.json home.hero.season). -->
+  <section class="section section--tight xmas-home">
+    <div class="wrap">
+      ${carousel({
+        id: "rail-christmas",
+        label: "The Christmas Edit",
+        href: "/christmas",
+        items: seasonal.map((p) => productCard(p, currency)),
+      })}
+    </div>
+  </section>` : ""}
 
   <!-- 4. Product carousel: the last card is clipped by the right edge. -->
   <section class="section section--tight">

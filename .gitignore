@@ -15,6 +15,11 @@ public/img/products/
 public/img/gallery/
 public/img/video/
 public/img/hero/
+public/img/christmas/
+public/img/catalogue/
+# Catalogue sources (WhatsApp photos and the price-list PDF). Regenerate with:
+#   python3 tools/import_catalogue.py
+data/.catalogue-src/
 # Event photography. Regenerate with:
 #   python3 tools/import_work.py && node server/seed_work.js
 public/img/work/

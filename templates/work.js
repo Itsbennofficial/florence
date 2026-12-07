@@ -340,6 +340,11 @@ const FIELDS = {
     ["venue", "Size and style", "text"],
     ["guests", "Who it's for", "text"],
   ],
+  "christmas-installation": [
+    ["event_date", "When you'd like it up", "date"],
+    ["venue", "Where: business name and area", "text"],
+    ["guests", "The space: shopfront, salon, office, home", "text"],
+  ],
   quote: [
     ["event_date", "Date", "date"],
     ["venue", "Where", "text"],
@@ -390,6 +395,26 @@ const REQUESTS = {
     message_hint: "Write the message exactly as you want it printed. Then colours, style and anything else we should know.",
     aside: { label: "Design it yourself instead", href: "/cards" },
   },
+  "christmas-installation": {
+    slug: "christmas-installation",
+    href: "/christmas/installation",
+    section: "occasions",
+    title: "Christmas installation",
+    crumb: [{ label: "Christmas", href: "/christmas" }, { label: "Installation" }],
+    kicker: "We bring it, we put it up",
+    lede: "Bows over the door, garlands along the windows, boxes floating from the ceiling and a tree at the entrance. Tell us about the space and we'll dress it for the season.",
+    points: [
+      "Shopfronts, salons, offices and homes",
+      "Pick the pieces yourself or let us suggest the mix",
+      "Priced in writing before anything goes up",
+      "Velvet bow from Ksh 1,800, trees from Ksh 2,500",
+    ],
+    enquiry_heading: "Tell us about the space",
+    pitch: "The pieces have prices on the Christmas page. What we need from you is the space: how big, which walls and windows, and when you want it ready. We'll come back with one number for the pieces and the installation.",
+    message_label: "The space and what you'd like",
+    message_hint: "Shop size, the windows and doors you want dressed, colours you'd like, any pieces you've picked. Photos help: send them on WhatsApp.",
+    aside: { label: "See the pieces and prices", href: "/christmas" },
+  },
   quote: {
     slug: "quote",
     href: "/work-with-us/quote",
@@ -411,7 +436,7 @@ const REQUESTS = {
 };
 
 /** A request page: a short pitch, four points, the form. */
-function request({ req: r, brand, values = {}, errors = {}, sent = false }) {
+function request({ req: r, brand, values = {}, errors = {}, sent = false, picked = null }) {
   return html`
   <article class="work">
     <section class="section section--tight">
@@ -421,6 +446,16 @@ function request({ req: r, brand, values = {}, errors = {}, sent = false }) {
         <div class="work-intro__text">
           <p class="lede"><strong>${r.kicker}</strong></p>
           ${r.aside ? html`<p><a class="btn-text" href="${r.aside.href}">${r.aside.label}</a></p>` : ""}
+          ${picked ? html`<figure class="picked">
+            ${image({ srcset: picked.widths, alt: picked.note || `Design ${picked.ref}`, sizes: "10rem",
+                      width: picked.natural.w, height: picked.natural.h, loading: "eager" })}
+            <figcaption>
+              <span class="label">You picked No. ${picked.ref}</span>
+              ${picked.priceLabel ? html`<span>${picked.priceLabel}</span>` : html`<span>We'll price it for you</span>`}
+              ${picked.note ? html`<span class="picked__note">${picked.note}</span>` : ""}
+              <a href="/catalogue">Change it</a>
+            </figcaption>
+          </figure>` : ""}
         </div>
         <aside class="work-made">
           <h2>How it works</h2>
@@ -428,7 +463,11 @@ function request({ req: r, brand, values = {}, errors = {}, sent = false }) {
         </aside>
       </div>
     </section>
-    ${enquiry({ category: r, brand, values, errors, sent })}
+    ${enquiry({
+      category: picked
+        ? { ...r, pitch: "You've picked a design from the catalogue. Tell us the date, where it's going and anything you'd change, and we'll confirm the price with delivery." }
+        : r,
+      brand, values, errors, sent })}
   </article>`;
 }
 
@@ -469,9 +508,9 @@ function enquiry({ category: c, brand, heading = null, values = {}, errors = {},
       <div class="enquire__pitch">
         <h2>${heading || c.enquiry_heading || `Tell us about it`}</h2>
         <p>
-          There's no price list for this. Tell us the date and roughly what
+          ${c.pitch || html`There's no price list for this. Tell us the date and roughly what
           you're imagining and we'll come back with a real number, not a range
-          that turns into a different number later.
+          that turns into a different number later.`}
         </p>
         <p class="enquire__aside">
           Prefer to talk?

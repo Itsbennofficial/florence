@@ -254,33 +254,104 @@ function reviewsPage({ reviews, summary, values, errors, sent, signedIn = false 
 /* --- Catalogue ------------------------------------------------------------ */
 
 /**
- * The lookbook: everything Florence has made, without prices. The shop is the
- * short list; this is the long one and every picture leads to a request for
- * something like it.
+ * The catalogue: every design on Florence's price list, with its price.
+ *
+ * Built from data/catalogue.json (tools/import_catalogue.py): the client's
+ * WhatsApp batches of 7 Dec 2026 and the tiles of her "Product Price List"
+ * PDF. Each design has a short number (W040, P0417) that the customer quotes
+ * when ordering; the tile links to the custom-flowers form with that number,
+ * its photograph and its price already filled in.
+ *
+ * Sections, top to bottom: fixed prices in bands, arrangement fees (cash,
+ * snack and baby bouquets, where the contents are extra), then the designs
+ * with no price on the list. The filter is plain links to those sections;
+ * main.js turns them into an in-place filter.
  */
-function catalogue({ images, products, currency }) {
+function catalogueTile(item, priceOf, i) {
+  const price = item.price_kind === "fixed" ? priceOf(item.price)
+    : item.price_kind === "from" ? `Fee from ${priceOf(item.price)}`
+    : "Ask for a price";
+  return html`<li class="cat-item">
+    <a class="cat-item__link" href="/flowers/custom?design=${item.ref}#enquire">
+      <span class="cat-item__media">
+        ${image({ srcset: item.widths, alt: item.note || `Florence design ${item.ref}`,
+                  sizes: "(min-width: 72rem) 16rem, (min-width: 40rem) 30vw, 46vw",
+                  width: item.natural.w, height: item.natural.h,
+                  loading: i < 8 ? "eager" : "lazy" })}
+        <span class="cat-item__order" aria-hidden="true">Order this</span>
+      </span>
+      <span class="cat-item__meta">
+        <span class="cat-item__price">${price}</span>
+        <span class="cat-item__ref">No. ${item.ref}</span>
+      </span>
+      ${item.note ? html`<span class="cat-item__note">${item.note}</span>` : ""}
+      <span class="visually-hidden">Order design ${item.ref}</span>
+    </a>
+  </li>`;
+}
+
+function catalogue({ catalogue: cat, products, currency, priceOf }) {
+  const fixed = cat.items.filter((i) => i.price_kind === "fixed");
+  const sections = cat.bands.map((b) => {
+    const items = fixed.filter((i) => i.band === b.slug);
+    if (!items.length) return null;
+    // Word the band from the prices actually in it, so it never promises a
+    // KSh 1,600 bouquet that turns out to be KSh 1,550.
+    const lo = Math.min(...items.map((i) => i.price));
+    const hi = Math.max(...items.map((i) => i.price));
+    const label = lo === hi ? priceOf(lo) : b.max === null ? `${priceOf(lo)} and up` : `${priceOf(lo)} to ${priceOf(hi)}`;
+    return { slug: b.slug, label, items };
+  }).filter(Boolean);
+  const fees = cat.items.filter((i) => i.price_kind === "from");
+  const quotes = cat.items.filter((i) => i.price_kind === "quote");
+  if (fees.length) sections.push({ slug: "arrangement-fees", label: "Cash, snack and baby bouquets", items: fees,
+    lede: "The price is our arrangement fee. The cash, snacks or baby things inside are on top, and you choose them." });
+  if (quotes.length) sections.push({ slug: "on-request", label: "Priced to your brief", items: quotes,
+    lede: "Designs we've made that aren't on the price list. Pick one and we'll price it for your date, size and colours." });
+  let n = 0;
+
   return html`
   <section class="section section--tight">
     ${pageHead({
-      title: "OUR CATALOGUE",
-      subtitle: "Arrangements we've made, in no particular order. See one you like and we'll make it or something close to it, for you.",
-      trail: [{ label: "Home", href: "/" }, { label: "Flowers", href: "/collections" }, { label: "Our catalogue" }],
+      title: "CATALOGUE & PRICES",
+      subtitle: `${cat.items.length} designs we've made, with their prices. Pick one, quote its number and we'll make it for you.`,
+      trail: [{ label: "Home", href: "/" }, { label: "Flowers", href: "/collections" }, { label: "Catalogue & prices" }],
     })}
     <div class="wrap">
-      <div class="btn-row btn-row--center catalogue__actions">
-        <a class="btn" href="/flowers/custom">Ask for a custom order</a>
-        <a class="btn-text" href="/collections">Shop the priced range</a>
+      <nav class="cat-filter" aria-label="Filter by price" data-cat-filter>
+        <a class="cat-filter__chip" href="#catalogue" data-filter="all" aria-current="true">All <span>${cat.items.length}</span></a>
+        ${sections.map((s) => html`<a class="cat-filter__chip" href="#${s.slug}" data-filter="${s.slug}">${s.label} <span>${s.items.length}</span></a>`)}
+      </nav>
+      <p class="cat-addons">
+        <strong>Add a ribbon to any bouquet:</strong>
+        ${cat.addons.map((a, i) => html`${i ? " or " : ""}${a.label.toLowerCase()} ${priceOf(a.kes)}`)}.
+        Prices are for the bouquet as photographed; delivery is extra.
+      </p>
+    </div>
+  </section>
+
+  <div id="catalogue" class="cat-sections">
+    ${sections.map((s) => html`<section class="section section--tight cat-band" id="${s.slug}" data-cat-band="${s.slug}">
+      <div class="wrap">
+        <div class="cat-band__head">
+          <h2 class="heading-2">${s.label}</h2>
+          <span class="cat-band__count">${s.items.length} ${s.items.length === 1 ? "design" : "designs"}</span>
+        </div>
+        ${s.lede ? html`<p class="lede column">${s.lede}</p>` : ""}
+        <ul class="cat-grid">
+          ${s.items.map((item) => catalogueTile(item, priceOf, n++))}
+        </ul>
       </div>
-      <ul class="catalogue-grid">
-        ${images.map((g, i) => html`<li class="catalogue__cell">
-          <a href="/flowers/custom" aria-label="Ask for something like this">
-            ${image({ srcset: g.srcset, alt: g.title || "A Florence arrangement",
-                      sizes: "(min-width: 60rem) 25vw, (min-width: 40rem) 33vw, 50vw",
-                      width: g.width, height: g.height,
-                      loading: i < 4 ? "eager" : "lazy" })}
-          </a>
-        </li>`)}
-      </ul>
+    </section>`)}
+  </div>
+
+  <section class="section section--tight section--invert on-invert">
+    <div class="wrap text-center">
+      <h2 class="heading-2">Don't see it?</h2>
+      <p class="lede measure">Send us a photograph, a colour or a budget and we'll build something around it.</p>
+      <div class="btn-row btn-row--center">
+        <a class="btn btn--outline" href="/flowers/custom">Ask for a custom order</a>
+      </div>
     </div>
   </section>
   ${products.length

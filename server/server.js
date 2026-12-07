@@ -49,6 +49,12 @@ const site = JSON.parse(fs.readFileSync(path.join(config.dataDir, "site.json"), 
 const cardIdeas = JSON.parse(fs.readFileSync(path.join(config.dataDir, "card_messages.json"), "utf8"));
 const qrCodes = require("./card/qr");
 const hero = JSON.parse(fs.readFileSync(path.join(config.dataDir, "hero.json"), "utf8"));
+// The Christmas Edit (tools/import_christmas.py) and the priced catalogue
+// (tools/import_catalogue.py). Both are generated files read once at boot.
+const christmasData = JSON.parse(fs.readFileSync(path.join(config.dataDir, "christmas.json"), "utf8"));
+const catalogueData = JSON.parse(fs.readFileSync(path.join(config.dataDir, "catalogue.json"), "utf8"));
+const catalogueByRef = new Map(catalogueData.items.map((i) => [i.ref, i]));
+const christmasTpl = require("../templates/christmas");
 
 /* --- Responses ------------------------------------------------------------ */
 
@@ -246,6 +252,16 @@ function shell(ctx, url, extra = {}) {
   };
 }
 
+/**
+ * Shilling prices from the client's lists, shown in the visitor's currency
+ * with the same rounding the seeded product prices get.
+ */
+function pricing(currency) {
+  const rate = (fx.rates()[currency] || {}).rate;
+  const minorOf = (kes) => (kes ? money.convertAndRound(kes, currency, rate) ?? 0 : 0);
+  return { minorOf, priceOf: (kes) => money.format(minorOf(kes), currency) };
+}
+
 /* --- Routes --------------------------------------------------------------- */
 
 /** Tells Google the brand's names, so "7lorence" and "Florence" both resolve to this site. */
@@ -301,6 +317,7 @@ function routeHome(req, res, url, ctx) {
     body: home({
       content: site,
       featured,
+      seasonal: site.home.hero.season === "christmas" ? christmasProducts(ctx.currency) : [],
       mustHaves: q.productsBySlugs(site.home.must_haves.products, ctx.currency),
       gallery: q.media("gallery", 30),
       clips: q.videosByFile(),
@@ -489,23 +506,53 @@ async function routeNewsletterUnsubscribe(req, res, url, ctx, token) {
 
 /* --- Catalogue ------------------------------------------------------------ */
 
-/** Everything we've made, unpriced: the lookbook behind the shop. */
+/** Every design on the price list, with its price. */
 function routeCatalogue(req, res, url, ctx) {
   sendHtml(res, layout({
     ...shell(ctx, url),
-    title: "Our catalogue",
-    description: "A lookbook of Florence arrangements. See something you like and we'll make it for you.",
+    title: "Catalogue & prices",
+    description: `${catalogueData.items.length} Florence bouquets with their prices, from ` +
+      `${money.format(pricing(ctx.currency).minorOf(1000), ctx.currency)}. Pick a design and we'll make it for you in Nairobi.`,
     body: contentTpl.catalogue({
-      images: q.media("gallery", 60),
-      products: q.allProducts(ctx.currency, 60).filter((p) => p.kind === "physical"),
+      catalogue: catalogueData,
+      products: q.allProducts(ctx.currency, 60).filter((p) => p.kind === "physical" && !p.slug.startsWith("christmas-")),
       currency: ctx.currency,
+      priceOf: pricing(ctx.currency).priceOf,
+    }),
+  }));
+}
+
+/* --- Christmas ------------------------------------------------------------- */
+
+/** The collection's products, with the shilling price and unit from the JSON. */
+function christmasProducts(currency) {
+  const bySlug = new Map(christmasData.products.map((p) => [p.slug, p]));
+  return q.productsByCollection("christmas", currency, 20)
+    .filter((p) => bySlug.has(p.slug))
+    .map((p) => ({ ...p, kes: bySlug.get(p.slug).kes, variant: bySlug.get(p.slug).variant }));
+}
+
+function routeChristmas(req, res, url, ctx) {
+  const { priceOf, minorOf } = pricing(ctx.currency);
+  sendHtml(res, layout({
+    ...shell(ctx, url),
+    title: "The Christmas Edit",
+    description: "Christmas decor from Florence: velvet bows, bauble garlands, floating gift boxes, " +
+      "trees and lights, bought by the piece or installed for you in Nairobi.",
+    overHero: true,
+    body: christmasTpl.christmas({
+      page: christmasData.page,
+      products: christmasProducts(ctx.currency),
+      currency: ctx.currency,
+      priceOf,
+      minorOf,
     }),
   }));
 }
 
 // Collections that are not flowers. Everything else counts as flowers, so a
 // new flower collection appears on Shop all without touching this.
-const NOT_FLOWERS = new Set(["cakes", "cards", "date-night-stays"]);
+const NOT_FLOWERS = new Set(["christmas", "cakes", "cards", "date-night-stays"]);
 
 function routeCollectionsIndex(req, res, url, ctx) {
   const all = q.collectionsWithCovers(ctx.currency);
@@ -2453,7 +2500,31 @@ function renderRequest(res, url, ctx, r, extra = {}) {
 
 function requestRoute(key) {
   const r = workTpl.REQUESTS[key];
-  return (req, res, url, ctx) => renderRequest(res, url, ctx, r);
+  return (req, res, url, ctx) => renderRequest(res, url, ctx, r, requestPrefill(key, url, ctx));
+}
+
+/**
+ * Arriving from the catalogue (?design=W040) or the Christmas planner
+ * (?christmas-lights=2&...) fills in the message, so the customer starts
+ * from what they chose rather than a blank box.
+ */
+function requestPrefill(key, url, ctx) {
+  const { priceOf } = pricing(ctx.currency);
+  if (key === "custom-flowers") {
+    const item = catalogueByRef.get(String(url.searchParams.get("design") || "").toUpperCase());
+    if (!item) return {};
+    const price = item.price_kind === "fixed" ? ` at ${priceOf(item.price)}`
+      : item.price_kind === "from" ? ` (arrangement fee from ${priceOf(item.price)})` : "";
+    return {
+      picked: { ...item, priceLabel: price.replace(/^ at /, "").replace(/^ \(|\)$/g, "") },
+      values: { message: `I'd like design ${item.ref} from your catalogue${price}.\n\n` },
+    };
+  }
+  if (key === "christmas-installation") {
+    const message = christmasTpl.planMessage(url.searchParams, christmasProducts(ctx.currency), priceOf);
+    return message ? { values: { message } } : {};
+  }
+  return {};
 }
 
 function requestSubmit(key) {
@@ -2563,7 +2634,7 @@ function routeRobots(req, res) {
 
 /** Every public page, built from the same tables the pages render from. */
 function routeSitemap(req, res) {
-  const paths = new Set(["/", "/collections", "/catalogue", "/cards", "/occasions", "/work-with-us",
+  const paths = new Set(["/", "/christmas", "/christmas/installation", "/collections", "/catalogue", "/cards", "/occasions", "/work-with-us",
     "/work-with-us/quote", "/flowers/custom", "/cards/custom", "/reviews", "/contact"]);
   for (const c of q.collections()) paths.add(`/collections/${c.slug}`);
   for (const p of q.allProducts(fx.availableCurrencies()[0] || "KES", 1000)) paths.add(`/products/${p.slug}`);
@@ -2646,6 +2717,9 @@ const ROUTES = [
   { method: "GET",  pattern: /^\/cards\/custom$/,                handler: requestRoute("custom-card") },
   { method: "POST", pattern: /^\/cards\/custom$/,                handler: requestSubmit("custom-card") },
   { method: "GET",  pattern: /^\/catalogue$/,                    handler: routeCatalogue },
+  { method: "GET",  pattern: /^\/christmas$/,                    handler: routeChristmas },
+  { method: "GET",  pattern: /^\/christmas\/installation$/,       handler: requestRoute("christmas-installation") },
+  { method: "POST", pattern: /^\/christmas\/installation$/,       handler: requestSubmit("christmas-installation") },
   { method: "GET",  pattern: /^\/reviews$/,                      handler: routeReviews },
   { method: "POST", pattern: /^\/reviews$/,                      handler: routeReviewSubmit },
   { method: "POST", pattern: /^\/api\/newsletter$/,               handler: routeNewsletterSubscribe },

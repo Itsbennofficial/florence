@@ -1,0 +1,387 @@
+{
+ "products": [
+  {
+   "slug": "christmas-large-bauble",
+   "title": "Large Bauble",
+   "tag": "Red velvet, oversized",
+   "kes": 4000,
+   "variant": "Each",
+   "description": "An oversized red velvet bauble that holds a whole wall on its own. Pictured in a salon we dressed this season, under a ceiling of floating gift boxes.",
+   "images": [
+    {
+     "widths": [
+      {
+       "w": 600,
+       "src": "/img/christmas/large-bauble-600-57e9246b.webp"
+      },
+      {
+       "w": 1000,
+       "src": "/img/christmas/large-bauble-1000-57e9246b.webp"
+      },
+      {
+       "w": 1600,
+       "src": "/img/christmas/large-bauble-1600-57e9246b.webp"
+      }
+     ],
+     "natural": {
+      "w": 1600,
+      "h": 2400
+     },
+     "alt": "A large red velvet bauble on a salon wall, with gift boxes hanging from the ceiling"
+    }
+   ]
+  },
+  {
+   "slug": "christmas-velvet-garland-bauble",
+   "title": "Velvet Garland Bauble",
+   "tag": "A string of velvet baubles",
+   "kes": 3800,
+   "variant": "Each garland",
+   "description": "A garland of red velvet baubles to swag across a shop window, a doorway or a mantel. Here it runs under the velvet bow at a shop entrance.",
+   "images": [
+    {
+     "widths": [
+      {
+       "w": 600,
+       "src": "/img/christmas/garland-landscape-600-76254a77.webp"
+      },
+      {
+       "w": 1000,
+       "src": "/img/christmas/garland-landscape-1000-76254a77.webp"
+      },
+      {
+       "w": 1600,
+       "src": "/img/christmas/garland-landscape-1600-76254a77.webp"
+      }
+     ],
+     "natural": {
+      "w": 1600,
+      "h": 1067
+     },
+     "alt": "A garland of red velvet baubles strung across a shop window under a velvet bow"
+    },
+    {
+     "widths": [
+      {
+       "w": 600,
+       "src": "/img/christmas/garland-portrait-600-9e51f575.webp"
+      },
+      {
+       "w": 1000,
+       "src": "/img/christmas/garland-portrait-1000-9e51f575.webp"
+      },
+      {
+       "w": 1600,
+       "src": "/img/christmas/garland-portrait-1600-9e51f575.webp"
+      }
+     ],
+     "natural": {
+      "w": 1600,
+      "h": 2400
+     },
+     "alt": "A red velvet bow and bauble garland over a shop door"
+    }
+   ]
+  },
+  {
+   "slug": "christmas-velvet-ribbon",
+   "title": "Large Velvet Ribbon",
+   "tag": "The door-sized bow",
+   "kes": 1800,
+   "variant": "Each",
+   "description": "A deep red velvet bow, big enough to crown a shop door, with long tails to the floor. The quickest way to tell the street it's Christmas inside.",
+   "images": [
+    {
+     "widths": [
+      {
+       "w": 600,
+       "src": "/img/christmas/ribbon-portrait-600-9e51f575.webp"
+      },
+      {
+       "w": 1000,
+       "src": "/img/christmas/ribbon-portrait-1000-9e51f575.webp"
+      },
+      {
+       "w": 1600,
+       "src": "/img/christmas/ribbon-portrait-1600-9e51f575.webp"
+      }
+     ],
+     "natural": {
+      "w": 1600,
+      "h": 2400
+     },
+     "alt": "A large red velvet bow with long tails above a shop entrance"
+    },
+    {
+     "widths": [
+      {
+       "w": 600,
+       "src": "/img/christmas/ribbon-landscape-600-48d0f3ee.webp"
+      },
+      {
+       "w": 1000,
+       "src": "/img/christmas/ribbon-landscape-1000-48d0f3ee.webp"
+      },
+      {
+       "w": 1600,
+       "src": "/img/christmas/ribbon-landscape-1600-48d0f3ee.webp"
+      }
+     ],
+     "natural": {
+      "w": 1600,
+      "h": 1066
+     },
+     "alt": "Close up of a red velvet bow over a shop window"
+    }
+   ]
+  },
+  {
+   "slug": "christmas-floating-boxes",
+   "title": "20 Floating Boxes",
+   "tag": "Gift boxes hung from the ceiling",
+   "kes": 3800,
+   "variant": "Set of 20",
+   "description": "Twenty red-and-white wrapped gift boxes, hung at different heights so they seem to float. They turn a ceiling into the decoration.",
+   "images": [
+    {
+     "widths": [
+      {
+       "w": 600,
+       "src": "/img/christmas/floating-boxes-600-c19e53d4.webp"
+      },
+      {
+       "w": 1000,
+       "src": "/img/christmas/floating-boxes-1000-c19e53d4.webp"
+      },
+      {
+       "w": 1600,
+       "src": "/img/christmas/floating-boxes-1600-c19e53d4.webp"
+      }
+     ],
+     "natural": {
+      "w": 1600,
+      "h": 2400
+     },
+     "alt": "Red and white gift boxes hanging at different heights from a salon ceiling"
+    },
+    {
+     "widths": [
+      {
+       "w": 600,
+       "src": "/img/christmas/floating-box-600-ef132efa.webp"
+      },
+      {
+       "w": 1000,
+       "src": "/img/christmas/floating-box-1000-ef132efa.webp"
+      },
+      {
+       "w": 1600,
+       "src": "/img/christmas/floating-box-1600-ef132efa.webp"
+      }
+     ],
+     "natural": {
+      "w": 1600,
+      "h": 1067
+     },
+     "alt": "One red and white wrapped gift box hanging in mid-air"
+    }
+   ]
+  },
+  {
+   "slug": "christmas-diy-tree",
+   "title": "DIY Christmas Tree",
+   "tag": "Tinsel cone tree",
+   "kes": 3200,
+   "variant": "Each",
+   "description": "A tinsel cone tree in green with a blue base, built to stand in a corner or by a door. Bright, cheerful and easy to put up yourself.",
+   "images": [
+    {
+     "widths": [
+      {
+       "w": 600,
+       "src": "/img/christmas/diy-tree-600-ffe09ac3.webp"
+      },
+      {
+       "w": 1000,
+       "src": "/img/christmas/diy-tree-1000-ffe09ac3.webp"
+      },
+      {
+       "w": 1600,
+       "src": "/img/christmas/diy-tree-1600-ffe09ac3.webp"
+      }
+     ],
+     "natural": {
+      "w": 1600,
+      "h": 2400
+     },
+     "alt": "A green tinsel cone Christmas tree with a blue tinsel base standing in a shop doorway"
+    }
+   ]
+  },
+  {
+   "slug": "christmas-foldable-tree",
+   "title": "Foldable Christmas Tree",
+   "tag": "Folds flat, opens in seconds",
+   "kes": 2500,
+   "variant": "Each",
+   "description": "A full, decorated tree that folds down for storage and opens back out in seconds. Up for the season, away in January, ready again next December.",
+   "images": [
+    {
+     "widths": [
+      {
+       "w": 600,
+       "src": "/img/christmas/foldable-tree-600-6f799c47.webp"
+      },
+      {
+       "w": 1000,
+       "src": "/img/christmas/foldable-tree-1000-6f799c47.webp"
+      },
+      {
+       "w": 1600,
+       "src": "/img/christmas/foldable-tree-1600-6f799c47.webp"
+      }
+     ],
+     "natural": {
+      "w": 480,
+      "h": 704
+     },
+     "alt": "Two decorated foldable Christmas trees standing side by side"
+    }
+   ]
+  },
+  {
+   "slug": "christmas-lights",
+   "title": "50 m Lights",
+   "tag": "Fairy lights, fifty metres",
+   "kes": 3000,
+   "variant": "50 metres",
+   "description": "Fifty metres of fairy lights: enough to wrap a tree, line a shop window or run along a whole ceiling.",
+   "images": [
+    {
+     "widths": [
+      {
+       "w": 600,
+       "src": "/img/christmas/lights-600-3e2854fb.webp"
+      },
+      {
+       "w": 1000,
+       "src": "/img/christmas/lights-1000-3e2854fb.webp"
+      },
+      {
+       "w": 1600,
+       "src": "/img/christmas/lights-1600-3e2854fb.webp"
+      }
+     ],
+     "natural": {
+      "w": 1600,
+      "h": 2400
+     },
+     "alt": "Fairy lights glowing beside a garland of red velvet baubles"
+    }
+   ]
+  }
+ ],
+ "page": {
+  "hero": {
+   "wide": [
+    {
+     "w": 1200,
+     "src": "/img/christmas/page-hero-wide-1200-76254a77.webp"
+    },
+    {
+     "w": 1600,
+     "src": "/img/christmas/page-hero-wide-1600-76254a77.webp"
+    },
+    {
+     "w": 2400,
+     "src": "/img/christmas/page-hero-wide-2400-76254a77.webp"
+    }
+   ],
+   "tall": [
+    {
+     "w": 600,
+     "src": "/img/christmas/page-hero-tall-600-c19e53d43c3b.webp"
+    },
+    {
+     "w": 900,
+     "src": "/img/christmas/page-hero-tall-900-c19e53d43c3b.webp"
+    },
+    {
+     "w": 1400,
+     "src": "/img/christmas/page-hero-tall-1400-c19e53d43c3b.webp"
+    }
+   ],
+   "alt": "A red velvet bow and bauble garland over a shop window"
+  },
+  "installation": [
+   {
+    "widths": [
+     {
+      "w": 600,
+      "src": "/img/christmas/storefront-600-b69cd0da.webp"
+     },
+     {
+      "w": 1000,
+      "src": "/img/christmas/storefront-1000-b69cd0da.webp"
+     },
+     {
+      "w": 1600,
+      "src": "/img/christmas/storefront-1600-b69cd0da.webp"
+     }
+    ],
+    "natural": {
+     "w": 1600,
+     "h": 2400
+    },
+    "alt": "A shopfront dressed for Christmas with a velvet bow, bauble garland and a tree by the door"
+   },
+   {
+    "widths": [
+     {
+      "w": 600,
+      "src": "/img/christmas/installation-ceiling-600-c19e53d4.webp"
+     },
+     {
+      "w": 1000,
+      "src": "/img/christmas/installation-ceiling-1000-c19e53d4.webp"
+     },
+     {
+      "w": 1600,
+      "src": "/img/christmas/installation-ceiling-1600-c19e53d4.webp"
+     }
+    ],
+    "natural": {
+     "w": 1600,
+     "h": 2400
+    },
+    "alt": "Inside the salon: gift boxes floating from the ceiling"
+   },
+   {
+    "widths": [
+     {
+      "w": 600,
+      "src": "/img/christmas/installation-bauble-600-57e9246b.webp"
+     },
+     {
+      "w": 1000,
+      "src": "/img/christmas/installation-bauble-1000-57e9246b.webp"
+     },
+     {
+      "w": 1600,
+      "src": "/img/christmas/installation-bauble-1600-57e9246b.webp"
+     }
+    ],
+    "natural": {
+     "w": 1600,
+     "h": 2400
+    },
+    "alt": "A large velvet bauble on the salon wall"
+   }
+  ],
+  "video": {
+   "src": "/img/christmas/foldable-tree-3e2ef77a.mp4",
+   "poster": "/img/christmas/foldable-tree-poster-6f799c47.jpg",
+   "title": "A foldable Christmas tree folding down and opening back up"
+  }
+ }
+}
