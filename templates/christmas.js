@@ -69,8 +69,8 @@ function christmas({ page, products, currency, priceOf, minorOf }) {
       <div class="xmas-head" data-reveal>
         <p class="label xmas-kicker">The Christmas Edit</p>
         <h2 class="heading-2">Seven pieces, one very festive front door</h2>
-        <p class="lede column">Each one works on its own. Put three or four together and a
-          shop, a salon or an office lobby changes overnight.</p>
+        <p class="lede column">Each one works on its own. Put three or four
+          together and your space transforms overnight.</p>
       </div>
       <div class="product-grid" data-reveal>
         ${products.map((p) => productCard(p, currency))}
@@ -119,7 +119,7 @@ function christmas({ page, products, currency, priceOf, minorOf }) {
         <p class="label xmas-kicker">Foldable Christmas Tree</p>
         <h2 class="heading-2">Folds flat in January. Opens in seconds next December.</h2>
         <p class="lede">A full, decorated tree that packs away instead of taking over the store room.</p>
-        <p class="xmas-clip__price">${priceOf(2500)}</p>
+        <p class="xmas-clip__price">${priceOf((products.find((p) => p.slug === "christmas-foldable-tree") || {}).kes)}</p>
         <a class="btn btn--outline" href="/products/christmas-foldable-tree">See the tree</a>
       </div>
     </div>

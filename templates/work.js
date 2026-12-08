@@ -407,7 +407,7 @@ const REQUESTS = {
       "Shopfronts, salons, offices and homes",
       "Pick the pieces yourself or let us suggest the mix",
       "Priced in writing before anything goes up",
-      "Velvet bow from Ksh 1,800, trees from Ksh 2,500",
+      "Velvet bow from Ksh 1,800, trees from Ksh 3,200",
     ],
     enquiry_heading: "Tell us about the space",
     pitch: "The pieces have prices on the Christmas page. What we need from you is the space: how big, which walls and windows, and when you want it ready. We'll come back with one number for the pieces and the installation.",
