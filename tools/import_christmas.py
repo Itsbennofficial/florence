@@ -142,7 +142,7 @@ PRODUCTS = [
         "slug": "christmas-foldable-tree",
         "title": "Foldable Christmas Tree",
         "tag": "Folds flat, opens in seconds",
-        "kes": 3500,
+        "kes": 3800,
         "variant": "Each",
         "description": "A full, decorated tree that folds down for storage and opens back out in seconds. "
                        "Up for the season, away in January, ready again next December.",
