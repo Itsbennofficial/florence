@@ -27,3 +27,6 @@ public/img/work/
 node_modules/
 *.log
 data/.work-src/
+
+# Local backups
+*.bak-*
